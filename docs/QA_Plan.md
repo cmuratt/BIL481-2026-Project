@@ -21,7 +21,7 @@
 - [Document-Specific Task Matrix](#document-specific-task-matrix)
 - [1. Quality Assurance Strategy](#1-quality-assurance-strategy)
   - [1.1 Overview & Quality Philosophy](#11-overview--quality-philosophy)
-  - [1.2 Testing Methodologies](#12-testing-methodologies)
+  - [1.2 Testing Methodologies](#12-testing-methodologies--vv-test-levels)
   - [1.3 Automated vs. Manual Testing Matrix](#13-automated-vs-manual-testing-matrix)
 - [2. Quality Factors & Metrics](#2-quality-factors--metrics)
   - [2.1 Performance (NFR-01)](#21-performance-nfr-01)
