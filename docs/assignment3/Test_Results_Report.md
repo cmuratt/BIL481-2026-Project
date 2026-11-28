@@ -8,13 +8,13 @@
 | **Assignment** | Project Assignment 3 — Deliverable 3: Test Results Report |
 | **Group Name** | Group-ASYM |
 | **Document Lead & Primary Author** | **Ahmet Sefa Efendioğlu** (241101066) — `@Sefa-Efendioglu` |
-| **Document Version / Date** | **Version 1.1 (`AT-01`..`AT-04` All 4/4 `PASS` — AT-04 Run 2 on `v0.7` Tuesday 12:10 Clock + `PR #48` Markdown Fix + `NFR-01`/`NFR-02`), 22 November 2026** |
+| **Document Version / Date** | **Version 1.2 (`AT-01`..`AT-04` All 4/4 `PASS` — AT-04 Run 2 on `v0.7` Tuesday 12:10 Clock + `PR #48` Markdown Fix + `NFR-01`/`NFR-02`; AT v1.0 & Demo Video Sync), 28 November 2026** |
 | **Repository Filepath** | `docs/assignment3/Test_Results_Report.md` |
 | **Tested Commit SHAs** | Code baseline `dev` @ `13f71d738a895c62d8e28293e0bf47d60b01e1d5` (`AT-01`..`AT-03`, `NFR-01/02`); `dev` @ `2bd45ce` / branch SHA `61af2b038e53738adb089df254c7bc895df6eea3` (`AT-04` Run 2 & `--mode=smoke` after `PR #48` & `PR #49`) |
 | **API Contract Version** | API Contract v1.1 (`docs/assignment3/contracts/API_CONTRACT.md`) |
-| **Related Documents** | `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v0.7), `docs/assignment3/Deployment_Plan.md` (v1.3), `docs/QA_Plan.md` (v1.6) |
+| **Related Documents** | `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v1.0), `docs/assignment3/Deployment_Plan.md` (v1.4), `docs/QA_Plan.md` (v1.7) |
 
-> **Final Verification Summary (v1.1):** All codebase/deployment blockers are resolved and all four official acceptance tests (**`AT-01`, `AT-02`, `AT-03`, `AT-04` — `4 / 4 PASS`**) passed end-to-end against the live 4-service Docker Compose stack (`redis`, `mcp-server`, `api-gateway`, `web` with `NEXT_PUBLIC_WEB_DATA_SOURCE=gateway`) in real Google Chrome (`Chrome/157.0.8103.79`). Following Run 1's `AC-04.6` Monday-09:00 test-data mismatch and raw `**` Markdown display (fixed by Yunus in `PR #48` & `PR #49` v0.7), `AT-04` Run 2 passed on Tuesday `2026-11-24T12:10:00+03:00` with real Google Gemini (`provider="gemini"`, `isFake=false`), formatted light Markdown, and zero PII/placeholder/JWT/key leaks. Automated Vitest suites (`34/34` files, `373` passed / `8` real-Redis skipped offline) and `NFR-01`/`NFR-02` benchmarks are reported separately in Section 2 as supporting verification.
+> **Final Verification Summary (v1.2):** All codebase/deployment blockers are resolved and all four official acceptance tests (**`AT-01`, `AT-02`, `AT-03`, `AT-04` — `4 / 4 PASS`**) passed end-to-end against the live 4-service Docker Compose stack (`redis`, `mcp-server`, `api-gateway`, `web` with `NEXT_PUBLIC_WEB_DATA_SOURCE=gateway`) in real Google Chrome (`Chrome/157.0.8103.79`). Following Run 1's `AC-04.6` Monday-09:00 test-data mismatch and raw `**` Markdown display (fixed by Yunus in `PR #48` & `PR #49` v0.7), `AT-04` Run 2 passed on Tuesday `2026-11-24T12:10:00+03:00` with real Google Gemini (`provider="gemini"`, `isFake=false`), formatted light Markdown, and zero PII/placeholder/JWT/key leaks. Automated Vitest suites (`34/34` files, `373` passed / `8` real-Redis skipped offline) and `NFR-01`/`NFR-02` benchmarks are reported separately in Section 2 as supporting verification.
 
 ---
 
@@ -22,7 +22,7 @@
 
 | Member Name | Student ID | GitHub Account | Project Role | Contribution to this Document | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Ahmet Sefa Efendioğlu** | 241101066 | `@Sefa-Efendioglu` | QA, Security & Release Lead | **Lead Author:** Executed Chrome CDP + 4-service Compose `AT-01`..`AT-04` (incl. Run 2 real Gemini `AT-04` on `v0.7`), `--mode=smoke`, `compose-4service-egress-smoke.txt`, and `500`-request `NFR-01`/`NFR-02` benchmark; authored **v1.1**. | **Completed (v1.1)** |
+| **Ahmet Sefa Efendioğlu** | 241101066 | `@Sefa-Efendioglu` | QA, Security & Release Lead | **Lead Author:** Executed Chrome CDP + 4-service Compose `AT-01`..`AT-04` (incl. Run 2 real Gemini `AT-04` on `v0.7`), `--mode=smoke`, `compose-4service-egress-smoke.txt`, and `500`-request `NFR-01`/`NFR-02` benchmark; authored **v1.2**. | **Completed (v1.2)** |
 | **Yunus Emre Biçer** | 241101009 | `@YunusEmre113` | Web Client & AT Lead | Defined `AT-01`..`AT-04` criteria (`v0.6` / `v0.7`, `PR #49`), delivered `/giris`, streaming chat UI (`Y-07`), light Markdown rendering (`PR #48`), and `Y-10` fixes. | Completed & Verified in E2E |
 | **Murat Can Işık** | 241101013 | `@cmuratt` | MCP Server & Agent Lead | Delivered MCP connector/agent stack (`PR #26`–`#40`), Gemini key coordination (`§8 Q2`), and supporting curl evidence (`PR #45`). | Completed & Verified in E2E |
 | **Arda Çelik** | 241101065 | `@ardacelik11` | Connectors & Data Lead | Delivered live Redis connector runtime, `CONNECTOR_FIXED_NOW`, real Redis `7/7` script evidence, and `AT-01..03` recipes (`PR #30`, `#31`). | Completed & Verified in E2E |
@@ -60,7 +60,7 @@
 | **TSK-TRR-04** | Deliver UC-01..UC-03 Redis/connector evidence (`PR #31`) & verify in 4-service Compose | Arda Çelik / Ahmet Sefa Efendioğlu | Ahmet Sefa Efendioğlu | **Completed & Verified (`AT-01`..`AT-03`)** |
 | **TSK-TRR-05** | Collect UC-04 agent tool trace, Gemini synthesis, and PII interception evidence | Murat Can Işık / Ahmet Sefa Efendioğlu | Ahmet Sefa Efendioğlu | **Completed & Verified (`AT-04` Run 2 Chrome + `PR #45`)** |
 | **TSK-TRR-06** | Collect browser screenshots, network captures, and mobile/desktop checks for `AT-01`..`AT-04` | Yunus Emre Biçer / Ahmet Sefa Efendioğlu | Entire Team | **Completed (`16` PNGs saved)** |
-| **TSK-TRR-07** | Execute full live E2E acceptance suite (`AT-01`..`AT-04`) and publish final report (`S-07`, `S-09`) | Ahmet Sefa Efendioğlu | Entire Team | **Completed (`v1.1` — `4 / 4 PASS`)** |
+| **TSK-TRR-07** | Execute full live E2E acceptance suite (`AT-01`..`AT-04`) and publish final report (`S-07`, `S-09`) | Ahmet Sefa Efendioğlu | Entire Team | **Completed (`v1.2` — `4 / 4 PASS`)** |
 
 ---
 
@@ -162,7 +162,7 @@ Measured against the live 4-service Docker Compose stack (`api-gateway → mcp-s
 ### 3.2 Known Scope Limits & Non-Acceptance Gaps (§7 Alignment)
 
 - **FR-18 Card D (Connector Health Panel):** Deferred by team agreement (`19 Nov 2026`); not tested by `AT-01..AT-03`.
-- **MCP `tools/call` Content Type (`M-09`):** `mcp-server` returns `"type": "json"` (contract §4); standard MCP Inspector rejects `tools/call` (`Invalid tools/call result`) while accepting `tools/list`. Planned post-demo.
+- **MCP `tools/call` Content Type (`M-09`):** `mcp-server` returns `"type": "json"` (contract §4); standard MCP Inspector rejects `tools/call` (`Invalid tools/call result`) while accepting `tools/list`. Planned after PA3 / recorded demo video submission.
 - **Usability Survey (`NFR-06`):** `AC-01.8` (guest landing access + 375 px mobile responsiveness) passed in `AT-01`; empirical 5-student SUS questionnaire (`SUS ≥ 70`) was not conducted.
 
 ---
@@ -194,3 +194,4 @@ Measured against the live 4-service Docker Compose stack (`api-gateway → mcp-s
 | **0.9** | 22 Nov 2026 | All (`dev` @ `13f71d7`) | Closed all code/Compose blockers; recorded Chrome + 4-service Compose execution: **`AT-01..AT-03 PASS`**, `AT-04` security/UI steps passed (`BLOCKED` awaiting local `GEMINI_API_KEY`), `33` Vitest files / `366` passed, and `NFR-01`/`NFR-02` benchmark (`99.4%` hit ratio, `44.41 ms` cached P95). | Ahmet Sefa Efendioğlu |
 | **1.0** | 22 Nov 2026 | All (`4 / 4 PASS`) | Configured gitignored local `.env` with `GEMINI_API_KEY`; executed initial live Chrome `AT-04` (`Run 1`, `18d2e30`, Monday `09:00` clock, `3` `tool`, `23` `token`, `done` in `7664 ms`, `0` PII/JWT/key leaks) plus live `--mode=smoke` (`11/11 PASS`). *(Subsequently marked `Run 1 FAIL (AC-04.6)` per AT `v0.7` review.)* | Ahmet Sefa Efendioğlu |
 | **1.1** | 22 Nov 2026 | All (`Run 2 PASS` — AT `v0.7` + `PR #48`) | Synced `dev` @ `2bd45ce` (`PR #48` chat Markdown renderer + `PR #49` AT `v0.7` Tuesday `2026-11-24T12:10:00+03:00` test clock); recorded `Run 1` `FAIL (AC-04.6)` audit trail in §1.3; re-ran live Chrome `AT-04` (`Run 2`: `step3-router-decision.png` + `step4-streamed-answer.png`, `13,526 ms`, `12:20` class / `12:30` catchable / `2026-11-24` menu, `0` raw `**`, `0` PII/placeholder/JWT/key leaks → **`PASS`**), live `--mode=smoke` (`11/11 PASS`, `1886 bytes`), and updated Vitest (`34/34` files, `373` passed / `8` skipped). | Ahmet Sefa Efendioğlu |
+| **1.2** | 28 Nov 2026 | Header, §3.2 | Updated `Related Documents` to cite frozen `Acceptance_Tests_and_Criteria.md` (v1.0; AT-01..AT-03 runs on v0.6 and AT-04 Run 2 on v0.7 remain valid per v1.0 freeze note) and sibling doc versions (`Deployment_Plan.md` v1.4, `QA_Plan.md` v1.7); updated §3.2 `post-demo` wording to reflect the recorded demo video format (due 5 Dec 2026). | Ahmet Sefa Efendioğlu |
