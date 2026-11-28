@@ -8,7 +8,7 @@
 | **Assignment** | Project Assignment 3 (Implementation, Deployment & Acceptance) |
 | **Document Version / Date** | Version 0.5, 28 November 2026 |
 | **Repository Filepath** | `docs/assignment3/traceability.md` |
-| **State described** | `dev` at `1dd775a` (22 November 2026); no pull request is open that a status depends on. Acceptance results are taken from [`Test_Results_Report.md`](Test_Results_Report.md) v1.1 |
+| **State described** | `dev` at `1dd775a` (22 November 2026), connector rows re-checked by Arda at `964b57b` (28 November 2026); no pull request is open that a status depends on. Acceptance results are taken from [`Test_Results_Report.md`](Test_Results_Report.md) v1.1 (unchanged in v1.2) |
 | **Owner** | Murat Can Işık (team guide task M-12); every module owner verifies their own rows |
 | **Related documents** | [`Requirements_Document.md`](../Requirements_Document.md), [`Design_Document.md`](../Design_Document.md), [`QA_Plan.md`](../QA_Plan.md), `Acceptance_Tests_and_Criteria.md` (PR #17), [`contracts/API_CONTRACT.md`](contracts/API_CONTRACT.md) (API Contract v1.1) |
 
