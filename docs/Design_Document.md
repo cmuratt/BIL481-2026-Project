@@ -5,9 +5,9 @@
 | Field | Detail |
 | :--- | :--- |
 | **Course** | BIL 481 Software Engineering, Fall 2026, TOBB University of Economics and Technology |
-| **Assignment** | Project Assignment 2 (Design & Skeleton) |
+| **Assignment** | Project Assignment 2 (Design & Skeleton); updated during Project Assignment 3 (Implementation & Deployment) |
 | **Group Name** | Group-ASYM |
-| **Document Version / Date** | Version 1.0 (Final Deliverable), 15 November 2026 |
+| **Document Version / Date** | Version 1.5 (PA3 final status update — acceptance results, web client, MCP server, agent, gateway and connector tier; demo format in 3.7), 28 November 2026. Version 1.0 (PA2 final deliverable, 15 November 2026) is preserved in the Git history of `main`; see the [Change Record](#change-record). |
 | **Repository Filepath** | `docs/Design_Document.md` |
 | **Related Baseline Documents** | `docs/Project_Definition_Document.md`, `docs/Project_Plan_Document.md`, `docs/Requirements_Document.md`, `docs/QA_Plan.md` |
 
@@ -24,10 +24,32 @@ In compliance with the BIL 481 Project Assignment 2 specification, each team mem
 | **Arda Çelik** | 241101065 | [`@ardacelik11`](https://github.com/ardacelik11) | Connector & Data Resilience Lead | **Data & Decisions Lead:** Authored Section 2.1 (Codebase Structure, Monorepo Layout, Packaging), Section 2.2.3 & 2.3.4 (Campus Connectors, Deterministic Mock Data, TTL Caching, Circuit Breaking), Section 4 (Design Decisions: 4.1 Redis vs Memory Map, 4.2 Fastify vs Express editing). |
 | **Ahmet Sefa Efendioğlu** | 241101066 | [`@Sefa-Efendioglu`](https://github.com/Sefa-Efendioglu) | QA, Security & Gateway Lead | **Security & QA Verification:** Authored Section 2.2.4 & 2.3.5 (API Gateway Architecture, Perimeter Token Termination, Sliding-Window Rate Limiting), drafted Section 4.2 evaluation material (Fastify vs Express), and performed cross-document QA audit against the QA Plan. |
 
+**PA3 update (Version 1.1):** The web client sections (1.2, 1.3, 2.1, 2.2.2, 2.3.3, 2.4, 3.2–3.6, 5) were updated by Murat Can Işık (document lead, M-11) from the web client handover written by Yunus Emre Biçer ([`docs/assignment3/handovers/yunus.md`](assignment3/handovers/yunus.md), Y-13). The facts come from that handover and were checked against `dev` at `6cc1d07`; the wording is Murat's. The gateway, MCP/agent and connector sections are updated in later PA3 revisions.
+
+**PA3 update (Version 1.2):** The MCP server and agent sections (1.2, 1.3, 2.1 diagram, 2.2.1, 2.3.2, 3.5, 5, 6) were updated by Murat Can Işık (document lead and author of the MCP server and agent, M-11) from his own handover ([`docs/assignment3/handovers/murat.md`](assignment3/handovers/murat.md)), checked against `dev` at `db57ed9`. Statements that depend on pull requests that are not merged yet say so. The gateway and connector sections are not part of this revision; they follow when their handovers are merged.
+
+**PA3 update (Version 1.3):** The gateway sections (1.2, 1.3, 2.2.4, 2.3.5) and the connector sections (1.2, 1.3, 2.2.3, 2.3.4) were updated by Murat Can Işık (document lead, M-11) from the handovers of their authors ([`handovers/sefa.md`](assignment3/handovers/sefa.md), [`handovers/arda.md`](assignment3/handovers/arda.md)); every statement was checked against the code on `dev` at `13b8fb8`, and the MCP and agent statements of Version 1.2 were brought up to date with PR #34, #35, #36 and #39. The authors of the gateway and connector sections should confirm the wording of their parts.
+
+**PA3 update (Version 1.4):** Final status update of 22 November 2026 by Murat Can Işık (document lead): the sections that described pending acceptance runs, open pull requests and the compose network finding were brought in line with `dev` at `1dd775a`, the acceptance results of the QA owner ([`Test_Results_Report.md`](assignment3/Test_Results_Report.md) v1.1) and the merged compose fix (PR #44).
+
+---
+
+## Change Record
+
+| Version | Date | Updated Sections | Description of Changes | Updated By |
+| :--- | :--- | :--- | :--- | :--- |
+| 1.0 | 15 Nov 2026 | All | PA2 final deliverable (design and skeleton). | All members (see attribution above) |
+| 1.1 | 20 Nov 2026 | Header, 1.2, 1.3, 2.1.1, 2.1.2, 2.2.2, 2.3.3, 2.4, 3.2–3.6, 5, 6 | Web client moved from *Planned* to *Implemented* (Next.js 16 App Router, React 19, CSS Modules); three dashboard cards instead of four; router step for personal-timetable words and held-out measurement; current web interfaces; implemented UI vs. wireframe differences; Next.js rewrite of `/api/v1/*` in the sequence diagrams; **design decision: no automatic SSE reconnect** (API Contract v1.1 §3.3). Source: web client handover (Y-13). | Murat Can Işık (source: Yunus Emre Biçer) |
+| 1.2 | 21 Nov 2026 | Header, 1.2, 1.3, 2.1 diagram, 2.2.1, 2.3.2, 3.5, 5, 6 | MCP server and AI agent moved from *Planned* to *Implemented*: connector runtime behind the four tools (M-02), real `AgentOrchestrator` with `LlmProvider`, `GeminiProvider` and `FakeProvider`, PII scrubber and redacted outbound log, `POST /internal/agent/stream` (SSE, API Contract v1.1 §3.3). UC-04 flow rewritten to what the code does: the agent runs inside the MCP process and calls the dispatcher in-process; tools run once each, in the order the model asks. **Honest limits recorded:** the real Gemini run was done only directly on the agent (not through the stream endpoint, gateway and UI); `tools/call` through standard MCP clients is an open gap (content type `json`). Source: MCP/agent handover (`handovers/murat.md`) and the code on `dev` at `db57ed9`; PR #34 (stream endpoint), #35 (Gemini 3 fix) and the SSE session fix are marked as open. | Murat Can Işık |
+| 1.3 | 22 Nov 2026 | Header, 1.2, 1.3, 2.1 diagram, 2.2.1, 2.2.3, 2.2.4, 2.3.2, 2.3.4, 2.3.5, 3.5, 5, 6 | **Gateway and connector tier moved from *Planned* to *Implemented*** (sources: `handovers/sefa.md` and `handovers/arda.md`, checked against the code on `dev`): real HTTP proxies from the gateway to the MCP server and to the agent, Redis-backed rate limiter with in-memory fallback, error bodies of API Contract v1.1 §3.4; connector Redis runtime selected by `REDIS_URL`, `CONNECTOR_FIXED_NOW` test clock, contract metadata in the MCP JSON block, execution log. **MCP/agent status synchronised:** agent stream, Gemini 3 fix, SSE fix and tool log (PR #34, #35, #36, #39) are merged; one `tool_call` log line per executed tool (AC-04.5); Redis now backs the MCP cache. **Deployment finding recorded:** with `compose.yaml` as on `dev`, `mcp-server` is only on the `internal: true` network and cannot reach the Gemini API. The web statements about the chat screen (Y-07, Y-08) and the viewport checks (Y-10) were brought in line with `handovers/yunus.md` v1.1. Statements about measurements that were not run say so. | Murat Can Işık (sources: Sefa, Arda) |
+| 1.4 | 22 Nov 2026 | Header, 1.2, 1.3, 2.2.1, 2.2.3, 2.2.4, 3.5, 5, 6 | Brought to `dev` at `1dd775a` after the acceptance runs (Test Results Report v1.1): **AT-01..AT-04 passed** (QA owner, live Chrome and the four-service Compose stack, mock data; AT-04 Run 1 failed AC-04.6 because of the test data, Run 2 passed). The compose `egress` network for `mcp-server` is merged (PR #44), so the deployment finding of version 1.3 is closed. NFR-01 and NFR-02 are now measured (burst of 500 requests). Statements that said "not yet run in the browser" or "open PR" were removed or corrected. Remaining gaps stay listed: `json` content type for standard MCP clients, no provider streaming, NFR-04 and NFR-06 not evaluated, FR-20 not in PA3. | Murat Can Işık |
+| 1.5 | 28 Nov 2026 | Header, 3.7 | Demo format corrected: the four use cases are shown in a recorded video submitted by 5 December 2026 (no live or oral session; see `README.md`). The 15 January 2027 closure is now described as the estimate of the Assignment 1 Project Plan; the work was completed earlier, and the timeline will be corrected in the next Project Plan update | Yunus Emre Biçer |
+
 ---
 
 ## Table of Contents
 
+- [Change Record](#change-record)
 - [1. System Overview](#1-system-overview)
   - [1.1 Brief Project Description](#11-brief-project-description)
   - [1.2 System Architecture](#12-system-architecture)
@@ -98,13 +120,26 @@ To ensure absolute engineering transparency, the system architecture distinguish
   - **API Gateway Skeleton (`apps/api-gateway`):** Fastify 4.28 server skeleton, custom mock-SSO JWT verification, token termination/stripping, trusted header injection, and in-memory sliding-window rate limiting store (`InMemoryRateLimiterStore`) (FR-07, FR-08).
   - **MCP Server Core (`apps/mcp-server`):** `@modelcontextprotocol/sdk` (v1.32.2) protocol implementation, Zod 3.23.8 strict schema validation, `ToolDispatcher` pipeline with auth guarding, `StdioServerTransport`, `SSEServerTransport` (legacy HTTP+SSE), custom JSON-RPC 2.0 `POST /mcp` endpoint, `/health` heartbeat, and deterministic sample mock flows (FR-01, FR-02, FR-03–06).
   - **Campus Connectors & Resilience (`packages/connectors`):** Pluggable `ICampusConnector` contracts, deterministic seeded synthetic mock data generators (Mulberry32 PRNG), `InMemoryCacheStore`, 3-state circuit breaker state machine, and stale-if-error fallback executor (FR-03–06, FR-09–12).
-  - **Test Infrastructure:** Vitest 5.1.0 test runner executing 146 offline unit and integration tests across 10 test files with zero external service dependencies (NFR-08).
+  - **Test Infrastructure:** Vitest 5.1.0 test runner executing 146 offline unit and integration tests across 10 test files with zero external service dependencies (NFR-08). *(PA2 baseline. On `dev` at `6cc1d07`, 20 Nov 2026: 230 tests in 20 files, of which 111 are web tests.)*
+
+- **Implemented in Phase 3 (PA3, state of `dev` at `13b8fb8`, 22 November 2026) — web client, MCP server, agent, gateway and connector tier:**
+  - **Presentation UI (`apps/web`):** Next.js 16.4.6 (App Router), React 19.3.1 and CSS Modules (no Tailwind; team decision, 19 Nov 2026), Turkish UI. Pages: dashboard `/`, assistant `/asistan`, login `/giris`, health check `/healthz` (FR-18, NFR-09 web part).
+  - **Dashboard cards and gateway client:** three cards (cafeteria, shuttle, library) using a typed client for `POST /api/v1/query` (API Contract v1.1 §3.2, §3.4) and a fixture mode with a visible "Örnek veri modu" (sample data mode) banner (FR-18, FR-19).
+  - **Mock-SSO login and sign-out (FR-15):** two fixed synthetic personas; JWT kept only in `sessionStorage`.
+  - **Chat stream client (FR-17):** `fetch()`-based SSE parser and turn-state reducer for `POST /api/v1/chat/stream`. The chat screen that uses it (Y-07) is merged (PR #32).
+  - **Web Docker image** with standalone Next.js output and `/healthz` (NFR-09, web part).
+  - **MCP server on real connectors (M-02, PR #26):** the four tools are served by the `packages/connectors` runtime (mock mode, TTL cache, stale-if-error, circuit breaker); responses carry `isSimulated`, `isStale`, `source`, `timestamp` and `durationMs`; the internal service sends no CORS header. MCP Docker image (M-13).
+  - **AI agent (M-04..M-07, PR #29):** `AgentOrchestrator` with an `LlmProvider` boundary, `GeminiProvider` (REST through `fetch`, no SDK), `FakeProvider` for tests only, fail-closed PII scrubber and a redacted outbound log (FR-13, FR-14).
+  - **Agent stream, Gemini fixes, SSE fix and tool log (PR #34, #35, #36, #39, merged):** `POST /internal/agent/stream`; Gemini 3 `thoughtSignature` handling, retry on transient errors and the default model `gemini-3.5-flash-lite`; session fix of the legacy MCP SSE transport; one `tool_call` log line per executed tool.
+  - **API gateway (`apps/api-gateway`, S-01, S-03):** real HTTP proxy to the MCP server (`POST /api/v1/query`) and to the agent (`POST /api/v1/chat/stream`, SSE passed through), mock-SSO login, error bodies of API Contract v1.1 §3.4, sliding-window rate limiter backed by Redis with an in-memory fallback. Verified in the three-service Compose stack (web, gateway, Redis).
+  - **Connector tier (`packages/connectors`, A-01..A-12, PR #30 and #31):** Redis cache runtime selected by `REDIS_URL`, `CONNECTOR_FIXED_NOW` test clock, `source`/`isSimulated`/`isStale`/`timestamp`/`durationMs` metadata in the MCP JSON block, one execution log line per call, per-student cache isolation.
+  - **Four-service Compose stack:** builds and starts healthy from `compose.yaml` (`redis`, `mcp-server`, `api-gateway`, `web`); `mcp-server` has an isolated `egress` network for the Gemini API (PR #44) while `web` cannot reach `mcp-server` or `redis`. AT-01..AT-04 were executed in this stack on 22 Nov 2026 (QA owner, [`Test_Results_Report.md`](assignment3/Test_Results_Report.md) v1.1; evidence `docs/assignment3/evidence/`).
 
 - **Planned for Phase 3 (Core Development Roadmap):**
-  - **Presentation UI:** Next.js 14 App Router, React 18, and Tailwind CSS responsive interface with live SSE streaming client (FR-15, FR-17, FR-18).
-  - **AI Agent Integration:** Google Gemini API/SDK client integration (`@google/genai` or `@google/generative-ai`), live multi-tool function calling, and automated prompt PII scrubber (FR-13, FR-14; Phase 2 provides `IAgentOrchestrator` skeleton).
-  - **Centralized Infrastructure & Caching:** Live Redis 7.2 containerized service (replacing in-memory stores for multi-instance cache and atomic sliding-window rate limiting) via Docker Compose (FR-08–11).
-  - **Production Gateway Plugins:** Ecosystem plugins (`@fastify/jwt`, `@fastify/rate-limit`, `@fastify/http-proxy`) and official MCP Streamable HTTP transport integration.
+  - **Presentation UI (remaining):** the chat screen with a streamed answer and one badge per tool (Y-07, Y-08) is merged (PR #32). The viewport and browser checks (Y-10) are recorded in [`handovers/yunus.md`](assignment3/handovers/yunus.md) v1.1 (Chromium and Firefox done; Safari was checked by Arda in the PR #33 discussion).
+  - **AI Agent — remaining work:** none for the acceptance criteria: AT-04 Run 2 passed on 22 Nov 2026 in live Chrome with the real Gemini provider (Run 1 had failed AC-04.6 because of the test data, fixed in AT v0.7). Known limits: the answer is generated first and then split into chunks (no provider streaming; the first text appeared after 13.5 s in that run, the UI limit is 20 s), and standard MCP clients reject the `json` content type of tool results. Results obtained with `FakeProvider` are never reported as the real UC-04 run.
+  - **Measurements (NFR-01, NFR-02):** measured on the four-service stack with a burst of 500 requests from 20 virtual students (Sefa): cached round trip p95 44.41 ms (target < 250 ms) and cache hit ratio 99.4 % (target ≥ 90 %); this is a burst, not a soak test. **Not evaluated:** 100 users on 2 instances (NFR-04) and the SUS usability session (NFR-06).
+  - **Not done and not planned for PA3:** the Fastify ecosystem plugins (`@fastify/jwt`, `@fastify/rate-limit`, `@fastify/http-proxy`; the gateway uses its own verifier, rate limiter and proxy code on Fastify core) and the official MCP Streamable HTTP transport.
   - **Persistence & Telemetry:** PostgreSQL 16 database and Prisma ORM for cryptographically hashed student audit records, tool execution latency telemetry, and error logging (FR-20).
 
 #### Dual Data Flow Pathways
@@ -116,24 +151,25 @@ The architecture supports two distinct execution paths based on query complexity
 
 ```mermaid
 flowchart TD
-    subgraph Tier1["1. Presentation Tier (Phase 2: Intent Router | Phase 3: Next.js 14 UI)"]
-        ClientUI["Web Client Dual View (Wireframe Planned Phase 3)"]
+    subgraph Tier1["1. Presentation Tier (Next.js 16 App Router, implemented in PA3)"]
+        ClientUI["Web Client: Dashboard (/) + Assistant (/asistan)"]
         Router{"Bilingual Deterministic Intent Router (FR-16)"}
+        Rewrite["Next.js server: rewrites /api/v1/* to GATEWAY_URL"]
         ClientUI -->|"User Query"| Router
     end
 
     subgraph Tier2["2. API Gateway & Security Perimeter (Fastify)"]
-        Gateway["Fastify API Gateway Skeleton"]
+        Gateway["Fastify API Gateway"]
         AuthBoundary["JWT Token Termination & Header Injection (FR-07)"]
-        RateLimiter["Sliding-Window Rate Limiter (Phase 2: In-Memory | Phase 3: Redis)"]
+        RateLimiter["Sliding-Window Rate Limiter (Redis when REDIS_URL is set, in-memory fallback)"]
         Gateway --> AuthBoundary
         AuthBoundary --> RateLimiter
     end
 
-    subgraph Tier3["3. AI Agent & Orchestration Tier (Phase 3 Integration)"]
-        Agent["Agent Orchestrator Skeleton (FR-13; Planned: Gemini SDK)"]
-        PIIFilter["Zero-Leakage PII Scrubber (FR-14, Planned)"]
-        GeminiAPI["Google Gemini LLM API (External Provider, Planned)"]
+    subgraph Tier3["3. AI Agent & Orchestration Tier (PA3, inside the MCP process)"]
+        Agent["Agent Orchestrator (FR-13; Gemini over REST, FakeProvider for tests)"]
+        PIIFilter["Zero-Leakage PII Scrubber + redacted outbound log (FR-14)"]
+        GeminiAPI["Google Gemini LLM API (External Provider)"]
         Agent --> PIIFilter
         PIIFilter --> GeminiAPI
     end
@@ -142,7 +178,7 @@ flowchart TD
         MCPServer["MCP Server (FR-01, FR-02: Stdio + Legacy SSE)"]
         ToolRegistry["Tool Definitions Registry (Strict Schemas)"]
         Dispatcher["ToolDispatcher Engine & Auth Guard"]
-        CacheStore["Multi-Tiered Cache (Phase 2: InMemory | Phase 3: Redis)"]
+        CacheStore["Multi-Tiered Cache (Redis in Compose; in-memory for tests and offline development)"]
         CircuitBreaker["Isolated Circuit Breakers (FR-11)"]
 
         MCPServer --> ToolRegistry
@@ -164,8 +200,9 @@ flowchart TD
     end
 
     %% Data Routing Links
-    Router -->|"Atomic Query: DIRECT_WIDGET"| Gateway
-    Router -->|"Compound Query: LLM_AGENT"| Gateway
+    Router -->|"Atomic Query: DIRECT_WIDGET"| Rewrite
+    Router -->|"Compound Query: LLM_AGENT"| Rewrite
+    Rewrite -->|"Same-origin /api/v1/* (no CORS)"| Gateway
     Gateway -->|"Proxied Auth Context (X-Authenticated-*)"| Agent
     Gateway -->|"Direct Fast-Path Tool Invocations"| MCPServer
     Agent -->|"Standardized tools/call Envelopes"| MCPServer
@@ -181,13 +218,13 @@ The system distinguishes between technologies actively implemented and executed 
 | **MCP Server Core** | `@modelcontextprotocol/sdk` | SDK 1.32.2 | **Implemented (Phase 2)** | Stateless JSON-RPC 2.0 protocol implementation, Stdio and legacy HTTP+SSE (`SSEServerTransport`) transports, `/mcp` and `/health` endpoints (FR-01, FR-02). |
 | **Schema Validation** | Zod | Zod 3.23.8 | **Implemented (Phase 2)** | Runtime parameter validation enforcing strict JSON Schema schemas (`additionalProperties: false`, `.strict()`) across all MCP tools. |
 | **Intent Routing** | TypeScript RegExp Engine (`apps/web`) | TS 5.4.5 | **Implemented (Phase 2)** | Client-side bilingual (Turkish/English) deterministic intent classification (`routeStudentQuery`) with zero external runtime dependencies (FR-16). |
-| **API Gateway Core** | Fastify | Fastify 4.28.1 | **Implemented (Phase 2)** | High-throughput gateway skeleton, custom mock-SSO JWT verification, token stripping, header injection, and in-memory rate limiting (FR-07, FR-08). |
+| **API Gateway Core** | Fastify | Fastify 4.28.1 | **Implemented (PA3)** | Mock-SSO JWT verification, token termination and header injection, HTTP proxy to the MCP server and to the agent (SSE pass-through), Redis-backed rate limiting with in-memory fallback, API Contract v1.1 §3.4 error bodies (FR-07, FR-08). |
 | **Connector Resilience** | In-Memory Cache & Circuit Breaker | Native TypeScript | **Implemented (Phase 2)** | Seeded synthetic mock generators (Mulberry32 PRNG), `InMemoryCacheStore`, 3-state circuit breaker, and stale-if-error fallback executor (FR-03–06, FR-09–12). |
-| **Testing & Verification** | Vitest | Vitest 5.1.0 | **Implemented (Phase 2)** | Offline/mock unit and integration testing suite (146 tests, 10 files) executing in `< 1s` for air-gapped CI/CD compliance (NFR-08). |
-| **Presentation UI** | Next.js, React, Tailwind CSS | Next.js 14, React 18 | **Planned (Phase 3)** | Dual-view responsive web interface (Campus Dashboard & Conversational Assistant) and SSE streaming UI listener (FR-15, FR-17, FR-18). |
-| **AI / LLM Integration** | Google Gemini API, Google Gen AI SDK | Gemini 1.5 Flash / 2.0 | **Planned (Phase 3)** | Autonomous multi-tool reasoning, function calling, contextual synthesis, and prompt PII scrubber (FR-13, FR-14; Phase 2 provides `IAgentOrchestrator` skeleton). |
-| **Centralized Caching** | Redis | Redis 7.2 (Alpine) | **Planned (Phase 3)** | Shared multi-instance TTL cache (replacing `InMemoryCacheStore`) and distributed atomic sliding-window rate limiting (replacing `InMemoryRateLimiterStore`) (FR-08–11). |
-| **Gateway Production Plugins** | `@fastify/jwt`, `@fastify/rate-limit`, `@fastify/http-proxy` | Latest Fastify 4.x Plugins | **Planned (Phase 3)** | Ecosystem plugins for production JWT verification, reverse proxy routing to MCP server, and Redis cluster rate limiting. |
+| **Testing & Verification** | Vitest | Vitest 5.1.0 | **Implemented (Phase 2)** | Offline/mock unit and integration testing suite (146 tests, 10 files in PA2; 230 tests, 20 files on `dev` at `6cc1d07`) for air-gapped CI/CD compliance (NFR-08). |
+| **Presentation UI** | Next.js (App Router), React, CSS Modules | Next.js 16.4.6, React 19.3.1 | **Implemented (Phase 3)** | Dashboard with three cards, mock-SSO login/sign-out and the SSE chat stream client (FR-15, FR-17, FR-18). The chat screen with the streamed answer and tool badges is implemented (Y-07, Y-08, PR #32). Tailwind CSS was dropped in favour of CSS Modules (fewer dependencies; team decision, 19 Nov 2026). |
+| **AI / LLM Integration** | Google Gemini REST API (`generateContent`) through `fetch`; no SDK | Default model `gemini-3.5-flash-lite` (`GEMINI_MODEL`); model availability depends on the account | **Implemented (PA3)**: agent core, stream endpoint, Gemini 3 fix and tool log on `dev` (PR #29, #34, #35, #39); AT-04 Run 2 passed in live Chrome with the real provider on 22 Nov 2026 | Multi-tool function calling, contextual synthesis, prompt PII scrubber (FR-13, FR-14). On 21 Nov 2026 `gemini-2.0-flash`, `gemini-2.5-flash` and `gemini-2.5-flash-lite` answered 404 for the team key, so the model name must be re-checked before the demo. |
+| **Centralized Caching** | Redis | Redis 7.2 (Alpine) | **Implemented (PA3)** | Shared TTL cache of the connector tier (`RedisCacheStore` through the official `redis` client, selected by `REDIS_URL`) and the sliding-window rate limiter of the gateway (FR-08–11). Seen working in the four-service Compose stack; cache hit ratio 99.4 % and cached p95 44.41 ms in the NFR-01/NFR-02 benchmark (burst of 500 requests). |
+| **Gateway Production Plugins** | `@fastify/jwt`, `@fastify/rate-limit`, `@fastify/http-proxy` | Latest Fastify 4.x Plugins | **Not used (not planned for PA3)** | The gateway implements JWT verification, rate limiting and proxying itself on Fastify core (no extra dependencies). |
 | **Persistence & Telemetry** | PostgreSQL, Prisma ORM | PostgreSQL 16, Prisma 5.x | **Planned (Phase 3)** | Cryptographically hashed student audit records, tool execution latency telemetry, and error logging (FR-20). |
 
 ---
@@ -216,6 +253,12 @@ BIL481-2026-Project/
 ├── apps/
 │   ├── mcp-server/            # MCP server, ToolDispatcher, stdio/HTTP transports (Murat)
 │   ├── web/                   # Next.js web client, bilingual deterministic intent router (Yunus)
+│   │   ├── src/app/           # Pages: / (dashboard), /asistan, /giris, /healthz
+│   │   ├── src/components/    # Dashboard, cards/, QueryBox, SessionProvider, SiteHeader, LoginForm
+│   │   ├── src/lib/           # gateway/ (query client), chat/ (SSE stream client), auth/ (mock-SSO)
+│   │   ├── src/router/        # routeStudentQuery (FR-16)
+│   │   ├── tests/             # Web unit tests and fixtures
+│   │   └── Dockerfile         # Standalone Next.js image (PA3)
 │   └── api-gateway/           # Fastify gateway, JWT termination, rate limiter (Sefa)
 ├── tests/
 │   ├── mcp-server/            # Unit tests for ToolDispatcher, registry, mock flow (Murat)
@@ -229,7 +272,8 @@ BIL481-2026-Project/
     ├── Design_Document.md     # Consolidated Project Assignment 2 deliverable
     ├── QA_Plan.md             # Quality Assurance and verification plan (Sefa)
     ├── _sections/             # Individual component design drafts (Murat, Yunus, Arda, Sefa)
-    └── wireframes/            # Low-fidelity SVG visual interface wireframes (Yunus)
+    ├── wireframes/            # Low-fidelity SVG visual interface wireframes (Yunus)
+    └── assignment3/           # PA3: contracts/, acceptance tests, deployment plan, test results, evidence/, handovers/
 ```
 
 **Ownership Rule:** Each team member commits primarily within their designated subsystem. Shared interfaces change exclusively in `packages/shared` under Murat's coordination. All features merge into `dev` through peer-reviewed pull requests.
@@ -246,11 +290,11 @@ flowchart LR
 
     connectors --> shared
     mcp --> shared
-    mcp -. "Phase 3 runtime hook:<br/>registerConnectorHandlers" .-> connectors
+    mcp -- "createConnectorRuntime +<br/>registerConnectorHandlers (M-02)" --> connectors
     gateway --> shared
     web --> shared
-    web -. "HTTP /api/v1 (planned)" .-> gateway
-    gateway -. "HTTP /mcp (planned)" .-> mcp
+    web -. "HTTP /api/v1 via Next.js rewrite (PA3)" .-> gateway
+    gateway -- "HTTP /mcp, /internal/agent/stream" --> mcp
 ```
 
 - Solid lines indicate compile-time TypeScript package dependencies.
@@ -302,21 +346,30 @@ The core middleware server coordinates tool discovery, validation, dispatching, 
    - *Handler Lookup:* Returns a structured `NOT_IMPLEMENTED` error if no handler is attached.
    - *Execution:* Invokes the handler and wraps output in an `MCPToolResponse` envelope.
 3. **Dual Transport Layers (`src/server.ts`, `src/index.ts`):**
-   - *HTTP Transport (Legacy HTTP+SSE & Custom JSON-RPC Endpoint):* In Phase 2, HTTP connectivity is implemented using `@modelcontextprotocol/sdk`'s `SSEServerTransport` (the legacy MCP HTTP-with-SSE protocol exposing `GET /mcp` for SSE stream initialization and `POST /mcp/messages` for incoming messages) alongside a custom JSON-RPC 2.0 `POST /mcp` endpoint for direct gateway invocations with `X-Authenticated-*` perimeter identity extraction, and `GET /health` for service heartbeat. The current codebase does not implement the newly standardized official MCP Streamable HTTP transport; integration of true MCP Streamable HTTP transport is planned for Phase 3.
+   - *HTTP Transport (Legacy HTTP+SSE & Custom JSON-RPC Endpoint):* HTTP connectivity uses `@modelcontextprotocol/sdk`'s `SSEServerTransport` (the legacy MCP HTTP-with-SSE protocol: `GET /sse` or `GET /mcp` opens the stream, the client then posts to the `POST /mcp/messages?sessionId=…` endpoint announced in the first event) alongside a custom JSON-RPC 2.0 `POST /mcp` endpoint for the gateway with `X-Authenticated-*` identity extraction, `GET /health` (including `agent.provider`) and the agent stream endpoint (item 6). The SDK announces its own session id, so sessions are keyed by `transport.sessionId`; the MCP Inspector check (M-09) found that an earlier version keyed them by a random id and answered 404 on every message (fixed in PR #36). One `Server` object serves all SSE sessions, so several simultaneous SSE clients are not supported; the gateway does not use SSE. The official MCP Streamable HTTP transport is not implemented and not claimed.
    - *Stdio Transport:* Implemented via `@modelcontextprotocol/sdk`'s `StdioServerTransport` for CLI-based clients (such as Claude Desktop or the MCP Inspector CLI), strictly routing diagnostic logs to `stderr` and reserving `stdout` exclusively for clean JSON-RPC messaging.
-4. **Temporary Sample Mock Handlers (`src/mocks/sampleMockHandlers.ts`):** Provides deterministic Phase 2 data fixtures for end-to-end verification. `sampleCafeteriaHandler` separates weekdays (nutritional menu) from weekends (`available: false`); `sampleLibraryHandler` flags responses with `isSimulated: true`. The source file explicitly documents that these are temporary mock fixtures to be superseded in Phase 3 by `packages/connectors` and Redis caching (FR-09, FR-10, FR-11).
-5. **AI Agent Orchestrator Skeleton (`src/agent/AgentOrchestrator.ts`):** Establishes the `IAgentOrchestrator` contract and plan structures (`AgentPlanStep`, `AgentTelemetryBadge`, `AgentSynthesisResult`). Its `executePlan` method honestly throws `NOT_IMPLEMENTED`, documenting the Phase 3 roadmap for Google Gemini API integration.
+4. **Connector Runtime behind the Tools (`src/server.ts`, M-02):** `createCampusMcpServer` builds `createConnectorRuntime()` from `packages/connectors` (mock or live mode per connector, TTL cache, stale-if-error, circuit breaker) and registers its handlers on the dispatcher. The Phase 2 sample handlers (`src/mocks/sampleMockHandlers.ts`) remain only as an opt-in test fixture (`registerSampleMocks`). Tool results carry `isSimulated`, `isStale`, `source`, `timestamp` and `durationMs` in the JSON block (API Contract v1.1 §3.2). With `REDIS_URL` set (always in Compose) the cache is the shared Redis; without it the cache is in-memory with a warning, and `NODE_ENV=production` refuses to start (section 2.2.3 item 6).
+5. **AI Agent Orchestrator (`src/agent/`, M-04..M-07):**
+   - *Loop (`AgentOrchestrator.run`):* an `AsyncGenerator<AgentEvent>`. The provider asks for tools; each requested call is validated and executed through the `ToolDispatcher` **in the same process** (not as an HTTP `tools/call`) with the gateway-verified `AuthContext`; results go back to the provider; the provider writes the answer. At most 4 provider rounds, the last one offers no tools. Calls requested in one round run in the order the model gives them, not concurrently.
+   - *Identity boundary:* the tool declarations offered to the model contain no `studentId`; identity-like arguments (`studentId`, `userId`, `email`, `name`) a model might add are stripped; the student comes only from the verified header. Each tool is executed at most once per run (a repeated request is refused and produces no `tool` event).
+   - *Provider boundary (`LlmProvider`):* `GeminiProvider` calls the Gemini REST API with `fetch`; the API key is sent only in the `x-goog-api-key` header. Gemini 3 models attach a `thoughtSignature` to function calls, which is kept on `LlmFunctionCall` and sent back unchanged (otherwise HTTP 400). Transient 429/500/502/503/504 answers are retried twice (500 ms, 1000 ms) inside one overall timeout (15 s default). `FakeProvider` is a deterministic test double and is marked `isFake` in every log entry.
+   - *PII (FR-14):* the question and every tool result are scrubbed; the serialized request is checked again (`assertNoPii`) and the run fails closed if an identifier remains. Tool output keeps `isSimulated` and `isStale`, and the system instruction asks the model to say so.
+   - *Logs (AC-04.5, AC-04.7):* the agent calls the `ToolDispatcher` inside the MCP process, so no JSON-RPC `tools/call` exists to inspect. Two kinds of lines are written to the console (`[agent-outbound]`, `[agent-tool]`) and, when `AGENT_OUTBOUND_LOG_FILE` is set, to that file: one line per provider request after scrubbing (with `provider` and `isFake`), and one `tool_call` line per **executed** tool with the arguments really dispatched (identity keys removed, values scrubbed), `status` and `durationMs`. A refused call (unknown or repeated tool) writes no line. The history sent back to the provider carries the same cleaned arguments, so an identity key added by the model neither leaks nor aborts the run. Credentials are never part of a logged request.
+   - *Errors:* a provider or tool problem ends the run with one `error` event carrying a fixed safe message; details go only to the server log. The answer is produced first and then split into `token` chunks of about three words, so streaming is of the finished answer, not of the provider.
+6. **Agent Stream Endpoint (`src/agent/agentStreamHandler.ts`, M-08, PR #34):** `POST /internal/agent/stream` with body `{"message": "…"}` (1–1000 characters, no other key) and identity from `X-Authenticated-Student-Id` / `X-Authenticated-User-Role` (API Contract v1.1 §3.3, §8 Q4). Before the stream: `400 INVALID_PARAMS` for a bad body, `503 AGENT_UNAVAILABLE` when no `GEMINI_API_KEY` is set (the endpoint never falls back to the fake provider), both as JSON in the §3.4 shape. Then `200 text/event-stream; charset=utf-8` with `Cache-Control: no-cache` and the frames `tool` (once per executed tool), `token`, one `done`, or one `error`; a failure after the headers is an `error` event. If the client closes the connection, the provider call is cancelled with an `AbortSignal`. The endpoint does not authenticate; the gateway does, and the port is internal only.
+7. **Known limitation (open gap):** the JSON block of a tool result uses `"type":"json"`, which is not a standard MCP content type. The gateway and API Contract §4 rely on it, but a standard MCP client such as the MCP Inspector rejects `tools/call` results (`tools/list` works). A backward-compatible `text` block is planned after the demo.
+8. **Network requirement (fixed by PR #44):** the agent calls the Gemini API over HTTPS, so the `mcp-server` container needs outbound internet access. Before PR #44, `mcp-server` was only on the `internal` network (`internal: true`), which has no route out: the first chat request of the four-service run ended with an `error` event (`Gemini request failed: TypeError`, DNS error `EAI_AGAIN`). `compose.yaml` now attaches `mcp-server` to a second plain bridge network, `egress`, used by no other service, and passes `GEMINI_MODEL`; `web` still cannot reach `mcp-server` or `redis` (tested by the QA owner and by Murat).
 
 ##### Implementation Status (Murat)
 
-| Subsystem | FR / NFR | Phase 2 Skeleton Status (**Implemented**) | Phase 3 Core Development Status (**Planned**) |
+| Subsystem | FR / NFR | Phase 2 Skeleton Status | PA3 Status (21 Nov 2026) |
 | :--- | :--- | :--- | :--- |
 | **MCP Tool Registry** | FR-01 | **Implemented:** Strict JSON & Zod schemas with `additionalProperties: false`. | Schema discovery via live frontend widgets. |
-| **Transports (HTTP & Stdio)** | FR-02 | **Implemented:** `StdioServerTransport`, `SSEServerTransport` (legacy HTTP+SSE), custom `POST /mcp`, `/health` endpoint. | True MCP Streamable HTTP transport integration & TLS termination. |
-| **Tool Dispatcher** | FR-01, FR-06 | **Implemented:** Pipeline, `-32602` error handling, auth guard. | Connection to official `packages/connectors`. |
-| **Sample Mocks** | FR-03–06 | **Implemented:** Deterministic mock handlers in `apps/mcp-server`. | Replaced by Arda's connector package. |
-| **AI Agent Orchestrator** | FR-13 | **Implemented:** TypeScript interfaces, skeleton class. | Live Google Gemini API client integration. |
-| **Prompt PII Scrubber** | FR-14 | **Planned:** Architectural boundary defined. | Regex pipeline sanitizing names, IDs, and emails. |
+| **Transports (HTTP & Stdio)** | FR-02 | **Implemented:** `StdioServerTransport`, `SSEServerTransport` (legacy HTTP+SSE), custom `POST /mcp`, `/health` endpoint. | **Partial:** stdio, `POST /mcp` and `tools/list` over SSE verified with the MCP Inspector; SSE session fixed (PR #36); `tools/call` through standard MCP clients is an open gap; Streamable HTTP not implemented. |
+| **Tool Dispatcher** | FR-01, FR-06 | **Implemented:** Pipeline, `-32602` error handling, auth guard. | **Implemented:** connected to `packages/connectors` (M-02, PR #26). |
+| **Sample Mocks** | FR-03–06 | **Implemented:** Deterministic mock handlers in `apps/mcp-server`. | **Superseded** by Arda's connector package (M-02); kept as an opt-in test fixture only. |
+| **AI Agent Orchestrator** | FR-13 | **Implemented:** TypeScript interfaces, skeleton class. | **Implemented** (code): loop, `GeminiProvider`, `FakeProvider`, stream endpoint, Gemini 3 fix and tool log merged (PR #29, #34, #35, #39). **AT-04 Run 2 passed** in live Chrome with the real Gemini provider (QA owner, 22 Nov 2026). |
+| **Prompt PII Scrubber** | FR-14 | **Planned:** Architectural boundary defined. | **Implemented** (PR #29): scrubbing, fail-closed check and redacted outbound log. |
 
 ---
 
@@ -327,17 +380,18 @@ The core middleware server coordinates tool discovery, validation, dispatching, 
 The presentation tier hosts the user-facing web client and lightweight deterministic routing:
 
 1. **Dual-View UX Strategy:**
-   - *Campus at a Glance Dashboard:* Renders four responsive cards (Cafeteria, Shuttles, Library, Service Health) loaded concurrently from cache without LLM latency (FR-18).
-   - *Conversational Assistant:* Renders streaming responses over SSE, displaying one status/duration badge per invoked tool (FR-17) and resilient error notices (FR-19).
+   - *Campus at a Glance Dashboard:* Renders **three** responsive cards (Cafeteria, Shuttles, Library) loaded concurrently through the gateway without LLM latency (FR-18). The fourth card of the PA2 design (Service Health / connector telemetry) is **not implemented in PA3**: API Contract v1.1 defines no gateway endpoint for it and AT-01..AT-04 do not cover it. `checkConnectorHealth()` remains available in `packages/connectors` for later use.
+   - *Conversational Assistant:* Renders streaming responses over SSE, displaying one status/duration badge per invoked tool (FR-17) and resilient error notices (FR-19). *PA3 status: the stream client and the chat screen with one badge per tool are implemented (Y-07, Y-08, PR #32).*
 2. **Bilingual Deterministic Intent Router (FR-16):** Implemented in `apps/web/src/router/routeStudentQuery.ts`. Evaluates natural language queries without network or LLM dependencies:
    - *Step 1:* Normalizes Unicode diacritics, Turkish characters (ç, ğ, ı, ö, ş, ü), case, and whitespace.
    - *Step 2:* If empty, routes to `LLM_AGENT (EMPTY_QUERY)`.
    - *Step 3:* Inspects compound conjunctions (`and`, `then`, `after`, `ve`, `sonra`, commas, `before`, `with`, `ile`, `önce`). If present, routes to `LLM_AGENT (COMPOUND_QUERY)`.
-   - *Step 4:* Evaluates regex keyword groups for Cafeteria, Shuttle, and Library.
+   - *Step 3b (added in PA3):* If the query contains a personal-timetable word (`ders…`, `sınav…`, `laboratuvar…`, `class(es)`, `lecture(s)`, `course(s)`, `exam(s)`), routes to `LLM_AGENT (PERSONAL_QUERY)`, even if it also names a cafeteria, shuttle or library keyword.
+   - *Step 4:* Evaluates regex keyword groups for Cafeteria, Shuttle, and Library. Turkish keywords accept suffixes (`servis\w*`, `kutuphane\w*`, `ring\w*`, `metro\w*`, …); English plurals and the words `bus` and `eat` are included (PA3).
    - *Step 5:* If 0 domains match → `LLM_AGENT (UNMATCHED_QUERY)`; if > 1 match → `LLM_AGENT (AMBIGUOUS_QUERY)`.
    - *Step 6:* If exactly 1 domain matches → returns `DIRECT_WIDGET` mapped to the corresponding MCP tool name (`get_cafeteria_menu`, `get_shuttle_schedule`, `get_library_occupancy`).
    - *Identity Protection:* Course queries are never routed directly; they require authenticated session context and route to `LLM_AGENT`.
-3. **Router Verification:** Tested against a labeled benchmark of 40 queries (20 Turkish, 20 English) achieving 100% classification accuracy with 45 passing tests in `apps/web`.
+3. **Router Verification (updated in PA3):** The original 40-query benchmark (20 Turkish, 20 English, written together with the patterns) still passes. On a **held-out set of 40 unseen queries** the PA2 router scored **82.5 %** (compound → agent 7/10) and on a further **20-query validation set 65 %** (compound 3/4) — below the FR-16 targets. After a category-based fix (suffixes, plurals, personal-timetable words) both sets reach 100 % (compound 10/10 and 4/4). The validation result is optimistic because that set was written after the error categories were known. Evidence: [`docs/assignment3/evidence/fr16-router/`](assignment3/evidence/fr16-router/).
 
 ##### Implementation Status (Yunus)
 
@@ -346,8 +400,9 @@ The presentation tier hosts the user-facing web client and lightweight determini
 | **Query Normalization** | FR-16 | **Implemented:** Turkish diacritic & case normalization. | Expand colloquial slang dictionary. |
 | **Intent Router** | FR-16 | **Implemented:** Deterministic regex classification algorithm. | Telemetry tracking for misclassifications. |
 | **Shared Tool Mapping** | FR-16 | **Implemented:** Binds directly to `packages/shared`. | Direct UI widget auto-triggering. |
-| **Dashboard UI** | FR-18 | **Planned:** Low-fidelity SVG wireframe defined. | Next.js 14 React components & card grid. |
-| **SSE Chat Stream** | FR-17, FR-19 | **Planned:** State model & retry backoff designed. | EventSource listener with telemetry chips. |
+| **Dashboard UI** | FR-18 | **Planned:** Low-fidelity SVG wireframe defined. | **Implemented (PA3):** three cards, gateway client, fixture mode. |
+| **SSE Chat Stream** | FR-17, FR-19 | **Planned:** State model & retry backoff designed. | **Client implemented (PA3):** `fetch()` stream + incremental SSE parser, no automatic reconnect. Chat screen **implemented** (Y-07, Y-08, PR #32). |
+| **Login / Sign-out** | FR-15 | — | **Implemented (PA3):** mock-SSO login with two synthetic personas, `sessionStorage` session, sign-out. |
 
 ---
 
@@ -363,9 +418,13 @@ The connector tier wraps campus services, enforcing caching and failure isolatio
    - *Shuttle (FR-04):* Generates chronological future departure slots strictly greater than current system time (second precision); returns active vehicle counts.
    - *Library (FR-05):* Generates floor-level seat counts conforming to hourly bell curves with `isSimulated: true`; floor sums strictly equal total occupancy.
    - *Course Schedule (FR-06):* Binds synthetic schedules to `auth.studentId`. Every student is assigned BIL 481 (Tue 08:30–10:20, Thu 13:30–15:20) ensuring consistent demonstration conditions.
-3. **Multi-Tiered TTL Caching (FR-09):** Implements cache-aside via `CacheStore` (`InMemoryCacheStore` for tests; `RedisCacheStore` for production). Values are cached for standard TTLs (Dining: 3600s, Shuttle: 120s, Library: 60s, Schedule: 300s) and physically retained for **3 × TTL** to serve as stale fallback data.
+3. **Multi-Tiered TTL Caching (FR-09):** Implements cache-aside via `CacheStore` (`InMemoryCacheStore` for tests and offline development; `RedisCacheStore` over the official `redis` client for the deployed stack, selected by `REDIS_URL`, item 6). Values are cached for standard TTLs (Dining: 3600s, Shuttle: 120s, Library: 60s, Schedule: 300s) and physically retained for **3 × TTL** to serve as stale fallback data.
 4. **Stale-If-Error Fallback (FR-10):** Upstream queries enforce an **800 ms timeout** (`UPSTREAM_TIMEOUT_MS`). Upon timeout, connector error, or circuit trip, the executor returns the retained expired cache entry marked with `isStale: true` and the original `timestamp`. If no cache exists, a structured error is returned.
 5. **Connector-Level Circuit Breaking (FR-11):** An isolated `CircuitBreaker` protects each connector. Tripping threshold: 3 consecutive failures; cooldown: 60,000 ms. While open, calls immediately return stale cache or error without generating network traffic. A single probe request is permitted in half-open state.
+6. **Redis Runtime (`src/cache/redisClient.ts`, A-02):** `createCacheStoreFromEnv()` waits for Redis and fails fast; `createCacheStoreFromEnvSync()` (used by the MCP server) connects in the background. Rule: `REDIS_URL` set → shared Redis; unset → in-memory store with a warning on stderr, except under `NODE_ENV=production`, where the process refuses to start (`ConnectorConfigError`). Commands are not queued while Redis is unreachable and every cache operation is limited to 200 ms, so an outage turns a read into a miss and skips the write instead of consuming the 800 ms upstream budget; the client reconnects in the background (back-off up to 2 s); logs never contain the password part of the URL. Arda ran the Redis tests against a real Redis 7.0 in a separate Linux environment; Murat saw it working in the four-service Compose stack on 22 Nov 2026 (`connector.cache` "ready", keys `cache:dining:<date>`, `cache:schedule:<hash>:<day>` and `cache:shuttle:<route>`, a repeated request answered `CACHE_HIT`).
+7. **Test Clock (`src/clock.ts`, API Contract v1.1 §8 Q3):** `CONNECTOR_FIXED_NOW` (ISO-8601 with an explicit offset, for example `2026-11-23T09:00:00+03:00`) sets the instant at which the connector clock *starts*; it then advances in real time, so TTL freshness, the 3 × TTL retention, the 60 s circuit cooldown and `durationMs` still behave (a frozen clock would keep cached data fresh forever). Unset: real time. An invalid or offset-less value stops the server at startup. A clock injected by unit tests always wins.
+8. **Response Metadata (`src/handlers.ts`, A-06, API Contract v1.1 §3.2):** every successful tool result carries `source` (`LIVE`, `CACHE_HIT` or `STALE`, never `MOCK`), `isSimulated`, `isStale`, `timestamp` (when the data was fetched; the original time for stale data) and `durationMs` inside the `content[0]` JSON block of the MCP result, because the MCP HTTP path forwards only `content`, `isError`, `isStale` and `timestamp`. The provenance stored with a cached value wins, so mock data stays labelled synthetic even when it is served stale after a switch to live mode.
+9. **Execution Log and Privacy (`src/logging.ts`, `src/cache/cacheKeys.ts`, A-04, A-07):** each `ResilientConnectorExecutor.execute()` writes one JSON line to stderr (`event: connector.execute`, `at`, `connector`, `outcome`, `upstreamCalled`, `cacheKey`, `durationMs`, optional `failureCode`, `circuitState`); stdout stays free for the MCP stdio transport. Acceptance runs count executions from these lines (AC-01.7, AC-02.7, AC-03.6). A line never contains tool arguments, the auth context or a student id; course-schedule cache keys use a SHA-256 prefix of the id (`cache:schedule:<hash>:<day>`), so Redis key listings hold no personal data and two students never share an entry.
 
 ```mermaid
 sequenceDiagram
@@ -407,13 +466,18 @@ sequenceDiagram
 
 ##### Implementation Status (Arda)
 
-| Subsystem | FR / NFR | Phase 2 Skeleton Status (**Implemented**) | Phase 3 Core Development Status (**Planned**) |
+| Subsystem | FR / NFR | Phase 2 Skeleton Status | PA3 Status (22 Nov 2026) |
 | :--- | :--- | :--- | :--- |
-| **Connector Contracts** | FR-12 | **Implemented:** `ManagedCampusConnector` & factory. | Live scraping adapter for cafeteria menu. |
-| **Deterministic Mocks** | FR-03–06 | **Implemented:** Seeded PRNG mock generators. | Maintained for air-gapped CI/CD. |
-| **TTL Cache-Aside** | FR-09 | **Implemented:** `InMemoryCacheStore` & Redis adapter. | Live Redis container wiring in Docker. |
-| **Stale-If-Error** | FR-10 | **Implemented:** 800ms timeout & 3×TTL fallback. | Telemetry capture of stale events. |
-| **Circuit Breakers** | FR-11 | **Implemented:** State machine, 3-fail threshold, 60s cooldown. | Production dashboard circuit state gauge. |
+| **Connector Contracts** | FR-12 | **Implemented:** `ManagedCampusConnector` & factory. | **Implemented.** Mock versus unavailable-live semantics are documented in `packages/connectors/README.md` (live mode has no confirmed upstream and returns `UPSTREAM_UNAVAILABLE`). |
+| **Deterministic Mocks** | FR-03–06 | **Implemented:** Seeded PRNG mock generators. | **Implemented**; the clock can be pinned with `CONNECTOR_FIXED_NOW` for reproducible acceptance runs. |
+| **TTL Cache-Aside** | FR-09 | **Implemented:** `InMemoryCacheStore` & Redis adapter. | **Implemented**; Redis runtime merged (PR #31) and seen working in the four-service Compose stack on 22 Nov (Murat). |
+| **Stale-If-Error** | FR-10 | **Implemented:** 800ms timeout & 3×TTL fallback. | **Implemented**; each stale or failed call is logged with its `outcome` and `failureCode`. |
+| **Circuit Breakers** | FR-11 | **Implemented:** State machine, 3-fail threshold, 60s cooldown. | **Implemented**; the breaker state is part of every execution log line (`circuitState`). A dashboard gauge is not planned for PA3. |
+| **Redis Runtime** | FR-09, NFR-04 | — (not in the skeleton) | **Implemented** (A-02, PR #31): chosen by `REDIS_URL`, bounded operations, background reconnect. Verified against a real Redis 7.0 (Arda) and in the Compose stack (Murat). |
+| **Test Clock** | AC-02.5, AC-03.7 | — | **Implemented** (Q3): `CONNECTOR_FIXED_NOW`, advancing clock. |
+| **Response Metadata** | FR-12, API Contract §3.2 | — | **Implemented** (A-06): five metadata fields in the MCP JSON block. |
+| **Execution Log** | AC-01.7, AC-02.7, AC-03.6 | — | **Implemented** (A-04): one JSON line per call, no arguments or student id. |
+| **Measurements** | NFR-01, NFR-02 | — | **Measured** on the four-service stack (Sefa, burst of 500 requests): cached p95 44.41 ms, hit ratio 99.4 %. The connector tier alone was also measured by simulation (hit ratio 98.7 %, Arda). A soak test was not run. |
 
 ---
 
@@ -428,29 +492,33 @@ The API Gateway acts as the zero-trust perimeter security enforcement tier:
    - Deletes the raw `Authorization` header (`delete req.headers['authorization']`).
    - Strips any inbound `X-Authenticated-*` headers to defeat header spoofing attacks.
    - Injects verified internal headers: `X-Authenticated-Student-Id: <claims.sub>` and `X-Authenticated-User-Role: <claims.role>`.
-3. **Sliding-Window Rate Limiting Engine (FR-08):** In the current Phase 2 implementation, rate limiting is executed via an in-memory sliding-window store (`InMemoryRateLimiterStore` in `apps/api-gateway/src/rate-limiter/slidingWindowRateLimiter.ts`). The store tracks millisecond-precision request timestamps per key within Node.js process memory, ensuring deterministic behavior for automated testing and air-gapped CI without external infrastructure dependencies. Transitioning to a distributed, Redis-based atomic sliding-window rate limiter (using Redis sorted sets and Lua scripts) is planned for Phase 3 containerization:
+3. **Sliding-Window Rate Limiting Engine (FR-08):** rate limiting runs as a second `preHandler` hook after token termination; `/health` is exempt. The store is chosen from the environment (`createRateLimiterStoreFromEnv`): with `REDIS_URL` set, `RedisRateLimiterStore` (sorted-set sliding window over a dependency-free RESP client, `RespTcpRedisClient`) is shared by all gateway instances; without it, `InMemoryRateLimiterStore` is used. If Redis fails, the Redis store falls back to an in-memory store (fail open) rather than rejecting users. Verified in the three-service Compose stack (30 requests accepted, the 31st answered `429 RATE_LIMITED`; evidence `docs/assignment3/evidence/deployment/`):
    - Partition keys: `rate:student:<studentId>` for authenticated users; `rate:ip:<clientIp>` for guests.
    - Sliding window: 60 seconds; ceiling: 30 requests per minute.
    - Rejections return HTTP `429 Too Many Requests` with a standard `Retry-After: <seconds>` header.
+4. **Endpoints (`src/server.ts`):** `GET /health`; `POST /api/v1/auth/mock-login` (validates `{studentId, name, email, role?}`, issues an HS256 JWT valid for 3600 s); `GET /api/v1/auth/me`; `POST /api/v1/query`; `POST /api/v1/chat/stream`. The gateway sends no CORS headers: the browser reaches it through the Next.js rewrite of `/api/v1/*` (API Contract v1.1 Q5).
+5. **Query Proxy (`src/proxy/mcpProxy.ts`, S-01):** sends a JSON-RPC 2.0 `tools/call` to `MCP_URL`. It rejects `studentId`, `student_id` or `userId` in `parameters` with `400 INVALID_PARAMS` even for an authenticated user, rejects a guest `get_course_schedule` with `401` before calling the MCP server, rejects empty `{}` domain payloads (an empty `[]` is valid for the course schedule) and preserves `meta.source`, `meta.isSimulated`, `meta.isStale`, `meta.timestamp` and `meta.durationMs`.
+6. **Chat Stream Proxy (`src/proxy/chatStreamProxy.ts`, S-03):** requires a verified student JWT on every request; validates `message` (1–1000 characters) and forbids identity fields in the body; posts `{"message": "…"}` to `AGENT_STREAM_URL` with the verified `X-Authenticated-*` headers (never `Authorization`) and passes the SSE frames through unchanged. Before the stream, upstream failures map to JSON (`503 UPSTREAM_UNAVAILABLE`, `429 RATE_LIMITED` with `Retry-After`, `504 UPSTREAM_TIMEOUT` after 20 s, `502 DOWNSTREAM_ERROR`); after the headers a failure becomes a safe `error` event (`AGENT_ERROR`). It never retries (API Contract v1.1 §3.3).
+7. **Errors and Secrets (`src/http/errorResponse.ts`, `src/auth/jwtVerifier.ts`):** browser-facing errors use `{"ok":false,"error":{"code","message"},"timestamp"}` with the codes `INVALID_PARAMS`, `AUTHENTICATION_REQUIRED`, `RATE_LIMITED`, `UPSTREAM_UNAVAILABLE`, `DOWNSTREAM_ERROR`, `UPSTREAM_TIMEOUT` and `INTERNAL_ERROR` (API Contract v1.1 §3.4). JWT verification accepts only HS256, compares the signature in constant time and checks `sub`, `role`, `exp` and the issuer (`MOCK_SSO_ISSUER`); `JWT_SECRET` is required when `NODE_ENV=production`.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Client as Web Client / Student
     participant Gateway as Fastify API Gateway
-    participant Limiter as Rate Limiter (InMemoryStore / Phase 3: Redis)
+    participant Limiter as Rate Limiter (Redis store, in-memory fallback)
     participant MCP as MCP Middleware Server
     participant SIS as SIS Schedule Connector
 
     Client->>Gateway: POST /api/v1/query (Authorization: Bearer <JWT>)
     Gateway->>Gateway: 1. Validate JWT signature, expiry & issuer
     alt Invalid or Expired Token
-        Gateway-->>Client: 401 Unauthorized ({ "error": "Invalid or expired token" })
+        Gateway-->>Client: 401 AUTHENTICATION_REQUIRED ({ "ok": false, "error": { "code", "message" }, "timestamp" })
     else Valid Token (Student ID: 241101066)
         Gateway->>Gateway: 2. Strip raw Authorization & spoofed X-Authenticated-* headers
         Gateway->>Limiter: 3. Check sliding-window rate limit (rate:student:241101066)
         alt Rate Limit Exceeded (> 30 req/min)
-            Gateway-->>Client: 429 Too Many Requests ({ "retryAfter": 18 })
+            Gateway-->>Client: 429 RATE_LIMITED (Retry-After header, §3.4 error body)
         else Allowed
             Gateway->>Gateway: 4. Inject verified X-Authenticated-Student-Id: 241101066
             Gateway->>MCP: 5. Forward request over internal HTTP (/mcp) with sanitized headers
@@ -464,12 +532,15 @@ sequenceDiagram
 
 ##### Implementation Status (Sefa)
 
-| Subsystem | FR / NFR | Phase 2 Skeleton Status (**Implemented**) | Phase 3 Core Development Status (**Planned**) |
+| Subsystem | FR / NFR | Phase 2 Skeleton Status | PA3 Status (22 Nov 2026) |
 | :--- | :--- | :--- | :--- |
-| **Fastify Gateway** | FR-07 | **Implemented:** Server skeleton, CORS, health probe. | Reverse proxy pipe (`@fastify/http-proxy`) to MCP. |
-| **JWT Verification** | FR-07 | **Implemented:** Mock SSO signer and token verifier. | Public-key rotation endpoint. |
-| **Token Termination** | FR-07 | **Implemented:** Header stripping and verified context injection. | Production audit logging integration. |
-| **Rate Limiter** | FR-08 | **Implemented:** In-memory sliding-window store for tests. | Production Redis cluster client integration. |
+| **Fastify Gateway** | FR-07 | **Implemented:** Server skeleton, CORS, health probe. | **Implemented**: real HTTP proxies to the MCP server and the agent; no CORS headers (Next.js rewrite). Verified in the three-service Compose stack (web, gateway, Redis). |
+| **JWT Verification** | FR-07 | **Implemented:** Mock SSO signer and token verifier. | **Implemented**; `JWT_SECRET` required in production. A public-key rotation endpoint is not planned. |
+| **Token Termination** | FR-07 | **Implemented:** Header stripping and verified context injection. | **Implemented**; client-supplied `X-Authenticated-*` headers are removed and the raw `Authorization` header is never forwarded. |
+| **Rate Limiter** | FR-08 | **Implemented:** In-memory sliding-window store for tests. | **Implemented**: Redis store with in-memory fallback; 31st request in a minute answered `429` in the Compose stack. |
+| **Query Proxy** | FR-06, FR-07 | — (not in the skeleton) | **Implemented** (S-01): JSON-RPC proxy to `MCP_URL`, identity parameters rejected, metadata preserved. |
+| **Chat Stream Proxy** | FR-17 | — | **Implemented** (S-03): SSE pass-through to `AGENT_STREAM_URL`; the chain gateway → agent → Gemini passed AT-04 Run 2 in live Chrome (22 Nov 2026). |
+| **Error Envelope** | API Contract §3.4 | — | **Implemented** (`sendGatewayError`). |
 
 ---
 
@@ -610,17 +681,18 @@ export class ToolDispatcher {
 }
 
 // apps/mcp-server/src/agent/AgentOrchestrator.ts
-export interface AgentPlanStep {
-  toolName: string;
-  parameters: Record<string, unknown>;
-  reasoning?: string;
-}
-
 export interface AgentTelemetryBadge {
   toolName: string;
   status: 'CACHE_HIT' | 'LIVE' | 'STALE' | 'ERROR';
   durationMs: number;
 }
+
+// Maps 1:1 to the SSE frames of API Contract v1.1 §3.3
+export type AgentEvent =
+  | ({ type: 'tool' } & AgentTelemetryBadge)            // once per executed tool
+  | { type: 'token'; text: string }                      // chunk of the answer
+  | { type: 'done'; answer: string; toolsInvoked: string[]; isComplete: true }
+  | { type: 'error'; code: 'AGENT_ERROR'; message: string };
 
 export interface AgentSynthesisResult {
   text: string;
@@ -633,10 +705,65 @@ export interface IAgentOrchestrator {
   executePlan(query: string, auth: AuthContext): Promise<AgentSynthesisResult>;
 }
 
+export interface AgentOrchestratorOptions {
+  provider?: LlmProvider;      // none: run() throws NOT_IMPLEMENTED, never a fake
+  outboundLog?: OutboundLog;   // redacted record of every provider request
+  maxRounds?: number;          // default 4; the last round offers no tools
+  nowMs?: () => number;
+  tokenChunkWords?: number;    // default 3
+}
+
+export interface AgentRunOptions {
+  pii?: Pick<PiiContext, 'name' | 'email' | 'extraTerms'>;
+  signal?: AbortSignal;        // cancels the provider call
+}
+
 export class AgentOrchestrator implements IAgentOrchestrator {
-  constructor(dispatcher: ToolDispatcher);
+  constructor(dispatcher: ToolDispatcher, options?: AgentOrchestratorOptions);
   public getDispatcher(): ToolDispatcher;
-  public async executePlan(query: string, auth: AuthContext): Promise<AgentSynthesisResult>;
+  public getProviderName(): string | undefined;
+  public run(query: string, auth: AuthContext, options?: AgentRunOptions): AsyncGenerator<AgentEvent>;
+  public executePlan(query: string, auth: AuthContext): Promise<AgentSynthesisResult>;
+}
+
+// apps/mcp-server/src/agent/LlmProvider.ts
+export interface LlmFunctionCall {
+  name: string;
+  args: Record<string, unknown>;
+  thoughtSignature?: string;   // Gemini 3: must be sent back unchanged
+}
+
+export interface LlmProvider {
+  readonly name: string;       // e.g. "gemini", "fake"
+  readonly isFake: boolean;    // written to the outbound log
+  generate(request: LlmRequest, signal?: AbortSignal): Promise<LlmResponse>;
+}
+
+// apps/mcp-server/src/agent/GeminiProvider.ts
+export function createGeminiProviderFromEnv(env?: Record<string, string | undefined>): GeminiProvider | undefined;
+// returns undefined without a usable GEMINI_API_KEY; callers never substitute a fake
+
+// apps/mcp-server/src/agent/agentStreamHandler.ts
+export interface AgentStreamHandlerOptions {
+  dispatcher: ToolDispatcher;
+  provider?: LlmProvider;      // undefined: the endpoint answers 503 AGENT_UNAVAILABLE
+  outboundLog?: OutboundLog;
+}
+export function createAgentStreamHandler(options: AgentStreamHandlerOptions): AgentStreamHandler;
+
+// apps/mcp-server/src/agent/outboundLog.ts
+export interface ToolCallLogEntry {
+  event: 'tool_call';          // provider request entries have no `event` field
+  timestamp: string;
+  round: number;               // provider round in which the model asked for the tool
+  toolName: string;
+  arguments: Record<string, unknown>;   // as dispatched: identity keys removed, values scrubbed
+  status: 'CACHE_HIT' | 'LIVE' | 'STALE' | 'ERROR';
+  durationMs: number;
+}
+export interface OutboundLog {
+  record(entry: OutboundLogEntry): void;
+  recordToolCall?(entry: ToolCallLogEntry): void;
 }
 ```
 
@@ -658,7 +785,8 @@ export interface DirectWidgetRoute {
   normalizedQuery: string;
 }
 
-export type AgentRoutingReason = 'EMPTY_QUERY' | 'COMPOUND_QUERY' | 'AMBIGUOUS_QUERY' | 'UNMATCHED_QUERY';
+export type AgentRoutingReason =
+  | 'EMPTY_QUERY' | 'COMPOUND_QUERY' | 'PERSONAL_QUERY' | 'AMBIGUOUS_QUERY' | 'UNMATCHED_QUERY'; // PERSONAL_QUERY added in PA3
 
 export interface AgentRoute {
   route: 'LLM_AGENT';
@@ -670,6 +798,65 @@ export type StudentQueryRoute = DirectWidgetRoute | AgentRoute;
 
 export function normalizeStudentQuery(query: string): string;
 export function routeStudentQuery(query: string): StudentQueryRoute;
+```
+
+The following interfaces were added in PA3 (summarised; full definitions in the source files):
+
+```typescript
+// apps/web/src/lib/gateway/client.ts — POST /api/v1/query (API Contract v1.1 §3.2, §3.4)
+export function createGatewayClient(options: { transport: Transport; baseUrl?: string; timeoutMs?: number }): GatewayClient;
+interface GatewayClient {
+  query<T extends ToolName>(toolName: T, parameters: ToolParams<T>,
+    options?: { token?: string | null; signal?: AbortSignal }): Promise<QueryResult<T>>;
+}
+type QueryResult<T> =
+  | { ok: true; toolName: T; data: ToolData<T>; meta: ResponseMeta }   // meta: isSimulated, isStale, source, timestamp, durationMs?
+  | { ok: false; code: GatewayErrorCode | ClientErrorCode; message: string; status?: number; retryAfterSeconds?: number };
+// A studentId parameter is refused before any request is sent (identity comes only from the JWT).
+
+// apps/web/src/lib/chat/chatStreamClient.ts — POST /api/v1/chat/stream (API Contract v1.1 §3.3)
+export function createChatStreamClient(options: {
+  transport: ChatTransport; baseUrl?: string; processingNoticeMs?: number /* 5000 */; idleTimeoutMs?: number /* 20000 */;
+}): { send(message: string, options: { token: string | null | undefined; signal?: AbortSignal;
+        onUpdate?: (state: ChatTurnState) => void }): Promise<ChatTurnState> };
+interface ChatTurnState {
+  phase: 'connecting' | 'streaming' | 'done' | 'error';
+  text: string;                    // streamed chunks, then the authoritative done.answer
+  tools: { toolName: string; status: 'LIVE' | 'CACHE_HIT' | 'STALE' | 'ERROR'; durationMs: number }[]; // one per tool event
+  toolsInvoked: string[] | null; isComplete: boolean; slow: boolean; error: ChatError | null;
+}
+
+// apps/web/src/lib/auth/authClient.ts and src/components/SessionProvider.tsx — mock-SSO session (FR-15)
+export function createAuthClient(options: { transport: AuthTransport }): {
+  login(user: SessionUser): Promise<LoginResult>;                        // POST /api/v1/auth/mock-login
+  verify(token: string): Promise<'valid' | 'invalid' | 'unreachable'>;   // GET /api/v1/auth/me
+};
+export function useSession(): {
+  state: { status: 'loading' } | { status: 'guest'; endReason: 'expired' | 'invalid' | null }
+       | { status: 'authenticated'; session: { token: string; user: SessionUser; expiresAt: number } };
+  login(personaId: string): Promise<LoginResult>; logout(): void; reportUnauthorized(): void;
+};
+```
+
+**Component structure (PA3):**
+
+```mermaid
+flowchart TB
+  subgraph Browser["Browser (Next.js client components)"]
+    QB[QueryBox] --> R[routeStudentQuery]
+    D[Dashboard] --> MC[MenuCard] & SC[ShuttleCard] & LC[LibraryCard]
+    MC & SC & LC --> UQ[useToolQuery] --> GC[gateway client]
+    AV[AssistantView] -- "chat screen (Y-07)" --> CC[chat stream client]
+    SP[SessionProvider] --> AC[auth client]
+    H[SiteHeader] --> SP
+    AV --> SP
+  end
+  GC -->|POST /api/v1/query| NX[Next.js server: rewrite /api/v1/*]
+  CC -->|POST /api/v1/chat/stream| NX
+  AC -->|mock-login, /auth/me| NX
+  NX -->|GATEWAY_URL| GW[Fastify gateway]
+  GC -. fixtures mode .-> FX[fixture transports]
+  AC -. fixtures mode .-> FX
 ```
 
 ---
@@ -724,8 +911,40 @@ export class CircuitBreaker {
 }
 
 export class ResilientConnectorExecutor {
-  constructor(options: { cache: CacheStore; clock?: Clock; timeoutMs?: number; retentionMultiplier?: number });
+  constructor(options: { cache: CacheStore; clock?: Clock; timeoutMs?: number; retentionMultiplier?: number; onEvent?: ConnectorEventSink });
   execute<TInput, TOutput>(request: ResilientExecuteRequest<TInput, TOutput>): Promise<ResilientResult<TOutput>>;
+}
+
+// packages/connectors/src/runtime.ts
+export interface ConnectorRuntimeOptions {
+  env?: EnvSource; cache?: CacheStore; clock?: Clock;
+  onEvent?: ConnectorEventSink;                 // execution log sink, default JSON lines on stderr
+  onCacheWarning?: (line: string) => void;      // cache backend warnings, default stderr
+}
+export interface ConnectorRuntime extends ConnectorHandlerDeps {
+  config: ConnectorRuntimeConfig; cache: CacheStore; clock: Clock;
+  cacheBackend: string;                          // 'redis', 'memory' or 'custom'
+  close(): Promise<void>;
+}
+export function createConnectorRuntime(options?: ConnectorRuntimeOptions): ConnectorRuntime;          // Redis connects in the background
+export function createConnectorRuntimeFromEnv(options?: Omit<ConnectorRuntimeOptions, 'cache'>): Promise<ConnectorRuntime>;  // waits, fails fast
+
+// packages/connectors/src/handlers.ts
+export interface ConnectorResponseMeta {
+  source: 'LIVE' | 'CACHE_HIT' | 'STALE';        // never 'MOCK'
+  isSimulated: boolean; isStale: boolean;
+  timestamp: string; durationMs: number;
+}
+
+// packages/connectors/src/clock.ts
+export function resolveConnectorClock(fixedNowIso: string | null): Clock;   // CONNECTOR_FIXED_NOW
+
+// packages/connectors/src/logging.ts
+export interface ConnectorExecutionEvent {
+  event: 'connector.execute'; at: string; connector: ConnectorName;
+  outcome: 'CACHE_HIT' | 'LIVE' | 'STALE' | 'ERROR';
+  upstreamCalled: boolean; cacheKey: string; durationMs: number;
+  failureCode?: string; circuitState: CircuitState;   // never arguments, auth context or a student id
 }
 ```
 
@@ -756,9 +975,30 @@ export interface AuthenticatedRequestContext {
 }
 
 // apps/api-gateway/src/server.ts
+export interface BuildGatewayOptions {
+  rateLimiterStore?: RateLimiterStore;
+  rateLimit?: number;          // default 30
+  rateLimitWindow?: number;    // seconds, default 60
+  mcpUrl?: string;             // default MCP_URL
+  agentStreamUrl?: string;     // default AGENT_STREAM_URL
+  mcpTimeoutMs?: number;       // default 10 000
+  chatTimeoutMs?: number;      // default 20 000
+  fetchImpl?: typeof fetch;
+}
 export function buildGateway(options?: BuildGatewayOptions): FastifyInstance;
 export function authenticateAndTerminateToken(request: FastifyRequest, reply: FastifyReply): Promise<void>;
-export function createRateLimiterMiddleware(limit?: number, windowSeconds?: number): (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
+export function createRateLimiterMiddleware(limit?: number, windowSeconds?: number, store?: RateLimiterStore): (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
+
+// apps/api-gateway/src/http/errorResponse.ts (API Contract v1.1 §3.4)
+export type GatewayErrorCode = 'INVALID_PARAMS' | 'AUTHENTICATION_REQUIRED' | 'RATE_LIMITED'
+  | 'UPSTREAM_UNAVAILABLE' | 'DOWNSTREAM_ERROR' | 'UPSTREAM_TIMEOUT' | 'INTERNAL_ERROR';
+export function sendGatewayError(reply: FastifyReply, statusCode: number, code: GatewayErrorCode, message: string, headers?: Record<string, string>): FastifyReply;
+
+// apps/api-gateway/src/rate-limiter/redisRateLimiterStore.ts
+export function createRateLimiterStoreFromEnv(env?: NodeJS.ProcessEnv, options?: { failOpen?: boolean; timeoutMs?: number }): RateLimiterFactoryResult;
+
+// apps/api-gateway/src/proxy/chatStreamProxy.ts
+export async function handleChatStream(request: FastifyRequest, reply: FastifyReply, options: ChatStreamProxyOptions): Promise<void>;
 ```
 
 ---
@@ -812,6 +1052,22 @@ The visual presentation tier is designed around two committed low-fidelity SVG w
        +-----------------------------------------------------------------------+
 ```
 
+*The wireframes and the layout descriptions in 2.4.1–2.4.3 are the PA2 design. The implemented PA3 web client differs as recorded in the table below; where they differ, the table describes the implemented system.*
+
+**Implemented UI vs. PA2 design (PA3, `dev` at `6cc1d07`):**
+
+| PA2 design says | Implemented in PA3 | Reason |
+| :--- | :--- | :--- |
+| Card A: *tabbed* Lunch/Dinner | Lunch and dinner shown **together**, plus a **date picker** (default: today in Türkiye time) | Both meals fit on the card; the date picker lets AT-01 check weekends through the UI |
+| Card B: countdowns *with walking-time buffer* | Countdowns (e.g. "12 dk sonra" — "in 12 min") and a route selector (Ana Ring / Metro / Yurtlar); **no walking buffer** | The shuttle contract carries no walking-time data |
+| Card C: *circular gauge* | Large percentage plus per-floor **bars**, floor selector | Simpler and accessible (`role="meter"`) |
+| Card D: connector telemetry | **Not implemented** | No gateway endpoint in API Contract v1.1; not covered by AT-01..AT-04 |
+| Clicking a card pre-fills the assistant input | **Not implemented**; the dashboard query box offers example questions instead | Not needed by AT-01..AT-04; recorded as a gap |
+| Header "[Name – Auth]" | Guest with "Giriş yap" (sign in), or name + student number + "Çıkış" (sign out) | FR-15 |
+| Badges for simulated / cache / stale data | Every card shows a "Sentetik veri" (synthetic data) badge from `meta.isSimulated`, **separately** from the source badge from `meta.source`; a stale warning with the original cache time; an error state with retry; last-updated time and refresh | API Contract v1.1 §1 (source and simulation are not conflated) |
+| Mobile: collapsed chat drawer; desktop > 1440 px: side-by-side assistant | Dashboard and assistant are **separate pages** (`/` and `/asistan`); cards use a responsive grid (one column on phones) | Simpler navigation for PA3 |
+| — | A **fixture-mode banner** ("Örnek veri modu" — sample data mode) | Screenshots taken with fixtures can never be mistaken for end-to-end evidence |
+
 #### 2.4.1 Campus at a Glance Dashboard Layout
 
 The dashboard organizes essential campus metrics to be reachable within **one click** from landing without scrolling (NFR-06):
@@ -829,8 +1085,9 @@ The assistant provides full operational transparency into the agentic reasoning 
 - **Status Banners:** Visual banners indicate degraded operational states:
   - Amber banner for stale cache fallback: *"Serving cached menu from 10:15 — Dining service unavailable"*.
   - Blue banner for synthetic stubs: *"Simulated library turnstile feed"*.
-  - Reconnecting banner with retry countdowns during SSE drops (FR-19).
-- **Draft Preservation:** Typed input is never cleared during background reconnects or query retries.
+  - ~~Reconnecting banner with retry countdowns during SSE drops (FR-19).~~ **Superseded in PA3:** when the stream drops, the partial answer is kept and an explicit "Tekrar dene" (retry) action is offered; there is **no automatic reconnect** (see §3.5, API Contract v1.1 §3.3).
+- **Draft Preservation:** Typed input is never cleared during query retries.
+- *PA3 status:* the assistant page exists; the streamed chat screen with one badge per tool (Y-07, PR #32) is built on the implemented stream client.
 
 #### 2.4.3 Responsive Viewport Compatibility (NFR-07)
 
@@ -839,6 +1096,8 @@ The assistant provides full operational transparency into the agentic reasoning 
 | **Mobile Displays** | 375 px – 767 px | Single-column stacked cards; collapsed full-screen chat drawer; compact header; wrapping tool badges. |
 | **Tablet Displays** | 768 px – 1023 px | 2-column dashboard card grid; tabbed navigation between Dashboard and Conversational views. |
 | **Desktop Displays**| 1024 px – 1920 px| 2-column dashboard grid; persistent side-by-side assistant view on wide displays (>1440px) without horizontal scrolling. |
+
+*PA3 status (NFR-07):* the implemented client uses separate dashboard and assistant pages and a responsive card grid. It has been checked at 375 px and on desktop in Chrome with no horizontal scrolling; 768, 1440 and 1920 px were also checked in Chromium and Firefox visually (Y-10; evidence `docs/assignment3/evidence/y10-responsive/`, `handovers/yunus.md`); Safari was checked by Arda in the PR #33 discussion.
 
 ---
 
@@ -866,11 +1125,11 @@ The team selected four core use cases as the formal architectural baseline for A
 - **Main Flow:**
   1. User submits menu query.
   2. Router classifies query as `DIRECT_WIDGET` mapped to `get_cafeteria_menu`.
-  3. Client dispatches direct query to Gateway (`/api/v1/query`), bypassing AI Agent.
+  3. Client dispatches direct query to `/api/v1/query` on the web app's own origin, bypassing AI Agent; the Next.js server rewrites it to the Gateway (`GATEWAY_URL`, API Contract v1.1 §1, §7).
   4. Gateway forwards request to MCP Server.
   5. MCP Server evaluates 3600s cache (`cache:dining:<date>`).
   6. On cache hit, returns cached menu. On miss, connector retrieves data, populating cache.
-  7. Client renders Lunch/Dinner tabbed card with calorie metrics.
+  7. Client renders the menu card (lunch and dinner together, date picker) with calorie metrics.
 - **Alternative / Error Flows:**
   - *Weekend/Holiday:* Returns `available: false` with explanatory message; UI renders clear closed notice.
   - *Upstream Outage with Retained Cache:* Serves 3×TTL expired cache with amber stale banner and original timestamp (FR-10).
@@ -881,6 +1140,7 @@ sequenceDiagram
     actor User
     participant UI as Web Dashboard
     participant Router as routeStudentQuery
+    participant NX as Next.js server (rewrite)
     participant Gateway as API Gateway
     participant MCP as MCP Server + Cache
     participant Dining as Cafeteria Connector
@@ -888,7 +1148,8 @@ sequenceDiagram
     User->>UI: Submit menu query
     UI->>Router: routeStudentQuery("Bugün yemekte ne var?")
     Router-->>UI: DIRECT_WIDGET (get_cafeteria_menu)
-    UI->>Gateway: Direct menu request
+    UI->>NX: POST /api/v1/query (same origin)
+    NX->>Gateway: Rewrite to GATEWAY_URL
     Gateway->>MCP: Forward sanitized tool call
     alt Fresh Cache Hit (< 3600s)
         MCP-->>Gateway: Return cached menu (target: P95 < 250 ms)
@@ -897,8 +1158,9 @@ sequenceDiagram
         Dining-->>MCP: Return CafeteriaDailyMenu
         MCP-->>Gateway: Return tool response
     end
-    Gateway-->>UI: Deliver payload
-    UI-->>User: Render tabbed menu card
+    Gateway-->>NX: Normalized {ok, data, meta}
+    NX-->>UI: Deliver payload
+    UI-->>User: Render menu card (lunch + dinner)
 ```
 
 ---
@@ -912,10 +1174,10 @@ sequenceDiagram
 - **Main Flow:**
   1. User queries shuttle times.
   2. Router returns `DIRECT_WIDGET` mapped to `get_shuttle_schedule`.
-  3. Client dispatches request through Gateway directly to MCP Server.
+  3. Client dispatches request to `/api/v1/query` on its own origin; the Next.js server rewrites it to the Gateway, which forwards it to the MCP Server.
   4. MCP Server checks 120s cache (`cache:shuttle:<route>`).
   5. Connector evaluates scheduled timetable against UTC+3 clock, filtering out past departures.
-  6. UI renders upcoming departures with active vehicle count and walking buffer.
+  6. UI renders upcoming departures as countdowns with a route selector and active vehicle count (no walking buffer in PA3, see §2.4).
 - **Alternative / Error Flows:**
   - *End of Service:* Returns empty departures array; UI renders "No more departures today".
   - *Invalid Route Argument:* Schema validator rejects input with `-32602 (Invalid params)`.
@@ -925,6 +1187,7 @@ sequenceDiagram
     actor User
     participant UI as Dashboard / Chat
     participant Router as routeStudentQuery
+    participant NX as Next.js server (rewrite)
     participant Gateway as API Gateway
     participant MCP as MCP Server + Cache
     participant Shuttle as Shuttle Connector
@@ -932,7 +1195,8 @@ sequenceDiagram
     User->>UI: Query shuttle departures
     UI->>Router: routeStudentQuery("Next shuttle?")
     Router-->>UI: DIRECT_WIDGET (get_shuttle_schedule)
-    UI->>Gateway: Direct shuttle request
+    UI->>NX: POST /api/v1/query (same origin)
+    NX->>Gateway: Rewrite to GATEWAY_URL
     Gateway->>MCP: Forward sanitized tool call
     alt Cache Hit (< 120s)
         MCP-->>Gateway: Return cached departures
@@ -941,7 +1205,8 @@ sequenceDiagram
         Shuttle-->>MCP: Return future departures
         MCP-->>Gateway: Return tool response
     end
-    Gateway-->>UI: Deliver payload
+    Gateway-->>NX: Normalized {ok, data, meta}
+    NX-->>UI: Deliver payload
     UI-->>User: Render departure countdowns
 ```
 
@@ -956,10 +1221,10 @@ sequenceDiagram
 - **Main Flow:**
   1. User queries occupancy.
   2. Router returns `DIRECT_WIDGET` mapped to `get_library_occupancy`.
-  3. Request passes Gateway to MCP Server without LLM call.
+  3. Request goes to `/api/v1/query` on the web app's origin, is rewritten by the Next.js server to the Gateway and passed to the MCP Server without LLM call.
   4. MCP Server queries 60s cache (`cache:library:<floor>`).
   5. Synthetic mock connector calculates occupancy based on time-of-day bell curves.
-  6. UI renders capacity gauge and floor breakdown tagged with `isSimulated: true`.
+  6. UI renders the total percentage and per-floor bars (floor selector), tagged "Sentetik veri" (synthetic data) from `isSimulated: true`.
 - **Alternative / Error Flows:**
   - *Invalid Floor Selection:* Local form validation rejects input or returns `-32602`.
   - *Connector Outage:* Circuit breaker trips; stale cache served with amber warning banner.
@@ -969,6 +1234,7 @@ sequenceDiagram
     actor User
     participant UI as Dashboard View
     participant Router as routeStudentQuery
+    participant NX as Next.js server (rewrite)
     participant Gateway as API Gateway
     participant MCP as MCP Server + Cache
     participant Library as Library Connector
@@ -976,7 +1242,8 @@ sequenceDiagram
     User->>UI: Check library seats
     UI->>Router: routeStudentQuery("Kütüphane dolu mu?")
     Router-->>UI: DIRECT_WIDGET (get_library_occupancy)
-    UI->>Gateway: Direct library request
+    UI->>NX: POST /api/v1/query (same origin)
+    NX->>Gateway: Rewrite to GATEWAY_URL
     Gateway->>MCP: Forward sanitized tool call
     alt Cache Hit (< 60s)
         MCP-->>Gateway: Return cached occupancy
@@ -985,8 +1252,9 @@ sequenceDiagram
         Library-->>MCP: Return LibraryOccupancyReport
         MCP-->>Gateway: Return tool response
     end
-    Gateway-->>UI: Deliver payload
-    UI-->>User: Render seat gauge + Simulated label
+    Gateway-->>NX: Normalized {ok, data, meta}
+    NX-->>UI: Deliver payload
+    UI-->>User: Render occupancy bars + "Sentetik veri" label
 ```
 
 ---
@@ -995,57 +1263,59 @@ sequenceDiagram
 
 - **Primary Actor:** Authenticated Student.
 - **Trigger:** Student submits compound inquiry: *"10:30 dersimden sonra ringe yetişir miyim, bugün yemekte ne var?"*.
-- **Preconditions:** Student holds valid mock-SSO JWT; Gateway and AI Agent operational.
+- **Preconditions:** Student holds valid mock-SSO JWT; Gateway and AI Agent operational. *(PA3, API Contract v1.1 §1 "Chat access": the chat always requires login, for every compound question; a guest is asked to sign in before a chat message can be sent, while the dashboard cards stay public.)*
 - **Postconditions:** Unified natural language response streamed to user; exactly one telemetry badge displayed per tool call; zero raw tokens or student PII transmitted to Gemini.
 - **Main Flow:**
   1. Student enters compound question.
   2. Router detects conjunctions (`sonra`, commas) and multiple domains, returning `LLM_AGENT`.
-  3. Client forwards query and JWT to Gateway.
+  3. Client sends `POST /api/v1/chat/stream` with the query and the JWT (`Authorization: Bearer`) to its own origin; the Next.js server rewrites it to the Gateway. The browser reads the SSE response from the `fetch()` response stream (an `EventSource` cannot send a POST body or an `Authorization` header).
   4. Gateway validates token, strips raw credentials, and creates trusted `AuthContext`.
-  5. Gateway forwards query and context to AI Agent.
-  6. Agent scrubs PII (FR-14) and formulates multi-tool execution plan.
-  7. Agent invokes `get_course_schedule` via MCP Server (using verified `AuthContext`; `studentId` is not an argument).
-  8. Agent concurrently invokes `get_shuttle_schedule` and `get_cafeteria_menu`.
-  9. Agent synthesizes unified response matching class end time against shuttle departures and menu.
-  10. UI streams response tokens over SSE, appending three telemetry badges.
+  5. Gateway forwards `{"message": "…"}` and the verified identity headers (`X-Authenticated-Student-Id`, `X-Authenticated-User-Role`) to `POST /internal/agent/stream` of the MCP process (`AGENT_STREAM_URL`, API Contract v1.1 §8 Q4). The agent runs inside that process.
+  6. Agent scrubs PII (FR-14), checks the request again (fail closed), records it in the redacted outbound log and sends the question with the four tool declarations (no `studentId`) to Gemini.
+  7. Gemini asks for tools. The agent executes each requested tool at most once through the `ToolDispatcher` **in-process**, in the order requested, with the verified `AuthContext` (`studentId` is never an argument), and emits one `tool` event per execution.
+  8. The scrubbed tool results, with `isSimulated` and `isStale`, go back to Gemini in the next round.
+  9. Gemini writes the answer; the agent emits `token` chunks and exactly one `done` event.
+  10. Gateway passes the frames through unchanged; the UI appends the tool badges and the streamed text.
 - **Alternative / Error Flows:**
   - *Expired Token:* Gateway rejects with HTTP 401; UI prompts login while keeping draft text.
-  - *Slow LLM Response (> 5s):* UI displays "Still processing..." notice; at 20s provides cancel/retry button.
-  - *SSE Connection Drop:* Client automatically retries connection with backoff (1s, 2s, 4s) without losing input (FR-19).
+  - *Slow LLM Response (> 5s):* UI displays "Still processing..." notice when no answer text has arrived after 5 s; the request is cancelled with a retry option after **20 s without any data** (idle timeout), so a long answer that keeps streaming is not cut off.
+  - *SSE Connection Drop (design decision revised in PA3):* the partial answer and the typed draft are kept, the turn ends with `STREAM_INTERRUPTED`, and the user retries explicitly with "Tekrar dene" (retry). There is **no automatic reconnect or resend**, because without server-side replay a reconnect would run the tool chain a second time (API Contract v1.1 §3.3). This replaces the PA2 rule "automatic retry with backoff (1s, 2s, 4s)" (FR-19).
+  - *Agent not configured (no `GEMINI_API_KEY`) (PA3):* the agent endpoint answers `503` JSON before any stream starts; the gateway maps it to its own `503 UPSTREAM_UNAVAILABLE` and the UI shows an error with a retry option. The system never answers with fake data in this case.
+  - *Provider failure after the stream started (PA3):* the agent emits one `error` event with a fixed safe message (no tokens, PII or stack trace) instead of `done`; the user retries explicitly. Transient provider overload (429/5xx) is retried twice inside the provider before this happens.
+  - *Agent cannot reach the provider (PA3, fixed):* before PR #44 the `mcp-server` container had no route to the Gemini API in the four-service Compose stack and the chat ended with an `error` event (section 2.2.1 item 8). With the `egress` network of PR #44 this no longer happens.
+  - *Real-run status (PA3):* AT-04 Run 2 (22 Nov 2026, QA owner, live Chrome, real Gemini provider, test clock Tuesday 12:10) passed: `POST /api/v1/chat/stream` answered 200 with 3 `tool`, 21 `token` and 1 `done` frames and three badges; the agent tool log has three `tool_call` lines without identity arguments; the provider requests contain no JWT, student id, name or e-mail. Honest limits: the data is synthetic; the first answer text appeared after 13.5 s (the answer is generated before it is split into tokens), close to the 20 s UI limit; Run 1 had failed AC-04.6 because of the test data.
 
 ```mermaid
 sequenceDiagram
     actor Student
     participant UI as Conversational Assistant
     participant Router as routeStudentQuery
+    participant NX as Next.js server (rewrite)
     participant Gateway as API Gateway
-    participant Agent as Agent + PII Scrubber
-    participant MCP as MCP Server
-    participant SIS as Course Tool
-    participant Shuttle as Shuttle Tool
-    participant Menu as Cafeteria Tool
+    participant Agent as Agent + PII Scrubber (in the MCP process)
+    participant LLM as Gemini (external)
+    participant MCP as ToolDispatcher + connectors
 
     Student->>UI: Compound inquiry (Course + Shuttle + Menu)
     UI->>Router: routeStudentQuery(query)
     Router-->>UI: LLM_AGENT (COMPOUND_QUERY)
-    UI->>Gateway: Query + JWT Authorization header
+    UI->>NX: POST /api/v1/chat/stream + JWT Authorization header
+    NX->>Gateway: Rewrite to GATEWAY_URL
     Gateway->>Gateway: Verify JWT, strip token, inject AuthContext
-    Gateway->>Agent: Forward query + verified AuthContext
-    Agent->>Agent: Scrub PII & formulate tool plan
-    Agent->>MCP: tools/call get_course_schedule (no studentId arg)
-    MCP->>SIS: execute({ day: "TODAY" }, AuthContext)
-    SIS-->>Agent: Student class end times (e.g. 12:20)
-    par Public Tool Calls
-        Agent->>MCP: tools/call get_shuttle_schedule
-        MCP->>Shuttle: execute({ route: "MAIN_RING" })
-        Shuttle-->>Agent: Upcoming departures (12:35, 12:50)
-    and
-        Agent->>MCP: tools/call get_cafeteria_menu
-        MCP->>Menu: execute({ date: "2026-11-16" })
-        Menu-->>Agent: Daily menu details
+    Gateway->>Agent: POST /internal/agent/stream {message} + X-Authenticated-* headers
+    Agent->>Agent: Scrub PII, fail-closed check, redacted outbound log
+    Agent->>LLM: generateContent (question + tool declarations, no studentId)
+    LLM-->>Agent: function call(s)
+    loop each requested tool, at most once
+        Agent->>MCP: dispatch(tool, args, AuthContext) in-process
+        MCP-->>Agent: result + isSimulated/isStale/source/durationMs
+        Agent-->>Gateway: event: tool
     end
-    Agent-->>Gateway: Streamed synthesis + execution telemetry
-    Gateway-->>UI: SSE event stream
+    Agent->>LLM: generateContent (scrubbed tool results)
+    LLM-->>Agent: answer text
+    Agent-->>Gateway: event: token (chunks), event: done
+    Gateway-->>NX: SSE frames (tool, token, done | error) unchanged
+    NX-->>UI: SSE stream read via fetch()
     UI-->>Student: Render synthesized answer + 3 tool badges
 ```
 
@@ -1058,17 +1328,18 @@ sequenceDiagram
 | **Simulated Data** | Visible blue badge indicating simulated data; never presented as live campus feed. | FR-12, FR-18 |
 | **Stale Cache Fallback** | Amber warning notice displaying original cache timestamp and failed service. | FR-10, FR-19 |
 | **Empty State** | Structured explanatory message (e.g., *"No classes scheduled for today"*). | FR-19 |
-| **High Latency (> 5s)** | Pulsing "Still processing..." status indicator. | FR-19 |
-| **Request Timeout (20s)**| Automatic request cancellation paired with a one-click "Retry Query" button. | FR-19 |
-| **SSE Disconnection** | Reconnecting banner with exponential backoff (1s, 2s, 4s); user draft is strictly preserved. | FR-19 |
+| **High Latency (> 5s)** | Pulsing "Still processing..." status indicator while no answer text has arrived. | FR-19 |
+| **Request Timeout (20s)**| Cancellation after 20 s without any data (idle timeout) paired with a one-click retry button. | FR-19 |
+| **SSE Disconnection** | *(Revised in PA3)* The partial answer and the user draft are kept; an explicit "Tekrar dene" (retry) action is offered. No automatic reconnect, so the tool chain never runs twice silently (API Contract v1.1 §3.3). | FR-19 |
 | **Tool Telemetry** | Exactly one badge rendered per invoked tool displaying status and duration in milliseconds. | FR-17 |
-| **Unauthenticated Route**| Sign-in prompt for private endpoints while public widgets remain accessible. | FR-15 |
+| **Unauthenticated Route**| Sign-in prompt for private endpoints and for the chat (every compound question) while public widgets remain accessible. | FR-15 |
+| **Fixture Mode** *(PA3)* | "Örnek veri modu" (sample data mode) banner whenever the web client runs on local fixtures instead of the gateway. | FR-12, FR-18 |
 
 ---
 
 ### 3.7 Final Demonstration Obligations
 
-Assignment 2 establishes these four use cases as the immutable demonstration contract for final project closure (15 January 2027). All four workflows will be demonstrated live under both nominal conditions and simulated fault scenarios (stale cache fallback, network disconnection, and invalid parameter rejection).
+Assignment 2 establishes these four use cases as the immutable demonstration contract for final project closure. The Project Plan (Assignment 1) **estimated** that closure for 15 January 2027; the implementation, the acceptance tests (all four passed, Test Results Report v1.1) and the demo were completed earlier, so the timeline will be corrected in the next Project Plan update. All four workflows are demonstrated in a **recorded demo video** (no live or oral session), submitted by **5 December 2026**, under both nominal conditions and simulated fault scenarios (stale cache fallback, network disconnection, and invalid parameter rejection).
 
 ---
 
@@ -1146,10 +1417,13 @@ In compliance with the BIL 481 Project Assignment 2 guidelines, all design decis
   - Tool Registry & Schemas: [`apps/mcp-server/src/registry/toolDefinitions.ts`](../apps/mcp-server/src/registry/toolDefinitions.ts)
   - Tool Dispatcher Engine: [`apps/mcp-server/src/dispatcher/ToolDispatcher.ts`](../apps/mcp-server/src/dispatcher/ToolDispatcher.ts)
   - Server & SSE Handlers: [`apps/mcp-server/src/server.ts`](../apps/mcp-server/src/server.ts)
-  - AI Agent Orchestrator Skeleton: [`apps/mcp-server/src/agent/AgentOrchestrator.ts`](../apps/mcp-server/src/agent/AgentOrchestrator.ts)
-  - Temporary Sample Mocks: [`apps/mcp-server/src/mocks/sampleMockHandlers.ts`](../apps/mcp-server/src/mocks/sampleMockHandlers.ts)
+  - AI Agent: [`apps/mcp-server/src/agent/`](../apps/mcp-server/src/agent/) — [`AgentOrchestrator.ts`](../apps/mcp-server/src/agent/AgentOrchestrator.ts), [`LlmProvider.ts`](../apps/mcp-server/src/agent/LlmProvider.ts), [`GeminiProvider.ts`](../apps/mcp-server/src/agent/GeminiProvider.ts), [`FakeProvider.ts`](../apps/mcp-server/src/agent/FakeProvider.ts), [`piiScrubber.ts`](../apps/mcp-server/src/agent/piiScrubber.ts), [`outboundLog.ts`](../apps/mcp-server/src/agent/outboundLog.ts); stream endpoint [`agentStreamHandler.ts`](../apps/mcp-server/src/agent/agentStreamHandler.ts)
+  - Sample Mocks (opt-in test fixture only since M-02): [`apps/mcp-server/src/mocks/sampleMockHandlers.ts`](../apps/mcp-server/src/mocks/sampleMockHandlers.ts)
 - **Web Client & Bilingual Intent Router:** [`apps/web/src/index.ts`](../apps/web/src/index.ts)
   - Deterministic Intent Router: [`apps/web/src/router/routeStudentQuery.ts`](../apps/web/src/router/routeStudentQuery.ts)
+  - *(PA3)* Next.js pages: [`apps/web/src/app/`](../apps/web/src/app/); dashboard cards: [`apps/web/src/components/cards/`](../apps/web/src/components/cards/)
+  - *(PA3)* Gateway client: [`apps/web/src/lib/gateway/`](../apps/web/src/lib/gateway/); chat stream client: [`apps/web/src/lib/chat/`](../apps/web/src/lib/chat/); mock-SSO session: [`apps/web/src/lib/auth/`](../apps/web/src/lib/auth/)
+  - *(PA3)* Web Docker image: [`apps/web/Dockerfile`](../apps/web/Dockerfile)
 - **Campus Connectors & Data Resilience:** [`packages/connectors/src/index.ts`](../packages/connectors/src/index.ts)
   - Resilient Connector Executor: [`packages/connectors/src/resilience/ResilientConnectorExecutor.ts`](../packages/connectors/src/resilience/ResilientConnectorExecutor.ts)
   - Circuit Breaker State Machine: [`packages/connectors/src/resilience/CircuitBreaker.ts`](../packages/connectors/src/resilience/CircuitBreaker.ts)
@@ -1174,10 +1448,12 @@ In compliance with the BIL 481 Project Assignment 2 guidelines, all design decis
 The repository contains a 100% offline-executable, zero-network test suite executed via Vitest (`npm test` / `vitest run`), validating all contracts, mock flows, intent routing, and security boundaries in compliance with NFR-08:
 - **Connector test group (`tests/connectors/`):** [`tests/connectors/`](../tests/connectors/) (76 tests passing across 7 test files, covering mock connectors, cache stores, circuit breaker state machine, config parser, and resilient executor)
 - **Web intent router (`apps/web/tests/routeStudentQuery.test.ts`):** [`apps/web/tests/routeStudentQuery.test.ts`](../apps/web/tests/routeStudentQuery.test.ts) (45 tests passing, validating bilingual normalization and deterministic routing across 40 labeled queries)
-- **MCP server (`tests/mcp-server/dispatcher.test.ts`):** [`tests/mcp-server/dispatcher.test.ts`](../tests/mcp-server/dispatcher.test.ts) (18 tests passing, verifying tool registration, strict input validation, auth guard, and sample mock flows)
+- **MCP server and agent (`tests/mcp-server/`):** [`tests/mcp-server/`](../tests/mcp-server/) (95 tests in 7 files at the time of PR #39: dispatcher, HTTP connectors, agent orchestrator, agent stream, SSE transport, Gemini provider with a stubbed `fetch`, PII scrubber). These tests use stubs and the fake provider; they are not acceptance tests.
 - **API gateway (`apps/api-gateway/tests/jwtAuth.test.ts`):** [`apps/api-gateway/tests/jwtAuth.test.ts`](../apps/api-gateway/tests/jwtAuth.test.ts) (7 tests passing, verifying JWT verification, token stripping, header injection, and rate limiting)
 
-**Overall Test Suite Total:** **146 tests, 10 test files** (0 failures, completed in < 1s offline).
+**Overall Test Suite Total:** **146 tests, 10 test files** (0 failures, completed in < 1s offline). *(PA2 baseline.)*
+
+**PA3 update:** `npx vitest run` on `dev` at `1dd775a` (22 Nov 2026, run by Murat Can Işık on Windows 11, Node.js v24, Vitest 5.1.0): **373 tests passed, 8 skipped, in 34 files**. The 8 skipped tests are the real-Redis group of the connector tests (they need a Redis server; Arda ran them against Redis 7.0 in a separate Linux environment, see `handovers/arda.md` §7). Acceptance results are in the Test Results Report v1.1.
 
 ---
 
@@ -1205,6 +1481,14 @@ The task matrix below records the individual efforts contributed exclusively tow
 | **TSK-DES-10** | Section 2.2.4 & 2.3.5 (API Gateway Architecture, Perimeter Security, Rate Limiter Signatures) | Ahmet Sefa Efendioğlu | Murat Can Işık | 0.15 | Not reported | Completed |
 | **TSK-DES-11** | Section 4.2 Material (Fastify vs Express Benchmark Evaluation & Comparison Code) | Ahmet Sefa Efendioğlu | Arda Çelik | 0.15 | Not reported | Completed |
 | **Total Effort**| **Collaborative Design Document Authoring & Cross-Review** | **All Members** | **Full Team** | **4.80 h** | **Collaborative** | **Completed** |
+
+**PA3 update tasks (Version 1.1 onward):**
+
+| Task ID | Document Work Package | Assigned Lead | Source / Reviewer | Planned Allocation (h) | Actual Effort (h) | Status |
+| :--- | :--- | :--- | :--- | :---: | :---: | :---: |
+| **TSK-DES-12** | Web client handover for the Design Document (Y-13) | Yunus Emre Biçer | Murat Can Işık (review, PR #21) | Not recorded | Not recorded | Completed |
+| **TSK-DES-13** | Update of the web client sections 1.2, 1.3, 2.1, 2.2.2, 2.3.3, 2.4, 3.2–3.6, 5; SSE reconnect decision (M-11) | Murat Can Işık | Source: Yunus Emre Biçer; reviewer: Yunus Emre Biçer | Not recorded | Not recorded | In review |
+| **TSK-DES-14** | Update of gateway, MCP/agent and connector sections (M-11) | Murat Can Işık | Sources: Murat (MCP/agent), Sefa and Arda handovers (gateway, connectors; Version 1.3) | Not recorded | Not recorded | Completed (Version 1.4) |
 
 *Summary of Member Document Allocations:*
 - **Murat Can Işık:** Estimated 1.50 h | Actual: 1.00 h

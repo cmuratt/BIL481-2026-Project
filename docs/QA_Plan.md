@@ -8,10 +8,10 @@
 | **Assignment** | Project Assignment 2 (Design and Quality Assurance) |
 | **Group Name** | Group-ASYM |
 | **QA Lead & Primary Author** | **Ahmet Sefa Efendioğlu** (241101066) — `@Sefa-Efendioglu` |
-| **Contributors to this Document** | **Ahmet Sefa Efendioğlu** (Lead Author, QA Strategy, Metrics, Test Cases, Bug Tracking), **Murat Can Işık** (MCP & Agent Test Alignment), **Yunus Emre Biçer** (Frontend & Usability Test Alignment), **Arda Çelik** (Connector & Reliability Test Alignment) |
-| **Document Version / Date** | Version 1.0 (Final Deliverable), 15 November 2026 |
+| **Contributors to this Document** | **Ahmet Sefa Efendioğlu** (Lead Author, QA Strategy, Metrics, Test Cases, V&V Alignment, Bug Tracking), **Murat Can Işık** (MCP & Agent Test Alignment), **Yunus Emre Biçer** (Frontend, Usability & AT Test Alignment), **Arda Çelik** (Connector & Reliability Test Alignment) |
+| **Document Version / Date** | Version 1.7 (PA3 Complete V&V Verification, `AT-01..04` `4/4 PASS` on AT v0.7 + `PR #48` Markdown, Live Smoke & `NFR-01/02`; Stale Status & Review Sync), 28 November 2026 *(v1.0 PA2 baseline: 15 November 2026)* |
 | **Repository Filepath** | `docs/QA_Plan.md` |
-| **Related Documents** | `docs/Requirements_Document.md`, `docs/Project_Plan_Document.md`, `docs/Design_Document.md` |
+| **Related Documents** | `docs/Requirements_Document.md`, `docs/Project_Plan_Document.md`, `docs/Design_Document.md`, `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v1.0), `docs/assignment3/Deployment_Plan.md` (v1.4), `docs/assignment3/Test_Results_Report.md` (v1.2) |
 
 ---
 
@@ -87,7 +87,19 @@ Our quality assurance philosophy is governed by four core principles:
 3. **Perimeter Zero-Trust:** All student authentication tokens terminate at the API gateway perimeter; zero raw tokens or cleartext PII may pass downstream to internal MCP tools or external AI providers.
 4. **Resilience by Design:** Upstream failure in one data connector (e.g., dining portal downtime) must remain strictly quarantined, preventing cascading degradation across other services.
 
-### 1.2 Testing Methodologies
+### 1.2 Testing Methodologies & V&V Test Levels
+
+In line with IEEE V&V principles and Project Assignment 3, testing distinguishes clearly between **Verification** and **Validation**:
+
+- **Verification (*"Are we building the system right?"*):** Checks conformance to specifications, schemas, contracts, and security invariants (`FR-01`..`FR-20`, `NFR-01`..`NFR-09`, `API Contract v1.1`). Covered by automated **Unit** and **Integration/Contract** tests (`TC-01`..`TC-08` module checks).
+- **Validation (*"Did we build the right system for the student?"*):** Checks whether an end user can complete the four selected campus scenarios end-to-end across the deployed stack. Covered by **System / E2E** and **Acceptance** tests (`AT-01`..`AT-04` in `docs/assignment3/Acceptance_Tests_and_Criteria.md`, results recorded separately in `docs/assignment3/Test_Results_Report.md`).
+
+| Test Level | Scope & Purpose | Representative Tests | Current Execution Status (22 Nov 2026, `dev` @ `2bd45ce`) |
+| :--- | :--- | :--- | :--- |
+| **Unit** | Pure logic, Zod schemas, JWT verification, intent router, circuit breaker, in-memory cache/rate limiter, PII scrubber, answer Markdown parser | `routeStudentQuery*.test.ts`, `answerFormat.test.ts`, `auth.test.ts`, `dispatcher.test.ts`, `jwtAuth.test.ts`, `agentOrchestrator.test.ts`, `piiScrubber.test.ts`, `tests/connectors/*` | **Executed / Passed** (part of `373` passing tests across `34` files; `8` real-Redis tests skipped without `REDIS_TEST_URL`, passed in `PR #31`) |
+| **Integration / Contract** | Inter-tier HTTP contracts (`POST /api/v1/query`, `POST /api/v1/chat/stream`), RESP2 Redis rate limiter, `ToolDispatcher` + connectors, 4-service Compose (`web` + `api-gateway` + `mcp-server` + `redis`) | `queryProxy.test.ts`, `chatStreamProxy.test.ts`, `rateLimiter.test.ts`, `httpConnectors.test.ts`, `compose-4service-egress-smoke.txt`, `nfr-e2e-latency-cache-benchmark.txt` | **Executed / Passed** (`4/4` healthy services, `S-06` isolation, Redis `cache:*` & rate limit `429`, `NFR-01` cached P95 `44.41 ms`, `NFR-02` `99.4%` hit ratio) |
+| **System / E2E** | Browser → Next.js → Gateway → MCP → Connector/Agent → Redis full chain | Chrome CDP `AT-01..04` (`at04-live-browser-trace.txt`, `sefa-security-checks.txt`) + `run-acceptance-harness.mjs --mode=smoke` (`gateway-live-smoke.txt`) | **Executed / Passed** (`AT-04` Run 2 Tuesday `12:10` real Gemini SSE + `PR #48` Markdown + `--mode=smoke` `11/11 PASS` on 4-service Compose) |
+| **Acceptance (Validation)** | Student-facing completion of `UC-01`..`UC-04` against measurable `AC-01.x`..`AC-04.x` criteria | `AT-01`, `AT-02`, `AT-03`, `AT-04` (`docs/assignment3/Test_Results_Report.md` v1.2, AT `v0.7`) | **`AT-01..AT-04 PASS` (`4/4`)** (`AT-04` Run 2 re-verified on `2026-11-24T12:10:00+03:00` after Run 1 `AC-04.6` fix) |
 
 The project employs a layered testing pyramid designed to validate functionality from isolated units to integrated multi-tier workflows:
 
@@ -110,17 +122,17 @@ flowchart TD
   - `apps/web/src/router/routeStudentQuery.ts`: Validates classification of natural language queries into `DIRECT_WIDGET` versus `LLM_AGENT` (`apps/web/tests/routeStudentQuery.test.ts`).
   - `apps/mcp-server/src/registry/toolDefinitions.ts` & `ToolDispatcher.ts`: Validates Zod schema bounds, parameter constraints, and authorization context guards (`tests/mcp-server/dispatcher.test.ts`).
   - `apps/api-gateway/src/auth/jwtVerifier.ts` & `tokenTermination.ts`: Validates signature verification, expiry checks, claim extraction, and header stripping (`apps/api-gateway/tests/jwtAuth.test.ts`).
-  - `apps/api-gateway/src/rate-limiter/`: Validates sliding-window counter logic (`InMemoryRateLimiterStore` in Phase 2; Redis-backed store planned for Phase 3).
+  - `apps/api-gateway/src/rate-limiter/`: Validates sliding-window counter logic (`InMemoryRateLimiterStore` in Phase 2; `RedisRateLimiterStore` + `RespTcpRedisClient` added in PA3 with `InMemoryRateLimiterStore` fail-open fallback).
   - `packages/connectors/` (`InMemoryCacheStore`, `CircuitBreaker`, `ResilientConnectorExecutor`, deterministic fixtures): Validates seeded mock determinism, TTL cache semantics, stale-if-error fallback, and 3-state circuit breaker transitions (`tests/connectors/`).
-  - In-memory PII regex scrubber *(Planned for Phase 3)*: Will validate masking of student ID numbers, emails, and full names.
+  - `apps/mcp-server/src/agent/piiScrubber.ts`: Fail-closed in-memory PII regex scrubber validating redaction of student ID numbers, emails, and full names (`tests/mcp-server/piiScrubber.test.ts`).
 - **Tooling:** Vitest (Node.js test runner) running offline in-memory with mock timers and synthetic fixtures.
 
 #### B. Integration & Contract Testing
 - **Scope:** Inter-service boundaries, HTTP headers, JSON-RPC envelopes, caching/resilience pipelines, and error handling.
-- **Key Workflows Tested (Phase 2 In-Memory vs. Phase 3 Containerized):**
-  - **Phase 2 Implemented:** `packages/connectors` integration with `apps/mcp-server` `ToolDispatcher` (`tests/connectors/dispatcherIntegration.test.ts`), `InMemoryCacheStore` TTL and `isStale` flag propagation (`tests/connectors/resilientExecutor.test.ts`, `tests/connectors/cacheStores.test.ts`), and 3-failure `OPEN` circuit breaker transitions (`tests/connectors/circuitBreaker.test.ts`).
-  - **Phase 3 Planned:** Fastify Gateway → Node.js MCP Server HTTP transport over Streamable HTTP (`/mcp`), live Redis cache hit/miss persistence, and full multi-container Supertest assertions.
-- **Tooling:** Vitest (active in Phase 2); Supertest and live Redis container integration (planned for Phase 3).
+- **Key Workflows Tested (Phase 2 In-Memory vs. PA3 Stub/Contract vs. Live Containerized E2E):**
+  - **Phase 2 & PA3 Implemented (Local / Stub):** `packages/connectors` integration with `apps/mcp-server` `ToolDispatcher` (`tests/connectors/dispatcherIntegration.test.ts`), `InMemoryCacheStore` TTL and `isStale` flag propagation (`tests/connectors/resilientExecutor.test.ts`, `tests/connectors/cacheStores.test.ts`), 3-failure `OPEN` circuit breaker transitions (`tests/connectors/circuitBreaker.test.ts`), and Fastify Gateway HTTP contract/proxy tests (`POST /api/v1/query`, `POST /api/v1/chat/stream`, RESP2 TCP rate limiter against local in-process stub servers in `apps/api-gateway/tests/`).
+  - **Live Containerized E2E (Implemented & Verified in PA3):** Full 4-service Docker Compose stack (`web` + `api-gateway` + `mcp-server` + `redis`) verified end-to-end across live Gateway → connector-backed MCP Server (`M-02`, `PR #26`), live Google Gemini agent stream (`M-04`..`M-08`, `PR #29`/`#34`–`#39`, `PR #44` egress), and live Docker Redis cache & rate-limit persistence (`A-02`, `PR #30`/`#31`) via headless Chrome CDP (`AT-01..AT-04` `4/4 PASS`), live `--mode=smoke` (`11/11 PASS`), `compose-4service-egress-smoke.txt`, and the `NFR-01`/`NFR-02` benchmark (`nfr-e2e-latency-cache-benchmark.txt`).
+- **Tooling:** Vitest (unit, contract, and live Redis integration tests), Fastify in-process injection / acceptance smoke harness (`apps/api-gateway/scripts/run-acceptance-harness.mjs`), and 4-service Docker Compose + headless Chrome CDP for live E2E verification.
 
 #### C. Security & Privacy Testing
 - **Scope:** Perimeter defense, credential leaks, and data sanitization.
@@ -308,8 +320,8 @@ flowchart LR
   - Case 1 halts immediately with JSON-RPC authorization error: `"Authentication required"`.
   - Case 2 fails JSON Schema validation (`studentId` parameter is disallowed in client payload to prevent spoofing).
   - Case 3 succeeds, returning enrolled course list sorted chronologically by `startTime`.
-- **Actual Result (Phase 2):** Not executed end-to-end — pending Gateway-to-MCP HTTP transport wiring in Phase 3 (Note: MCP `ToolDispatcher` unit verification of all 3 assertions is **Passed** in `tests/mcp-server/dispatcher.test.ts`).
-- **Status:** **Planned / Not Run**
+- **Actual Result (Phase 2 / PA3 Final):** **Pass (Unit + Full 4-Service Compose Verified).** Phase 2 `ToolDispatcher` unit assertions passed (`tests/mcp-server/dispatcher.test.ts`), and PA3 4-service Docker Compose execution (`AT-04` Step 1, Step 8, `compose-4service-egress-smoke.txt`) confirmed guest `401 AUTHENTICATION_REQUIRED`, `studentId` injection `400 INVALID_PARAMS`, forged `X-Authenticated-Student-Id` header stripping, and authenticated student timetable retrieval.
+- **Status:** **Pass**
 
 ---
 
@@ -347,11 +359,11 @@ flowchart LR
   4. Issue 3 consecutive failing requests: verify circuit breaker state transition to `OPEN`.
   5. Issue 4th request while circuit is `OPEN`.
 - **Expected Result:**
-  - Step 3 returns cached data in `< 50 ms` with `"isStale": true` and original timestamp.
+  - Step 3 returns cached data within `≤ 850 ms` (`≤ 800 ms UPSTREAM_TIMEOUT_MS` cutoff + `50 ms` cache/serialization overhead on hanging upstream; or `< 50 ms` on fast-fail placeholder) with `"isStale": true` and original cache timestamp *(updated per `handovers/arda.md` §5)*.
   - Step 4 trips circuit breaker after 3 failures.
-  - Step 5 returns immediate fallback response with 0 network attempts to upstream.
-- **Actual Result (Phase 2):** Not executed against live Redis container — pending Docker Redis integration in Phase 3 (Note: in-memory `CacheStore`, stale-if-error fallback, and 3-state `CircuitBreaker` fault-injection unit and integration assertions are **Passed** across 76 tests in `tests/connectors/resilientExecutor.test.ts`, `tests/connectors/circuitBreaker.test.ts`, and `tests/connectors/`).
-- **Status:** **Planned / Not Run**
+  - Step 5 returns immediate fallback response in `< 50 ms` (measured `~1 ms` in connector tests) with 0 network attempts to upstream.
+- **Actual Result (Phase 2 / PA3 Verification):** **Pass (Fault-Injection Suites + Live 4-Service Redis Stale Fallback Verified).** All `ResilientConnectorExecutor` and 3-state `CircuitBreaker` assertions pass in `tests/connectors/` (`~800 ms` timeout fallback, `~1 ms` open circuit). Furthermore, live 4-service Docker Compose (`AT-03` Step 7, `LIBRARY_CONNECTOR_MODE=live` at `+83.4 s` wall time after TTL expiry within `3 × TTL` retention) served HTTP `200` `meta.source = "STALE"`, `isStale = true`, original timestamp, and logged `"outcome":"STALE"` (`docs/assignment3/evidence/AT-03/network-and-logs.txt`).
+- **Status:** **Pass**
 
 ---
 
@@ -370,7 +382,7 @@ flowchart LR
 - **Expected Result:**
   - Steps 1, 2, and 3 are rejected at perimeter with HTTP `401 Unauthorized`.
   - Step 4 succeeds: Gateway strips raw `Authorization: Bearer <JWT>` header, discards any client-supplied `X-Authenticated-*` headers, and injects verified internal headers: `X-Authenticated-Student-Id: 241101066` and `X-Authenticated-User-Role: STUDENT`. Downstream server receives 0 raw JWT tokens.
-- **Actual Result (Phase 2):** Passed (Verified via Fastify gateway auth unit tests in `apps/api-gateway/tests/jwtAuth.test.ts`).
+- **Actual Result (Phase 2 / PA3 Verification):** **Pass (Unit/Contract + Full 4-Service Compose & Chrome E2E Verified).** Gateway JWT verification, `alg=none`/tampered/expired rejection, header anti-spoofing, token termination, Redis RESP2 sliding-window rate limiter, and proxy behavior pass across **25 tests** in `apps/api-gateway/tests/`. Live 4-service Compose verification (`compose-4service-egress-smoke.txt`, `AT-04` Steps 8 & 9 in `sefa-security-checks.txt`) proved `30 x 200` / 31st `429 RATE_LIMITED` (`ZCARD=30`), expired & tampered JWT `401` (`0` MCP calls), forged header stripping, and blocked host/web access to `mcp-server:3001` & `redis:6379`.
 - **Status:** **Pass**
 
 ---
@@ -390,8 +402,8 @@ flowchart LR
   - Outbound prompt intercepted at the network boundary contains `<STUDENT_ID>` and `<STUDENT_NAME>` placeholders; 0 cleartext occurrences of "Ahmet Sefa Efendioğlu" or "241101066".
   - Agent plans and invokes tools in sequence: `get_course_schedule` → `get_shuttle_schedule` → `get_cafeteria_menu`.
   - Final response correlates course end time (e.g., 12:20) with next shuttle departure (e.g., 12:35) and summarizes lunch menu.
-- **Actual Result (Phase 2):** Not executed — pending implementation (Gemini API integration scheduled for Phase 3).
-- **Status:** **Planned / Not Run**
+- **Actual Result (Phase 2 / PA3 Update):** **Pass (Unit/Stub, `PR #45` Curl & Live Chrome + Real Gemini `AT-04` Run 2 Verified on AT `v0.7`).** `AgentOrchestrator`, `GeminiProvider`, fail-closed `PiiScrubber` (`tests/mcp-server/`), and `answerFormat.test.ts` (`apps/web/tests/`) pass. After Run 1 (`18d2e30`) hit `FAIL (AC-04.6)` due to the Monday `09:00` clock mismatch + raw `**` Markdown markers, Yunus's `PR #48` and `PR #49` (AT `v0.7`) aligned `AT-04` to Tuesday `2026-11-24T12:10:00+03:00`. Run 2 (`61af2b0` / `2bd45ce`, `at04-live-browser-trace.txt`, `gateway-live-smoke.txt` `11/11 PASS`) invoked `get_course_schedule`, `get_shuttle_schedule`, and `get_cafeteria_menu` via real Gemini (`round=0` & `round=1`, `provider=gemini`, `isFake=false`, `3` `tool` / `21` `token` / `1` `done` SSE events in `13,526 ms`), rendered light Markdown (`strongElements=2`, `0` raw `**` asterisks in DOM), accurately cited `12:20` class end (`BIL 452`) and catchable `12:30` shuttle (without claiming `12:15` is catchable), and logged `0` identity args, `0` PII placeholders, and `0` student ID, raw JWT, API key, or PII leaks.
+- **Status:** **Pass (Unit/Stub, `PR #45` Curl & Live Chrome + Real Gemini `AT-04` Run 2 Verified)**
 
 ---
 
@@ -479,20 +491,22 @@ assignees: Sefa-Efendioglu
 
 The table below maps each of the 4 defined Quality Factors and the 8 Core Test Cases directly to the authoritative Requirements Document (FR-01 to FR-20, NFR-01 to NFR-09) and the 4 Use Cases:
 
-| Verification Item | Target Subsystem | Linked Requirement(s) | Linked Use Case | Verification Method | Target Milestone |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| **QF-1: Performance** | MCP Server & Gateway | NFR-01 | All UCs | Measurement (M) | Phase 3 Integration |
-| **QF-2: Reliability** | Redis Cache & Circuit Breaker | NFR-03, FR-10, FR-11 | UC-01, UC-02 | Test (T) | Phase 3 Integration |
-| **QF-3: Security** | Fastify Gateway & PII Filter | NFR-05, FR-07, FR-14 | UC-04 | Test (T), Inspection (I) | Phase 2 Skeleton / Phase 3 |
-| **QF-4: Usability** | Next.js Dual-View Client | NFR-06, FR-18 | UC-01 to UC-04 | Demonstration (D), Survey | Phase 4 Testing |
-| **TC-01** | Dining Connector & Tool | FR-01, FR-03 | UC-01 | Unit / Integration (T) | Phase 2 Baseline (Passed) |
-| **TC-02** | Shuttle Connector & Tool | FR-01, FR-04 | UC-02 | Unit / Integration (T) | Phase 2 Baseline (Passed) |
-| **TC-03** | Library Connector & Tool | FR-01, FR-05, FR-12 | UC-03 | Unit / Integration (T) | Phase 2 Baseline (Passed) |
-| **TC-04** | Schedule Tool Auth Context | FR-06, FR-07 | UC-04 | Security Integration (T) | Phase 3 Core Dev |
-| **TC-05** | Bilingual Intent Router | FR-16 | UC-01 to UC-04 | Unit Benchmark (T) | Phase 2 Baseline (Passed) |
-| **TC-06** | Stale Cache & Circuit Breaker | FR-09, FR-10, FR-11 | UC-01, UC-02 | Fault Injection (T) | Phase 3 Core Dev |
-| **TC-07** | Gateway JWT & Token Stripping | FR-07, FR-08, NFR-05 | UC-04 | Security Unit (T, I) | Phase 2 Baseline (Passed) |
-| **TC-08** | AI Multi-Tool & PII Scrubbing | FR-13, FR-14 | UC-04 | Integration / E2E (T, D) | Phase 3 Core Dev |
+| Verification Item | Target Subsystem | Linked Requirement(s) | Linked Use Case | Linked AT (A3) | Verification Method | Current Status / Milestone |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **QF-1: Performance** | MCP Server & Gateway | NFR-01 | All UCs | `AT-01`..`AT-04` | Measurement (M) | **Pass (Burst Benchmark)** — `44.41 ms` cached P95 (`500` reqs, `nfr-e2e-latency-cache-benchmark.txt`) |
+| **QF-2: Reliability** | Redis Cache & Circuit Breaker | NFR-03, FR-10, FR-11 | UC-01..UC-03 | `AT-01`..`AT-03` | Test (T) | **Pass** — Unit/Redis + live `AT-03` Step 7 `STALE` fallback verified |
+| **QF-3: Security** | Fastify Gateway & PII Filter | NFR-05, FR-07, FR-14 | UC-04 | `AT-04` | Test (T), Inspection (I) | **Pass** (Gateway + PII Unit + `PR #45` Curl + Live Chrome `AT-04`, `0` PII/JWT/key leaks) |
+| **QF-4: Usability** | Next.js Dual-View Client | NFR-06, NFR-07, FR-18 | UC-01 to UC-04 | `AT-01`..`AT-04` | Demonstration (D), Inspection | **Mobile/Guest Layout Pass (`AT-01` 375 px); 5-User SUS Not Evaluated** |
+| **TC-01** | Dining Connector & Tool | FR-01, FR-03 | UC-01 | `AT-01` | Unit / Integration / Chrome E2E (T) | **Pass** (Vitest + Live `AT-01`) |
+| **TC-02** | Shuttle Connector & Tool | FR-01, FR-04 | UC-02 | `AT-02` | Unit / Integration / Chrome E2E (T) | **Pass** (Vitest + Live `AT-02` incl. 22:30 empty state) |
+| **TC-03** | Library Connector & Tool | FR-01, FR-05, FR-12 | UC-03 | `AT-03` | Unit / Integration / Chrome E2E (T) | **Pass** (Vitest + Live `AT-03`) |
+| **TC-04** | Schedule Tool Auth Context | FR-06, FR-07 | UC-04 | `AT-04` | Security Integration / E2E (T) | **Pass** (Vitest + 4-Service Compose `AT-04` Steps 1, 8) |
+| **TC-05** | Bilingual Intent Router | FR-16 | UC-01 to UC-04 | `AT-01`..`AT-04` | Unit Benchmark / Chrome E2E (T) | **Pass** (`routeStudentQuery*.test.ts` + Live `AT-01..04`) |
+| **TC-06** | Stale Cache & Circuit Breaker | FR-09, FR-10, FR-11 | UC-01..UC-03 | `AT-01`..`AT-03` | Fault Injection / E2E (T) | **Pass** (Unit/Redis `7/7` + Live `AT-03` Step 7 `STALE`) |
+| **TC-07** | Gateway JWT & Token Stripping | FR-07, FR-08, NFR-05 | UC-04 | `AT-04` | Security Unit/Contract + 4-Service Compose (T, I) | **Pass** (`25` gateway tests + `AT-04` Steps 8, 9 + `429` Redis smoke) |
+| **TC-08** | AI Multi-Tool & PII Scrubbing | FR-13, FR-14 | UC-04 | `AT-04` | Integration / Chrome E2E (T, D) | **Pass** (Unit/Stub + `PR #45` Curl + Live Chrome `AT-04` Run 2 Tuesday `12:10` + `PR #48` Markdown, `0` leaks) |
+| **AT-01..AT-03** | Acceptance Tests (`UC-01..03`) | FR-01, 03–05, 09, 10, 12, 15, 16, 18, 19, NFR-07 | `UC-01..03` | — | Chrome CDP + 4-Service Compose | **`PASS` (`3/3`)** — `docs/assignment3/Test_Results_Report.md` v1.2 |
+| **AT-04** | Acceptance Test (`UC-04`) | FR-01, 06, 07, 13–17, 19, NFR-05 | `UC-04` | `TC-04`, `TC-05`, `TC-07`, `TC-08` | Chrome CDP + 4-Service Compose | **`PASS` (Run 2, `4/4` complete)** — AT `v0.7` (`12:10` Tue) + `PR #48` Markdown + `--mode=smoke` (`11/11`) |
 
 ### 4.2 Assignment 2 Final Submission & Quality Gate Checklist
 
@@ -517,6 +531,13 @@ As Release & QA Lead, Ahmet Sefa Efendioğlu maintains the following quality gat
 | **v0.5** | 10 Nov 2026 | Ahmet Sefa Efendioğlu | Murat Can Işık | Formalized 4 Quality Factors & Metrics; aligned NFR latency and cache ratios. |
 | **v0.9** | 13 Nov 2026 | Ahmet Sefa Efendioğlu | Yunus Emre Biçer, Arda Çelik | Added test cases TC-01 to TC-08, defect classification, and GitHub Issue template. |
 | **v1.0** | 15 Nov 2026 | Ahmet Sefa Efendioğlu | Entire Team | Final deliverable compiled for Assignment 2 submission; Phase 2 task matrix reconciled. |
+| **v1.1** | 20 Nov 2026 | Ahmet Sefa Efendioğlu | Reviewed & merged (PR #50 / Entire Team) | PA3 V&V alignment: added Verification vs. Validation test level breakdown (§1.2), added `TC` ↔ `AT-01..04` crosswalk (§4.1), updated `TC-07` / gateway rate-limiter / proxy test status to reflect 25 gateway unit/contract tests while preserving blocked E2E/Redis/Gemini statuses honestly. |
+| **v1.2** | 20 Nov 2026 | Ahmet Sefa Efendioğlu | Reviewed & merged (PR #50 / Entire Team) | Recorded live containerized `api-gateway` + `redis:7-alpine` smoke test results (`gateway-docker-redis-smoke.txt`) for `TC-07` / `FR-08`, while keeping `TC-06` connector Redis, `TC-04`/`TC-08` E2E, and `AT-01..04` honestly marked blocked. |
+| **v1.3** | 20 Nov 2026 | Ahmet Sefa Efendioğlu | Reviewed & merged (PR #50 / Entire Team) | Synced with `dev` (`440efd0`: `PR #18` + `PR #20` merged); updated Vitest count to 230 tests and recorded 3-service Compose (`web` + `api-gateway` + `redis`) integration & `S-06` network isolation smoke results (`compose-3service-smoke.txt`). |
+| **v1.4** | 22 Nov 2026 | Ahmet Sefa Efendioğlu | Reviewed & merged (PR #50 / Entire Team) | Synced with `dev` (`13f71d7`, incl. `PR #44` `egress` fix & `#45`); applied Arda's **TC-06** feedback (`≤ 850 ms` timeout-cutoff fallback vs `< 50 ms` open-circuit fallback); recorded `366/366` Vitest (`8` live Redis skipped), live 4-service Compose verification, `NFR-01`/`NFR-02` benchmark (`44.41 ms` cached P95, `99.4%` hit ratio), `AT-01..03 PASS`, and `AT-04` security/UI verification (Gemini browser steps blocked locally on missing `.env` `GEMINI_API_KEY`). |
+| **v1.5** | 22 Nov 2026 | Ahmet Sefa Efendioğlu | Complete (PA3 V&V Final) | Executed initial live Chrome + real Gemini 4-service Compose `AT-04` (`Run 1`, Monday `09:00` clock) and `--mode=smoke` (`11/11 PASS`). *(Run 1 subsequently flagged `FAIL (AC-04.6)` due to Monday clock test-data mismatch + raw `**` Markdown markers.)* |
+| **v1.6** | 22 Nov 2026 | Ahmet Sefa Efendioğlu | Complete (AT v0.7 + PR #48 Verified) | Synced with `dev` (`2bd45ce`: `PR #48` chat Markdown + `PR #49` AT `v0.7` Tuesday `12:10` clock); executed `AT-04` Run 2 (`step3-router-decision.png` + `step4-streamed-answer.png`, `13,526 ms`, `0` raw `**`, `0` PII/placeholder/JWT/key leaks → **`PASS`**), live `--mode=smoke` (`11/11 PASS`), and `373/373` Vitest (`34` files, `8` Redis skipped); closed `Test_Results_Report.md` **v1.1** (`4/4 PASS` incl. Run 1 audit trail). |
+| **v1.7** | 28 Nov 2026 | Ahmet Sefa Efendioğlu | Entire Team | Final PA3 documentation cleanup: updated §1.2.A (`piiScrubber.ts`) and §1.2.B (live 4-service Compose E2E & tooling) from stale Phase 2/3 planned/blocked wording to verified PA3 status, aligned `Related Documents` (`Acceptance_Tests_and_Criteria.md` v1.0, `Deployment_Plan.md` v1.4, `Test_Results_Report.md` v1.2), and closed `Pending team review` markers on v1.1–v1.4 after PR #50 merge. |
 
 *This document constitutes the official Quality Assurance Plan deliverable for Group-ASYM in BIL 481 Software Engineering, Fall 2026, prepared under the lead authorship responsibility of Ahmet Sefa Efendioğlu.*
 
