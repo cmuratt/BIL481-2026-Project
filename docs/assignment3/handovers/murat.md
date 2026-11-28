@@ -5,7 +5,7 @@
 | **Author** | Murat Can Işık (241101013) — `@cmuratt` |
 | **Component** | `apps/mcp-server/**`, `packages/shared/**`, `docs/Design_Document.md` (M-11), `docs/assignment3/traceability.md` (M-12), `docs/assignment3/contracts/API_CONTRACT.md` (steward) |
 | **For** | Ahmet Sefa Efendioğlu (Deployment Plan, Test Results), Yunus Emre Biçer (chat UI, AT-04 steps), Arda Çelik (connector runtime used by the MCP server) |
-| **Version / Date** | 1.3, 28 November 2026 (1.0 – 1.2 were written on 21 and 22 November 2026; 1.3 only replaces the live demo on 26 Nov with the demo video due 5 Dec in section 8) |
+| **Version / Date** | 1.4, 28 November 2026 (1.0 – 1.2 were written on 21 and 22 November 2026; 1.3 replaced the live demo on 26 Nov with the demo video due 5 Dec in section 8; 1.4 updates the document versions and closes the connector-row verification in section 8) |
 | **State described** | `dev` at `1dd775a`. All pull requests of Murat (#26, #28, #29, #34 – #43, #45) and the compose pull request of Sefa (#44) are merged; no pull request is open |
 | **Team guide tasks** | M-01 .. M-13 |
 
@@ -49,7 +49,7 @@
 
 ## 2. Design Document status
 
-The MCP server, agent, gateway and connector sections are up to date in Design Document version 1.4 (PR #38, #43 and the final status update). Nothing is pending from this handover.
+The MCP server, agent, gateway and connector sections are up to date in Design Document version 1.4 (PR #38, #43 and the final status update); version 1.5 (Yunus, PR #55, #56) only changed the demo format in section 3.7. Nothing is pending from this handover.
 
 ---
 
@@ -161,6 +161,6 @@ data: {"answer":"…","toolsInvoked":["get_course_schedule"],"isComplete":true}
 | :--- | :--- | :--- | :--- |
 | Compose network for the Gemini API and `GEMINI_MODEL` | Sefa | Chat with Gemini in Compose; model switch | Done (PR #44) |
 | AT-01..AT-04 in the browser; AT document v1.0 | Sefa, Yunus | Acceptance result | Done (22 Nov 2026) |
-| Deployment Plan and Test Results Report | Sefa | Deliverables | Done (v1.3, v1.1) |
-| Connector rows verification in the traceability matrix | Arda | `handovers/arda.md` is on `dev`; rows still marked "owner verification pending" | Open |
+| Deployment Plan and Test Results Report | Sefa | Deliverables | Done (v1.4, v1.2; PR #58) |
+| Connector rows verification in the traceability matrix | Arda | Traceability v0.5 | Done (verified by Arda, PR #59, 28 Nov 2026) |
 | Demo video: record the four scenarios with the AT v1.0 test data (Tuesday 12:10 clock for AT-04) and a ready second model name; there is no oral session | Murat, Sefa, Yunus | Demo video, due 5 Dec 2026 (after the PA3 submission on 29 Nov) | Open |
