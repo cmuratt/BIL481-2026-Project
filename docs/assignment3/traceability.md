@@ -10,7 +10,7 @@
 | **Repository Filepath** | `docs/assignment3/traceability.md` |
 | **State described** | `dev` at `1dd775a` (22 November 2026), connector rows re-checked by Arda at `964b57b` (28 November 2026); no pull request is open that a status depends on. Acceptance results are taken from [`Test_Results_Report.md`](Test_Results_Report.md) v1.1 (unchanged in v1.2) |
 | **Owner** | Murat Can Işık (team guide task M-12); every module owner verifies their own rows |
-| **Related documents** | [`Requirements_Document.md`](../Requirements_Document.md), [`Design_Document.md`](../Design_Document.md), [`QA_Plan.md`](../QA_Plan.md), `Acceptance_Tests_and_Criteria.md` (PR #17), [`contracts/API_CONTRACT.md`](contracts/API_CONTRACT.md) (API Contract v1.1) |
+| **Related documents** | [`Requirements_Document.md`](../Requirements_Document.md), [`Design_Document.md`](../Design_Document.md), [`QA_Plan.md`](../QA_Plan.md), [`Acceptance_Tests_and_Criteria.md`](Acceptance_Tests_and_Criteria.md) (v1.0), [`contracts/API_CONTRACT.md`](contracts/API_CONTRACT.md) (API Contract v1.1) |
 
 ## Contributors
 
@@ -179,7 +179,7 @@ This document is updated whenever one of the items above changes.
 
 | Task ID | Work package | Lead | Contributors / reviewer | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| TSK-TRC-01 | Matrix structure, MCP/shared/agent rows, compilation (M-12) | Murat Can Işık | Reviewer: Ahmet Sefa Efendioğlu (QA traceability, S-12) | Final draft (v0.4) |
+| TSK-TRC-01 | Matrix structure, MCP/shared/agent rows, compilation (M-12) | Murat Can Işık | Reviewer: Ahmet Sefa Efendioğlu (QA traceability, S-12) | Done (v0.5) |
 | TSK-TRC-02 | Web client rows | Yunus Emre Biçer (handover §3) | Compiled by Murat | Done (from handover; FR-17, FR-19, NFR-07 aligned with `handovers/yunus.md` v1.1) |
 | TSK-TRC-03 | Gateway, security and deployment rows | Ahmet Sefa Efendioğlu (handover) | Compiled by Murat | Done (from handover) |
 | TSK-TRC-04 | Connector rows verification | Arda Çelik | Compiled by Murat from code | Done (verified by Arda on `dev` at `964b57b`, 28 Nov 2026) |
