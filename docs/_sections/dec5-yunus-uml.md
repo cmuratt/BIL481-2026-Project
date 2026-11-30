@@ -16,7 +16,7 @@
 ## 1. Component diagram — presentation tier
 
 ```mermaid
-flowchart LR
+flowchart TB
     user(["Student / guest<br/>(browser)"])
 
     subgraph web["apps/web — Next.js App Router (Docker service: web)"]
@@ -109,7 +109,7 @@ flowchart LR
 
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
 
     class routeStudentQuery {
         <<module>>
@@ -238,7 +238,7 @@ classDiagram
 
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
 
     class ChatStreamClient {
         <<interface>>
@@ -378,7 +378,7 @@ classDiagram
 
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
 
     class AuthClient {
         <<interface>>
