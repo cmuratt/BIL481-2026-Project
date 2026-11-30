@@ -455,8 +455,8 @@ gantt
 | Task | Related requirements / item | Owner | Expected deliverable | Due | Status |
 |---|---|---|---|---|---|
 | Actual timeline, Gantt chart, Sprint Plan; Project Plan v1.1 | Project management | Yunus | This document (Sections 12–13) | 3 Dec | In progress |
-| Web client component and class diagrams for the SDD | FR-15 – FR-19 | Yunus | `docs/_sections/dec5-yunus-uml.md` | 2 Dec | Planned |
-| Future technology trends draft for the SAD | Architecture | Yunus | `docs/_sections/dec5-yunus-future.md` | 2 Dec | Planned |
+| Web client component and class diagrams for the SDD | FR-15 – FR-19 | Yunus | `docs/_sections/dec5-yunus-uml.md` | 2 Dec | Done (30 Nov, awaiting SDD integration) |
+| Future technology trends draft for the SAD | Architecture | Yunus | `docs/_sections/dec5-yunus-future.md` | 2 Dec | Done (30 Nov, awaiting SAD integration) |
 | High-level to detailed requirement mapping; Requirements v1.1 | FR-01 – FR-20, NFR-01 – NFR-09 | Murat | `docs/Requirements_Document.md` | 3 Dec | Planned |
 | Software Architecture Document; SDD integration of all UML sections | Architecture, design decisions | Murat | `docs/SAD.md`, `docs/Design_Document.md` | 4 Dec | Planned |
 | Requirement and design constraints; Project Definition v1.1; Technical Analysis Report | Constraints, data, FR-09, NFR-01 | Arda | `docs/_sections/dec5-arda-constraints.md`, `docs/Project_Definition_Document.md`, `docs/Technical_Analysis_Report.md` | 3 Dec | Planned |
