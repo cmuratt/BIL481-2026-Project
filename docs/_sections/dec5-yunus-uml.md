@@ -62,7 +62,8 @@ flowchart LR
     dash --> qbox
     dash --> cards
     qbox --> router
-    qbox -. "agent question" .-> storage
+    qbox -. "writes agent question" .-> storage
+    chatv -. "reads and clears it" .-> storage
     cards --> hook --> gw
     aview --> chatv --> chat
     loginF --> sessionP
@@ -470,7 +471,7 @@ classDiagram
     SiteHeader ..> SessionContextValue : logout()
 ```
 
-**Notes:** This is the development mock-SSO, not real TOBB ETÜ SSO. `LoginForm` offers synthetic `DEMO_PERSONAS`; `SessionProvider` calls `POST /api/v1/auth/mock-login`, stores the result in `sessionStorage` and checks a stored token with `GET /api/v1/auth/me` on load (`unreachable` keeps the session; `invalid` ends it). Data clients call `reportUnauthorized()` on HTTP 401, which ends the session with reason `invalid`. The first render is always `loading`, so server-rendered and browser HTML match.
+**Notes:** This is the development mock-SSO, not real TOBB ETÜ SSO. `LoginForm` offers synthetic `DEMO_PERSONAS`; `SessionProvider` calls `POST /api/v1/auth/mock-login`, stores the result in `sessionStorage` and checks a stored token with `GET /api/v1/auth/me` on load (`unreachable` keeps the session; `invalid` ends it). When a chat answer ends with an error that invalidates the session (`endsSession(error)`), `ChatView` calls its `onUnauthorized` prop, which `AssistantView` wires to `reportUnauthorized()`; this ends the session with reason `invalid`. The dashboard cards call only public tools and do not use the session. The first render is always `loading`, so server-rendered and browser HTML match.
 
 ---
 
