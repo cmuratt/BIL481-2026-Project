@@ -8,9 +8,34 @@
 | **Assignment** | Project Assignment 1 |
 | **Group** | Group-ASYM |
 | **Group members** | Arda Çelik (241101065), Murat Can Işık (241101013), Yunus Emre Biçer (241101009), Ahmet Sefa Efendioğlu (241101066) |
-| **Contributors to this document** | **Arda Çelik** (author, all content sections), **Ahmet Sefa Efendioğlu** (cross-review, table of contents, PDF conversion) |
-| **Version / Date** | 1.0 (final), 1 November 2026 |
-| **Related documents** | Concept Notes (`docs/Concept_Notes.pdf`), Requirements Document, Project Plan Document |
+| **Contributors to this document** | **Arda Çelik** (author, all content sections; Version 1.1 update), **Ahmet Sefa Efendioğlu** (cross-review, table of contents, PDF conversion; 5 December compliance audit) |
+| **Version / Date** | **1.1, 30 November 2026** (5 December closure). Version 1.0 (final for Project Assignment 1, 1 November 2026) is kept in the Git history and as PDF in `docs/PA-1-01-11-2026/`; see the [Change Record](#change-record) |
+| **Related documents** | Concept Notes (`docs/Concept Notes.pdf`), Requirements Document, Project Plan Document, Design Document, [Technical Analysis Report](Technical_Analysis_Report.md), constraints input [`docs/_sections/dec5-arda-constraints.md`](_sections/dec5-arda-constraints.md), data note [`docs/assignment3/piazza/arda-data-quality.md`](assignment3/piazza/arda-data-quality.md) |
+
+## Change Record
+
+| Version | Date | Updated Section | Description of Changes | Updated By |
+| --- | --- | --- | --- | --- |
+| 1.0 | 01.11.2026 | All | Final version for Project Assignment 1 | Arda Çelik; reviewed by Ahmet Sefa Efendioğlu |
+| 1.1 | 30.11.2026 | Header, Change Record, Contribution Table, TOC, 4.3, 4.4 (new), 4.5 (new), 11, 12, 13, 14 (new), Appendix A (new) | 5 December closure: access status of external sources updated; synthetic data source stated; feature set (included / excluded with rationale) added with details in Appendix A; constraint summary added; Section 11 extended with the changes made in Assignments 2 and 3; references and data sources listed; section-based Contribution Table; Concept Notes file name and Assignment 1 folder path (D-2) corrected | Arda Çelik |
+
+**How to read Version 1.1.** Sections 1–10 keep the 1 November 2026 baseline text so that the original definition
+stays visible. Everything that changed after that date is listed in [Section 11](#11-changes-since-the-concept-notes-and-since-version-10);
+Sections 4.4, 4.5, 14 and Appendix A are new.
+
+## Contribution Table
+
+| Document Section | Responsible Team Member(s) | Contribution |
+| --- | --- | --- |
+| 1–3 Project name, summary, objectives | Arda Çelik | Written for Version 1.0 |
+| 4.1–4.3 Scope, external dependencies | Arda Çelik (author); Murat Can Işık (technical check, v1.0) | Written for Version 1.0; access status updated in Version 1.1 |
+| 4.4 Data source and feature set; Appendix A | Arda Çelik | New in Version 1.1, from the connector data note (`arda-data-quality.md` §1–§2) |
+| 4.5 Constraint summary | Arda Çelik | New in Version 1.1, summary of `docs/_sections/dec5-arda-constraints.md` |
+| 5–7 Target audience, key features, deliverables | Arda Çelik | Written for Version 1.0 |
+| 8–9 Budget and resources, risks | Arda Çelik (author); Yunus Emre Biçer (consistency with the Project Plan, v1.0) | Written for Version 1.0 |
+| 10 Success criteria | Arda Çelik | Written for Version 1.0; status in Section 11.4 (Version 1.1) |
+| 11 Changes since the Concept Notes and since Version 1.0 | Arda Çelik | 11.1 from Version 1.0; 11.2–11.4 new in Version 1.1 |
+| 12–14 Task matrix, revision history, references | Arda Çelik; Ahmet Sefa Efendioğlu (guideline check, TOC, PDF in v1.0; compliance audit in v1.1) | Updated in Version 1.1 |
 
 ## Table of Contents
 
@@ -21,15 +46,23 @@
    - 4.1 [In Scope](#41-in-scope)
    - 4.2 [Out of Scope](#42-out-of-scope)
    - 4.3 [External Dependencies and Access Status](#43-external-dependencies-and-access-status)
+   - 4.4 [Data Source and Feature Set](#44-data-source-and-feature-set)
+   - 4.5 [Constraint Summary](#45-constraint-summary)
 5. [Target Audience](#5-target-audience)
 6. [Key Features](#6-key-features)
 7. [Deliverables](#7-deliverables)
 8. [Budget and Resources](#8-budget-and-resources)
 9. [Risks and Mitigation Strategies](#9-risks-and-mitigation-strategies)
 10. [Project Success Criteria](#10-project-success-criteria)
-11. [Changes Since the Concept Notes](#11-changes-since-the-concept-notes)
+11. [Changes Since the Concept Notes and Since Version 1.0](#11-changes-since-the-concept-notes-and-since-version-10)
+    - 11.1 [Concept Notes → Version 1.0](#111-concept-notes--version-10)
+    - 11.2 [Changes in Assignment 2 (2–15 November 2026)](#112-changes-in-assignment-2-215-november-2026)
+    - 11.3 [Changes in Assignment 3 and the 5 December closure (16 November – 5 December 2026)](#113-changes-in-assignment-3-and-the-5-december-closure-16-november--5-december-2026)
+    - 11.4 [Status of the success criteria (30 November 2026)](#114-status-of-the-success-criteria-30-november-2026)
 12. [Document-Specific Task Matrix](#12-document-specific-task-matrix)
 13. [Revision History](#13-revision-history)
+14. [References and Data Sources](#14-references-and-data-sources)
+- [Appendix A — Feature Set Details](#appendix-a--feature-set-details)
 
 ---
 
@@ -100,6 +133,48 @@ Following the TA's guidance to verify external dependencies early, each dependen
 
 Where mock data is used, the user interface and the API responses mark it as simulated so that demonstrations never present synthetic data as real campus data.
 
+**Status update (Version 1.1, 30 Nov 2026).** None of the four campus sources became available. The cafeteria page was
+not scraped: the page content belongs to the university (constraint LG-02), and a scraper would have given a live mode
+that looks official without permission. All four connectors therefore run in mock mode. The `live` mode exists only as
+an explicit "unavailable" placeholder (`UnavailableLiveConnector`). The Gemini API key, Redis and the open-source
+libraries were used as planned; the mock SSO issuer replaced the university SSO. PostgreSQL was not used (Section 11.3).
+
+### 4.4 Data Source and Feature Set
+
+**Data source.** All campus data in the prototype are **synthetic** and are labelled as synthetic; no official API was
+available. Live mode is an explicit unavailable placeholder. The connectors generate data from a fixed seed
+(`481-FALL-2026`) and the clock, so the same request gives the same answer. Every response carries
+`isSimulated: true`, and the web client shows "Sentetik veri". `meta.source` (`LIVE`, `CACHE_HIT`, `STALE`) says *how* a
+result was obtained, not *whether it is real*; the two fields are kept separate.
+
+**Feature set (short).** The table lists what each data domain includes and what was left out on purpose. Field-level
+details and the generation rules are in [Appendix A](#appendix-a--feature-set-details).
+
+| Domain (MCP tool) | Included | Excluded, with the main reason |
+| --- | --- | --- |
+| Cafeteria menu (`get_cafeteria_menu`) | lunch and dinner dishes, calories, allergens, weekend closure | prices and the real daily menu — no source; invented values would look official |
+| Shuttle (`get_shuttle_schedule`) | route, next ≤ 3 departures, active vehicles | GPS positions and live delays — no telematics source |
+| Library (`get_library_occupancy`) | occupancy and capacity per floor, quiet areas, totals | turnstile counts, bookings, per-seat state — no access; privacy |
+| Course schedule (`get_course_schedule`) | course code and title, instructor, room, day and time of the signed-in student | grades, transcripts, names and any other identity data — privacy; not needed |
+
+At system level, Appendix A.2 shows which of the key features F-1 – F-7 (Section 6) are included, partly included or
+excluded in the delivered version, and why.
+
+### 4.5 Constraint Summary
+
+The full list (16 requirement constraints, 12 design constraints, technical, operational and legal constraints, each
+with ID, rationale and affected FR/NFR) is in `docs/_sections/dec5-arda-constraints.md` and is integrated into the
+Requirements Document (Constraints section). The constraints that most shape this project are:
+
+| ID | Constraint | Consequence |
+| --- | --- | --- |
+| DC-07 | No official TOBB ETÜ API for menu, shuttle, library or SIS | Synthetic data only (Section 4.4); RC-10: every answer says so |
+| DC-06, TK-01, LG-04 | Gemini free tier: quotas set by Google; no personal data may be sent to the unpaid service | Intent router keeps simple queries away from the LLM; PII scrubber before every prompt |
+| RC-01, RC-02 | Cached calls P95 < 250 ms; upstream cut off after 800 ms | Redis cache, timeout and circuit breaker in the connector tier ([Technical Analysis Report](Technical_Analysis_Report.md) TAR-1) |
+| RC-06, RC-07, RC-08 | Token ends at the gateway; identity only from the verified header; no PII in prompts or logs | Fastify gateway (TAR-2), hashed IDs in cache keys, scrubbed prompts |
+| LG-01 | KVKK: a student ID is personal data | Data minimisation; synthetic IDs in tests; Redis internal-only |
+| DC-12 | 0 TL cash budget, 70 planned person-hours | Free tiers and open-source software only; optional items dropped first |
+
 ## 5. Target Audience
 
 | Audience | Needs | How the project serves them |
@@ -126,7 +201,7 @@ Where mock data is used, the user interface and the API responses mark it as sim
 | # | Deliverable | Format / location | Planned date |
 | --- | --- | --- | --- |
 | D-1 | Concept Notes (Assignment 0) | PDF in `docs/` and Google Drive | Completed (October 2026) |
-| D-2 | Project Definition, Requirements, and Project Plan documents (Assignment 1) | Markdown + PDF in `docs/PA-1/`; PDFs in Drive folder `PA-1-01-11-2026` | 1 Nov 2026 |
+| D-2 | Project Definition, Requirements, and Project Plan documents (Assignment 1) | Markdown in `docs/`, PDFs in `docs/PA-1-01-11-2026/` and in Drive folder `PA-1-01-11-2026` | 1 Nov 2026 |
 | D-3 | Design documentation (architecture, interface and data design) and repository skeleton | Markdown/PDF in `docs/`, code skeleton in repository | 20 Nov 2026 (exact Assignment 2 date to be announced by course staff) |
 | D-4 | Working software: MCP server, gateway, agent, connectors, web client | Source code in GitHub repository, `docker-compose.yml` | 25 Dec 2026 |
 | D-5 | Test suite and test report (unit, integration, load, usability results) | Code in repository, report in `docs/` | 15 Jan 2027 |
@@ -190,7 +265,9 @@ The project will be considered successful if the following measurable criteria a
 | SC-6 | A new user can start the full system with one command (`docker compose up`) on a clean machine by following the README. | Fresh-install check by a member who did not write the setup |
 | SC-7 | Every assignment is delivered on time, and the total effort stays within 70 person-hours ± 10%. | Submission dates and effort log |
 
-## 11. Changes Since the Concept Notes
+## 11. Changes Since the Concept Notes and Since Version 1.0
+
+### 11.1 Concept Notes → Version 1.0
 
 The concept was refined after the TA's general feedback on project concepts (keep scope achievable, verify external dependencies early, consider the user experience):
 
@@ -202,6 +279,42 @@ The concept was refined after the TA's general feedback on project concepts (kee
 | Several possible LLM providers | Gemini by default behind a provider adapter | One confirmed provider; adapter keeps the option to switch |
 | Connectors to live campus systems | Mock mode by default; live mode only for confirmed sources | Distinguishes confirmed integrations from planned ones |
 | Error handling mainly on the server | Explicit user-facing handling of outages, missing data, slow responses, and lost connections | User experience feedback |
+
+### 11.2 Changes in Assignment 2 (2–15 November 2026)
+
+| Version 1.0 said | What was done | Reason / reference |
+| --- | --- | --- |
+| Redis for caching (assumed) | Redis confirmed after a prototype comparison with an in-memory `Map`; the `Map` kept behind the same interface for offline tests | Technical Analysis Report TAR-1 |
+| Fastify for the gateway (assumed) | Confirmed after a comparison with Express | Technical Analysis Report TAR-2 |
+| Testing with Jest and Supertest (Section 8) | Vitest for all workspaces; gateway tests with Fastify `app.inject()` instead of Supertest | One test runner for the TypeScript monorepo; tests without network ports |
+| Live mode "only for confirmed sources" | `isSimulated` flag defined in the shared types and the API contract; `meta.source` kept separate from it | Avoid presenting synthetic data as real |
+| Assignment 2 design review planned for 20 Nov (D-3) | Delivered 15 Nov | Course deadline (Project Plan deviation D1) |
+
+### 11.3 Changes in Assignment 3 and the 5 December closure (16 November – 5 December 2026)
+
+| Version 1.0 said | What was done | Reason / reference |
+| --- | --- | --- |
+| Live connectors for confirmed sources; cafeteria scraper possible (Section 4.3) | No source confirmed; all connectors mock; `live` = explicit unavailable placeholder | Section 4.3 update; LG-02 |
+| PostgreSQL (Prisma) for telemetry and audit logs (Section 4.1, FR-20) | Not implemented; not in the Compose stack. Each connector call writes one JSON log line instead | Assignment 3 covered the four selected use cases (Project Plan deviations D4, D5) |
+| Four dashboard cards incl. service status; clicking a card fills the chat (F-2) | Three cards (menu, shuttle, library); connector health card and card-to-chat action not implemented | Team decision 19 Nov; recorded as gaps in Acceptance Tests §7; card-to-chat selected for the Delta (`docs/_sections/dec5-arda-review-prioritization.md`, RV-01) |
+| TLS on the public endpoint (Section 4.2) | Local Compose deployment with 4 services and 3 isolated networks; no public endpoint; outbound Gemini call over TLS 1.3 | No public hosting (OP-05) |
+| Live demonstration (D-6) | Recorded demo video, 5 Dec 2026 | Course requirement (Project Plan deviation D6) |
+| Working software 25 Dec, tests 15 Jan, final documentation 15 Jan 2027 (D-4 – D-6) | Working software and acceptance tests (AT-01 – AT-04, 4/4 PASS) on 22 Nov; final documentation and video 5 Dec 2026 | Assignment 3 deadline and 5 December closure (Project Plan deviations D2, D3, D9) |
+| Load test with k6 or autocannon (Section 8) | 500-request burst with 20 concurrent users on the Compose stack; connector-tier benchmark | Time; results and limits in the Test Results Report §2.4 and the Technical Analysis Report |
+| Usability test with at least 5 students (SC-3) | Not conducted | Not possible in the time frame; reported as "not measured" (QA Plan v1.8) |
+| Constraints only implicit (Sections 4.2–4.3) | Explicit constraint list with IDs (Section 4.5) | Instructor's Piazza announcements for the 5 December closure |
+
+### 11.4 Status of the success criteria (30 November 2026)
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| SC-1 | **Partly met.** The four selected use cases pass their acceptance tests; F-2 is incomplete (three of four cards, no card-to-chat action yet) and FR-20 is not implemented | Test Results Report v1.2 §1.2, Acceptance Tests §7 |
+| SC-2 | **Met for a burst** (cached p95 44.41 ms, 20 concurrent users, 500 requests); the 5-minute run was not done | Test Results Report v1.2 §2.4 |
+| SC-3 | **Not measured** (no SUS session) | QA Plan v1.8 §1.2.1 |
+| SC-4 | **Not measured as defined** (10 scripted questions were not run); the one compound acceptance scenario AT-04 passed with real Gemini | Test Results Report v1.2, AT-04 |
+| SC-5 | **Met in the recorded runs**: 0 student IDs, tokens, keys or PII in the outbound prompts of AT-04 and the Gemini Compose trace | `evidence/AT-04/` |
+| SC-6 | **Partly verified**: the stack starts with `docker compose up` on the QA owner's machine; a fresh-install check by a member who did not write the setup is not recorded | Deployment Plan v1.5 §2.2 |
+| SC-7 | **Assignments on time; effort not verifiable** (hours were not logged) | Project Plan v1.1 §12.3, deviation D7 |
 
 ## 12. Document-Specific Task Matrix
 
@@ -217,11 +330,22 @@ The concept was refined after the TA's general feedback on project concepts (kee
 
 The 2.5 hours of Arda Çelik and the 0.5 hours of Ahmet Sefa Efendioğlu are part of their Analysis & Plan phase effort in the Project Plan Document.
 
+**Version 1.1 update (Sprint 4):**
+
+| Task in updating this document | Responsible | Support / review | Effort (h) |
+| --- | --- | --- | --- |
+| Access status update (4.3), data source and feature set (4.4, Appendix A), constraint summary (4.5) | Arda Çelik | Ahmet Sefa Efendioğlu (compliance audit, 4 Dec) | Not recorded |
+| Changes since Version 1.0 and success-criteria status (11.2–11.4) | Arda Çelik | Ahmet Sefa Efendioğlu (compliance audit, 4 Dec) | Not recorded |
+| Change Record, Contribution Table, TOC, references (14) | Arda Çelik | Ahmet Sefa Efendioğlu (compliance audit, 4 Dec) | Not recorded |
+
+*Effort for Version 1.1 was not time-logged (Project Plan deviation D7), so no hours are reported.*
+
 ## 13. Revision History
 
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
 | 1.0 | 1 Nov 2026 | Arda Çelik; reviewed by Ahmet Sefa Efendioğlu | Final version for Project Assignment 1 |
+| 1.1 | 30 Nov 2026 | Arda Çelik | 5 December closure update; details in the [Change Record](#change-record) |
 
 ---
 
@@ -229,3 +353,60 @@ The 2.5 hours of Arda Çelik and the 0.5 hours of Ahmet Sefa Efendioğlu are par
 
 The three document-specific task matrices report 3.0 person-hours per document (9.0 hours total). The Project Plan separately allocates 10.0 estimated person-hours to Phase 1 (2.5 per member). These are reported document efforts versus planning allocations, not two actual-work totals. The 1.0-hour difference is planned capacity not accounted for in the three document matrices; it must not be counted as completed effort without a corresponding work record.
 
+
+---
+
+## 14. References and Data Sources
+
+**Project documents**
+
+1. Group-ASYM, *Concept Notes*, October 2026 (`docs/Concept Notes.pdf`).
+2. Requirements Document (FR-01 – FR-20, NFR-01 – NFR-09) and its Constraints section (Version 1.1).
+3. Project Plan Document, Version 1.1 (timeline, deviations D1 – D9, effort method).
+4. Design Document (Version 1.5) and the Software Architecture Document (5 December closure).
+5. API Contract v1.1 (`docs/assignment3/contracts/API_CONTRACT.md`).
+6. Acceptance Tests and Criteria v1.0, Test Results Report v1.2, Deployment Plan v1.5, QA Plan v1.8.
+7. [Technical Analysis Report](Technical_Analysis_Report.md) v1.0 (Redis vs. `Map`, Fastify vs. Express).
+8. Data features, constraints and connector quality note (`docs/assignment3/piazza/arda-data-quality.md`) and constraints input (`docs/_sections/dec5-arda-constraints.md`).
+
+**Data sources used by the prototype**
+
+| Domain | Source | Notes |
+| --- | --- | --- |
+| Cafeteria, shuttle, library, course schedule | Synthetic generators in `packages/connectors/src/connectors/` with fixtures in `packages/connectors/src/mock/fixtures/` (`cafeteriaFixtures.ts`, `shuttleFixtures.ts`, `libraryFixtures.ts`, `courseFixtures.ts`) | Seed `481-FALL-2026`; invented dish, route, floor and course data; no copied university material |
+| Test identities | Mock SSO issuer of the gateway; synthetic student IDs such as `demo-student-01` | No real student data |
+| LLM answers (UC-04) | Google Gemini API (unpaid tier), model set by `GEMINI_MODEL` | Only scrubbed, synthetic content is sent |
+
+**External standards, laws and terms**
+
+1. Model Context Protocol specification and TypeScript SDK (`@modelcontextprotocol/sdk`).
+2. Law No. 6698 on the Protection of Personal Data (KVKK).
+3. Gemini API Additional Terms of Service: <https://ai.google.dev/gemini-api/terms>; Gemini API rate limits: <https://ai.google.dev/gemini-api/docs/rate-limits>.
+4. Redis licensing (RSALv2 / SSPLv1 from Redis 7.4): <https://redis.io/blog/redis-adopts-dual-source-available-licensing/>.
+
+---
+
+## Appendix A — Feature Set Details
+
+### A.1 Data domains: included and excluded fields
+
+| Domain / tool | Included features | Excluded (and why) | Generation rule |
+| :--- | :--- | :--- | :--- |
+| Cafeteria — `get_cafeteria_menu` | date, `available`, lunch (soup, main dish, vegetarian option, side dish, calories, allergens), dinner (soup, main dish, side dish, calories), `unavailableReason` | prices, portion sizes, real daily menu, nutrition beyond calories (no source; would look authoritative) | pure function of (seed, date); weekends `available: false` with a bilingual reason |
+| Shuttle — `get_shuttle_schedule` | route id/name, next ≤ 3 departures (`HH:mm`, strictly after "now"), active vehicles, `lastUpdated` | GPS positions, live delays, stop-level times (no telematics source; would imply real tracking) | fixed weekday/weekend timetables per route; vehicles from (seed, route, date, hour) |
+| Library — `get_library_occupancy` | per floor: id, name, occupied seats, capacity, quiet-area flag; totals; `isSimulated` | turnstile counts, room bookings, per-seat state (no access; privacy) | occupancy curve by hour × noise from (seed, floor, date, 15-min bucket); 0 outside opening hours |
+| Course schedule — `get_course_schedule` | course code/title, instructor, classroom, day, start/end time | grades, transcripts, student names, any identity data (privacy; not needed by UC-04) | course set from (seed, student ID); identity only from the verified gateway header, never from tool arguments |
+
+Source: `docs/assignment3/piazza/arda-data-quality.md` §2 (v1.0, 21 Nov 2026).
+
+### A.2 Key features in the delivered version
+
+| ID | Feature (Section 6) | Status on 30 Nov 2026 | Included | Excluded or open, with rationale |
+| --- | --- | --- | --- | --- |
+| F-1 | Campus MCP Tool Server | Included, with gaps | four tools with JSON Schemas over stdio, HTTP with SSE and the JSON-RPC `POST /mcp` endpoint; `tools/list` works with MCP Inspector | `tools/call` through standard MCP clients fails because results use a `json` content block (TK-04), planned after the demo (RV-03); Streamable HTTP transport not implemented (FR-02 partial) |
+| F-2 | Campus at a Glance Dashboard | Partly included | menu, shuttle and library cards from the cache without LLM calls; refresh; stale banner | connector health card (needs a new endpoint in three tiers); card-to-chat action selected for the Delta (RV-01) |
+| F-3 | Conversational Campus Assistant | Included | streamed answers (SSE), tool badges, real Gemini in AT-04 | — |
+| F-4 | Resilient Data Access | Included | per-tool TTL cache in Redis, stale-if-error with `isStale` and timestamp, circuit breaker per connector, 800 ms cutoff | — |
+| F-5 | Secure Identity Handling | Included | JWT verification and token termination at the gateway, verified identity header, PII scrubbing, per-identity rate limit | real university SSO (not available; mock issuer) |
+| F-6 | Bilingual Intent Router | Included | rule-based TR/EN router; unseen-query gap found and fixed in PA3 | — |
+| F-7 | Pluggable Connectors with Mock Mode | Included | common connector interface; `mock` / `live` per connector by environment variable | real live connectors (no access, DC-07); `live` is an unavailable placeholder |
