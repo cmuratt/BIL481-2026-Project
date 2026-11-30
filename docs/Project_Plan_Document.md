@@ -305,7 +305,7 @@ The allocation gives one lead to each of the four major workstreams and assigns 
 | WP3.5 | Connector tier: Redis runtime, fixed clock, fixtures | Arda | 19 – 25 Nov | 20 – 22 Nov | 3 days | WP3.1 | Done; PR #30, #31 |
 | WP4 | Acceptance tests AT-01 – AT-04, deployment and test evidence | Yunus (AT document), Sefa (runs, Deployment Plan, Test Results), Murat (AT-04 evidence) | 26 – 28 Nov (baseline Phase 4: 26 Dec – 15 Jan) | 19 – 22 Nov | 4 days | WP3.2 – WP3.5 | Done; 4/4 PASS; PR #17, #41, #45, #46, #49 – #51 |
 | WP5 | Assignment 3 document synchronization and release | All; release: Murat | 28 – 29 Nov | 28 Nov | 1 day | WP4 | Done; PR #52 – #62; release PR #61 |
-| WP6 | 5 December documentation closure (Piazza items) | All (see Sprint 4) | 30 Nov – 5 Dec | 30 Nov – (in progress) | — | WP5 | In progress |
+| WP6 | 5 December documentation closure (Piazza items) and the course's recorded demo video | All (see Sprint 4) | 30 Nov – 5 Dec | 30 Nov – (in progress) | — | WP5 | In progress |
 | WP7 | Closure evaluation: final requirement status table, open backlog, lessons learned | Sefa (closure checklist); all | 15 Jan 2027 (baseline) | 5 Dec (revised, within Sprint 4) | — | WP6 | Planned |
 
 **Milestones**
@@ -379,7 +379,7 @@ gantt
 | Sprint 1 | 19 Oct – 1 Nov 2026 | Baseline the project: definition, requirements and plan | Project Definition, Requirements, Project Plan (Assignment 1) | Completed |
 | Sprint 2 | 2 – 15 Nov 2026 | Design the four selected use cases and commit honest code skeletons | Design Document, QA Plan, module skeletons, technology comparisons (Assignment 2) | Completed |
 | Sprint 3 | 16 – 29 Nov 2026 | Make UC-01 – UC-04 work end to end, deploy them and verify them with four acceptance tests | Working code, Docker Compose, AT-01 – AT-04, Deployment Plan, Test Results Report (Assignment 3) | Completed |
-| Sprint 4 | 30 Nov – 5 Dec 2026 | Close the instructor's documentation items (Piazza) | Updated Requirements, SAD, SDD, Project Plan, Project Definition, QA Plan, traceability, Technical Analysis Report | In progress |
+| Sprint 4 | 30 Nov – 5 Dec 2026 | Close the instructor's documentation items (Piazza) and submit the demo video | Updated Requirements, SAD, SDD, Project Plan, Project Definition, QA Plan, traceability, Technical Analysis Report; recorded demo video | In progress |
 
 ### 13.1 Sprint 1 — Assignment 1 (19 Oct – 1 Nov 2026)
 
@@ -450,7 +450,7 @@ gantt
 
 ### 13.4 Sprint 4 — 5 December closure (30 Nov – 5 Dec 2026)
 
-**Sprint Goal:** Close the instructor's documentation items announced on Piazza (requirements hierarchy and constraints, SAD/SDD, UML, technical analysis, quality metrics, Gantt and sprint planning, document versioning) by 5 December.
+**Sprint Goal:** Close the instructor's documentation items announced on Piazza (requirements hierarchy and constraints, SAD/SDD, UML, technical analysis, quality metrics, Gantt and sprint planning, document versioning) and submit the recorded demo video by 5 December.
 
 | Task | Related requirements / item | Owner | Expected deliverable | Due | Status |
 |---|---|---|---|---|---|
@@ -462,6 +462,7 @@ gantt
 | Requirement and design constraints; Project Definition v1.1; Technical Analysis Report | Constraints, data, FR-09, NFR-01 | Arda | `docs/_sections/dec5-arda-constraints.md`, `docs/Project_Definition_Document.md`, `docs/Technical_Analysis_Report.md` | 3 Dec | Planned |
 | QA Plan v1.8; traceability update; document compliance audit | NFR-01 – NFR-09, V&V | Sefa | `docs/QA_Plan.md`, `docs/assignment3/traceability.md` | 4 Dec | Planned |
 | Module component and class diagrams | Per module | All | `docs/_sections/dec5-<name>-uml.md` | 2 Dec | Planned |
+| Record the demo video required by the course: UC-01 – UC-04 on the four-service Docker Compose stack, nominal runs plus the fault scenarios named in Design Document 3.7 (stale cache fallback, network disconnection, invalid parameter rejection); submit and link it | UC-01 – UC-04 | To be assigned (team decision by 1 Dec); all members check their use case | Demo video and its link in `README.md` | 4 Dec recording, 5 Dec submission | Not started |
 | Closure evaluation: final requirement status table (completed / partial / not implemented / not verified), open backlog, lessons learned (WP7) | All FR/NFR (Section 11.2 testing plan) | Sefa; all | `docs/assignment3/piazza/sefa-dec5-closure.md` | 5 Dec | Planned |
 | Final `dev` to `main` merge | — | Murat | `main` | 5 Dec | Planned |
 
