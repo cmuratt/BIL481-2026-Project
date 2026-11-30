@@ -1,4 +1,4 @@
-# Section: Web Client — Component and Class Diagrams (SDD input)
+# Section: Web Client — Component, Class and Design Pattern Diagrams (SDD input)
 
 | Field | Detail |
 | :--- | :--- |
@@ -7,9 +7,9 @@
 | **Associated Paths** | `apps/web/src/` (Next.js App Router client), `apps/web/next.config.ts` |
 | **Code basis** | `dev` @ `4aede2e` (identical web code to the Assignment 3 release on `main`, PR #61) |
 | **Related requirements** | FR-15 (login/session), FR-16 (intent router), FR-17 (SSE chat, tool badges), FR-18 (dashboard), FR-19 (client errors and timeouts), NFR-07 (responsive) |
-| **Version / Date** | 1.0, 30 November 2026 |
+| **Version / Date** | 1.1, 30 November 2026 (1.0: component and class diagrams; 1.1: Section 3, design pattern `D-01`) |
 
-> **Integration note:** This file is Yunus's UML handoff to the SDD owner (Murat). Section 1 belongs to the SDD component view of the presentation tier; Section 2 to its class view. All names come from the code; nothing here is planned-only. The web client is written mostly as **functional TypeScript modules and React function components**, not classes. In the class diagrams a module, hook or component is drawn as a class with a stereotype (`<<module>>`, `<<hook>>`, `<<component>>`); `SseParser` is the only real class.
+> **Integration note:** This file is Yunus's UML handoff to the SDD owner (Murat). Section 1 belongs to the SDD component view of the presentation tier; Section 2 to its class view; Section 3 to its "Design Patterns" section. All names come from the code; nothing here is planned-only. The web client is written mostly as **functional TypeScript modules and React function components**, not classes. In the class diagrams a module, hook or component is drawn as a class with a stereotype (`<<module>>`, `<<hook>>`, `<<component>>`); `SseParser` is the only real class.
 
 ---
 
@@ -475,9 +475,125 @@ classDiagram
 
 ---
 
-## 3. Contribution
+## 3. Design Patterns (`D-01`)
+
+| Pattern | Module | Classes / Modules | File Path(s) | Related FR / NFR |
+|---|---|---|---|---|
+| **Strategy** (interchangeable transport), with a simple factory choosing the strategy | `apps/web` | `Transport`, `ChatTransport`, `AuthTransport` (strategy types); `createGatewayClient`, `createChatStreamClient`, `createAuthClient` (contexts); `createFixtureTransport`, `createFakeChatTransport`, `createFixtureAuthTransport`, browser `fetch` (concrete strategies); `createAppGatewayClient`, `createAppChatClient`, `createAppAuthClient` (factories); `getDataSourceMode` | `apps/web/src/lib/gateway/{client,fixtureTransport,index}.ts`, `apps/web/src/lib/chat/{chatStreamClient,fakeChatTransport,appClient}.ts`, `apps/web/src/lib/auth/{authClient,fixtureAuthTransport,index}.ts` | FR-15, FR-17, FR-18, FR-19, NFR-08 |
+
+### 3.1 Strategy Pattern — Interchangeable Transport for the Web Clients
+
+**Rationale:** The three web clients (gateway queries, chat stream, mock-SSO login) never call `fetch` themselves. Each receives a `transport` function with the `fetch` signature `(input, init) => Promise<Response>` and does all request building, timeouts, response parsing and error mapping (FR-19) on the `Response` it gets back. At runtime a factory reads `NEXT_PUBLIC_WEB_DATA_SOURCE` through `getDataSourceMode()`: in `gateway` mode (the default) it injects the browser `fetch`; in `fixtures` mode it injects a local stand-in that returns HTTP responses shaped like API Contract v1.1 (§3.2–§3.4), and `FixtureBanner` marks the page as not end-to-end. The same seam lets the unit tests inject the fixtures or small inline transports (HTTP 500, a hanging request, a request recorder) with no network (NFR-08). This let the web client be built and tested before the gateway proxy and the agent stream existed (team guide "do not wait" rule), and the parsing code that runs in the demo is the code the tests cover.
+
+**Note on notation:** As in Section 2, these are TypeScript function types and factory functions, not classes. The strategy is a single function type, so the class diagram draws it as an interface with one `call` operation. The diagram shows the gateway client; the chat client (`ChatTransport`, `createFakeChatTransport`, `createAppChatClient`) and the auth client (`AuthTransport`, `createFixtureAuthTransport`, `createAppAuthClient`) have the same structure.
+
+**Class diagram:**
+
+```mermaid
+classDiagram
+    direction TB
+
+    class createAppGatewayClient {
+        <<factory · gateway/index.ts>>
+        +createAppGatewayClient() GatewayClient
+    }
+
+    class getDataSourceMode {
+        <<module · gateway/index.ts>>
+        +getDataSourceMode() DataSourceMode
+        +getFixtureScenario(search) FixtureScenario
+    }
+
+    class GatewayClient {
+        <<context · gateway/client.ts>>
+        -transport: Transport
+        -baseUrl: string = ""
+        -timeoutMs: number = 10000
+        +query(toolName, parameters, options) Promise~QueryResult~
+    }
+
+    class Transport {
+        <<interface · Strategy>>
+        +call(input: string, init: RequestInit) Promise~Response~
+    }
+
+    class browserFetch {
+        <<ConcreteStrategy · gateway mode>>
+        +call(input, init) Promise~Response~
+    }
+
+    class createFixtureTransport {
+        <<ConcreteStrategy · fixtures mode>>
+        -scenario: FixtureScenario
+        -now: Clock
+        -latencyMs: number = 250
+        +call(input, init) Promise~Response~
+    }
+
+    class testTransport {
+        <<ConcreteStrategy · unit tests>>
+        +call(input, init) Promise~Response~
+    }
+
+    class useToolQuery {
+        <<hook · cards>>
+        +useToolQuery(toolName, parameters) ToolQueryState
+    }
+
+    createAppGatewayClient ..> getDataSourceMode : reads mode
+    createAppGatewayClient ..> GatewayClient : creates with chosen transport
+    createAppGatewayClient ..> browserFetch : gateway
+    createAppGatewayClient ..> createFixtureTransport : fixtures
+    GatewayClient --> Transport : delegates HTTP
+    Transport <|.. browserFetch
+    Transport <|.. createFixtureTransport
+    Transport <|.. testTransport
+    useToolQuery ..> createAppGatewayClient : gets client
+```
+
+**Sequence diagram (a dashboard card query in each mode):**
+
+```mermaid
+sequenceDiagram
+    participant Card as MenuCard / useToolQuery
+    participant Factory as createAppGatewayClient
+    participant Mode as getDataSourceMode
+    participant Client as GatewayClient
+    participant T as Transport (chosen strategy)
+    participant GW as Next.js rewrite → api-gateway
+
+    Card->>Factory: createAppGatewayClient()
+    Factory->>Mode: getDataSourceMode()
+    alt NEXT_PUBLIC_WEB_DATA_SOURCE = "fixtures"
+        Mode-->>Factory: "fixtures"
+        Factory->>Client: createGatewayClient({ transport: createFixtureTransport({ scenario }) })
+    else default
+        Mode-->>Factory: "gateway"
+        Factory->>Client: createGatewayClient({ transport: fetch })
+    end
+    Factory-->>Card: GatewayClient
+    Card->>Client: query("get_cafeteria_menu", {}, { signal })
+    Client->>Client: reject identity keys, build body and headers, start 10 s timer
+    Client->>T: transport("/api/v1/query", { method: "POST", body, signal })
+    alt fixtures strategy
+        T-->>Client: Response (contract-shaped JSON, meta.isSimulated = true)
+    else fetch strategy
+        T->>GW: POST /api/v1/query
+        GW-->>T: HTTP response
+        T-->>Client: Response
+    end
+    Client->>Client: parseSuccess / parseError (same code in both modes)
+    Client-->>Card: QueryResult (ok + data + meta, or error)
+```
+
+**Effect on quality and testing:** Because only the transport changes, the gateway-client, chat-client and auth tests (`apps/web/tests/gatewayClient.test.ts`, `chatStreamClient.test.ts`, `auth.test.ts`) exercise the production parsing and error paths without a server. Fixture runs are never reported as end-to-end results: the fixtures set `meta.isSimulated`, `FixtureBanner` is shown, and the Acceptance Tests document (§2.5) never counts a run in web `fixtures` mode as an acceptance PASS.
+
+---
+
+## 4. Contribution
 
 | Item | Author | Basis |
 |---|---|---|
 | Component diagram and interface table | Yunus Emre Biçer | `apps/web/src` imports, `next.config.ts`, API Contract v1.1 |
 | Class diagrams 2.1 – 2.3 | Yunus Emre Biçer | Exported TypeScript types and functions in `apps/web/src` |
+| Design pattern 3.1 (class and sequence diagrams) | Yunus Emre Biçer | `transport` options of the three clients, the `createApp*Client` factories and `apps/web/tests` |
