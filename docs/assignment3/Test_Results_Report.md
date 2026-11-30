@@ -8,11 +8,11 @@
 | **Assignment** | Project Assignment 3 — Deliverable 3: Test Results Report |
 | **Group Name** | Group-ASYM |
 | **Document Lead & Primary Author** | **Ahmet Sefa Efendioğlu** (241101066) — `@Sefa-Efendioglu` |
-| **Document Version / Date** | **Version 1.2 (`AT-01`..`AT-04` All 4/4 `PASS` — AT-04 Run 2 on `v0.7` Tuesday 12:10 Clock + `PR #48` Markdown Fix + `NFR-01`/`NFR-02`; AT v1.0 & Demo Video Sync), 28 November 2026** |
+| **Document Version / Date** | **Version 1.3 (Added `D-04` Identified and Resolved Bugs Table — Gateway & Web Entries; Cross-Referenced `Deployment_Plan.md` v1.5 UML `D-02` & `QA_Plan.md` v1.8), 30 November 2026** *(PA3 baseline v1.2 preserved at `pa3-final` / `5fcf5a9`)* |
 | **Repository Filepath** | `docs/assignment3/Test_Results_Report.md` |
 | **Tested Commit SHAs** | Code baseline `dev` @ `13f71d738a895c62d8e28293e0bf47d60b01e1d5` (`AT-01`..`AT-03`, `NFR-01/02`); `dev` @ `2bd45ce` / branch SHA `61af2b038e53738adb089df254c7bc895df6eea3` (`AT-04` Run 2 & `--mode=smoke` after `PR #48` & `PR #49`) |
 | **API Contract Version** | API Contract v1.1 (`docs/assignment3/contracts/API_CONTRACT.md`) |
-| **Related Documents** | `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v1.0), `docs/assignment3/Deployment_Plan.md` (v1.4), `docs/QA_Plan.md` (v1.7) |
+| **Related Documents** | `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v1.0), `docs/assignment3/Deployment_Plan.md` (v1.5), `docs/QA_Plan.md` (v1.8) |
 
 > **Final Verification Summary (v1.2):** All codebase/deployment blockers are resolved and all four official acceptance tests (**`AT-01`, `AT-02`, `AT-03`, `AT-04` — `4 / 4 PASS`**) passed end-to-end against the live 4-service Docker Compose stack (`redis`, `mcp-server`, `api-gateway`, `web` with `NEXT_PUBLIC_WEB_DATA_SOURCE=gateway`) in real Google Chrome (`Chrome/157.0.8103.79`). Following Run 1's `AC-04.6` Monday-09:00 test-data mismatch and raw `**` Markdown display (fixed by Yunus in `PR #48` & `PR #49` v0.7), `AT-04` Run 2 passed on Tuesday `2026-11-24T12:10:00+03:00` with real Google Gemini (`provider="gemini"`, `isFake=false`), formatted light Markdown, and zero PII/placeholder/JWT/key leaks. Automated Vitest suites (`34/34` files, `373` passed / `8` real-Redis skipped offline) and `NFR-01`/`NFR-02` benchmarks are reported separately in Section 2 as supporting verification.
 
@@ -45,6 +45,7 @@
 4. [Test Results Analysis](#3-test-results-analysis)
    - 4.1 [Blocker Resolution Summary (All Closed)](#31-blocker-resolution-summary-all-closed)
    - 4.2 [Known Scope Limits & Non-Acceptance Gaps (§7 Alignment)](#32-known-scope-limits--non-acceptance-gaps-7-alignment)
+   - 4.3 [Identified and Resolved Bugs (`D-04`)](#33-identified-and-resolved-bugs-d-04)
 5. [Logs and Outputs](#4-logs-and-outputs)
 6. [Change Record](#change-record)
 
@@ -73,7 +74,7 @@
 | **Contract Version** | `API Contract v1.1` |
 | **Tested Commit SHAs** | `13f71d738a895c62d8e28293e0bf47d60b01e1d5` (`AT-01`..`AT-03`, `NFR-01/02`) & `2bd45ce` / `61af2b038e53738adb089df254c7bc895df6eea3` (`AT-04` Run 2 & `--mode=smoke` after `PR #48` & `PR #49`) |
 | **Environment** | `Windows_NT 10.0.26200 (x64)`, Node.js `v26.4.0`, Docker `29.9.3`, Docker Compose `v5.7.0`, Google Chrome `157.0.8103.79` (`1440×900` & `375×812`) |
-| **Deployment Topology** | Full 4-service Compose (`redis:7-alpine`, `mcp-server`, `api-gateway`, `web` with `NEXT_PUBLIC_WEB_DATA_SOURCE=gateway`) |
+| **Deployment Topology** | Full 4-service Compose (`redis:7-alpine`, `mcp-server`, `api-gateway`, `web` with `NEXT_PUBLIC_WEB_DATA_SOURCE=gateway`) — see UML Deployment Diagram (`D-02`) in [`Deployment_Plan.md` v1.5 §1.1](Deployment_Plan.md#11-service-topology--uml-deployment-diagram-d-02) |
 | **Data Mode & Clock** | `MOCK` (`CONNECTOR_MOCK_SEED=481-FALL-2026`); `AT-01..03`: `2026-11-23T09:00:00+03:00` (`22:30:00+03:00` for `AT-02` Step 8; `LIBRARY_CONNECTOR_MODE=live` for `AT-03` Step 7); **`AT-04` Run 2:** `2026-11-24T12:10:00+03:00` (Tuesday `BIL 452` `10:30–12:20`, shuttles `12:15/12:30/12:45` per AT `v0.7`) |
 | **LLM Provider (`AT-04`)** | Real Google Gemini API (`provider="gemini"`, `isFake=false`, `GEMINI_MODEL=gemini-3.5-flash-lite`) via gitignored local `.env` |
 | **Overall Acceptance Status** | **`4 / 4 PASS` (`AT-01`, `AT-02`, `AT-03`, `AT-04` Run 2)** |
@@ -165,6 +166,22 @@ Measured against the live 4-service Docker Compose stack (`api-gateway → mcp-s
 - **MCP `tools/call` Content Type (`M-09`):** `mcp-server` returns `"type": "json"` (contract §4); standard MCP Inspector rejects `tools/call` (`Invalid tools/call result`) while accepting `tools/list`. Planned after PA3 / recorded demo video submission.
 - **Usability Survey (`NFR-06`):** `AC-01.8` (guest landing access + 375 px mobile responsiveness) passed in `AT-01`; empirical 5-student SUS questionnaire (`SUS ≥ 70`) was not conducted.
 
+### 3.3 Identified and Resolved Bugs (`D-04`)
+
+The table below consolidates concrete defects discovered during builds, unit/accessibility checks, containerized integration, and acceptance testing, together with their fix PRs and verification evidence. *Note:* Defect severities were not tagged at discovery time; they are assigned **retroactively** according to `docs/QA_Plan.md` (v1.8) §3.2.1.
+
+| Bug ID | Where Found | Description | Severity (`QA Plan §3.2.1`, retroactive) | Fix | Verification and Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`BUG-01`** | Clean-clone build, 15 Nov 2026 | Building from a clean clone failed with TypeScript module-resolution errors because dependent workspaces built before `packages/shared`, so its compiled output did not exist yet. | **S2 (Critical):** clean checkout could not build without manually building `packages/shared` first. | `PR #13` (merged 15 Nov, Yunus): builds `packages/shared` first with deterministic workspace build order. | `npm run clean`, `npm run build`, `npm test`: clean build succeeds, `146` tests passed. **Resolved** |
+| **`BUG-02`** | `FR-16` router measurement on unseen queries (`Y-01`), 19 Nov 2026 | Client-side intent router scored `82.5%` on a held-out set of 40 unseen queries (compound → agent `7/10`) and `65%` on a 20-query validation set (compound `3/4`), below `FR-16` targets (`≥ 90%`, compound `100%`). Causes: Turkish suffixes (`servisinin`, `kütüphanede`), missing English plurals/words (`bus`, `eat`), and personal-timetable queries not routed to agent. | **S3 (Major):** wrong routing for some queries; user could still ask directly in chat. | `PR #15` (merged 19 Nov, Yunus): suffix-tolerant Turkish keywords, English plurals/words, personal-timetable words always route to agent (`PERSONAL_QUERY`). | Held-out `40/40`, validation `20/20` (compound `10/10` and `4/4`), original 40-query benchmark passes; `152` tests passed. Evidence: `evidence/fr16-router/` (`01-baseline-heldout.txt`, `02-after-fix.txt`). *(Validation set is optimistic per Design Doc §2.2.2.)* **Resolved** |
+| **`BUG-03`** | `NFR-07` responsive & accessibility check (`Y-10`), 22 Nov 2026 | The route selector on the shuttle card used `role="radiogroup"` / `role="radio"` without arrow-key support, causing screen readers to announce inactive keyboard controls. | **S3 (Major):** broken keyboard expectation for screen-reader users; routes remained selectable via Tab + Enter. | `PR #33` (merged 22 Nov, Yunus): replaced with a labelled `role="group"` of toggle buttons using `aria-pressed`; visuals unchanged. | Web tests `120/120`, `tsc --noEmit` clean; browser inspection confirmed `aria-pressed` tracks selection. Evidence: `evidence/y10-responsive/README.md`. **Resolved** |
+| **`BUG-04`** | 4-service Docker Compose live Gemini test, 22 Nov 2026 | `mcp-server` was attached exclusively to the `internal: true` Docker network, blocking outbound DNS/HTTPS to `generativelanguage.googleapis.com:443` and preventing live `UC-04` / `AT-04` execution in Compose; `GEMINI_MODEL` was also not passed through `compose.yaml`. | **S1 (Blocker):** `UC-04` real Gemini agent could not function inside Docker Compose. | `PR #44` (merged 22 Nov, Sefa): added isolated `egress` bridge network attached exclusively to `mcp-server` (preserving `S-06` isolation for `web` and `redis`) and forwarded `GEMINI_MODEL`. | `compose-4service-egress-smoke.txt` (`generativelanguage.googleapis.com:443 -> EGRESS_OK:TLSv1.3`, `web -> mcp-server/redis BLOCKED:TIMEOUT`), `PR #45` curl trace, and `AT-04` Run 2 `PASS`. **Resolved** |
+| **`BUG-05`** | `AT-04` Run 1 with real Gemini, 22 Nov 2026 | Chat UI displayed raw Markdown markers (`**13:30 - 15:20**`, `* **Öğle Yemeği**`) because Gemini responds in light Markdown and the chat rendered plain text. | **S4 (Minor):** readability defect only; answer content was intact. | `PR #48` (merged 22 Nov, Yunus): `answerFormat.ts` parses bold/italic/lists/headings into structured tokens; `AnswerText` renders safe React elements (no `dangerouslySetInnerHTML`); unclosed `**` remains literal while streaming. | `7` new tests in `apps/web/tests/answerFormat.test.ts`; full suite `373` passed (`8` real-Redis skipped); `AT-04` Run 2 (`strongElements=2`, `0` raw `**` in DOM) `PASS`. **Resolved** |
+
+*Additional Notes on `D-04`:*
+- **Test-Specification Defect (`PR #49`):** `AT-04` Run 1 also failed `AC-04.6` due to a test-specification / test-clock mismatch (Monday `09:00` vs. Tuesday `10:30` class data), not an application code bug. Fixed in `PR #49` (AT `v0.7`, Tuesday `2026-11-24T12:10:00+03:00`) and documented in §1.3 above.
+- **Pending Teammate Rows (due 2 Dec 2026):** MCP Server / Agent bug rows from Murat Can Işık (`PR #35`, `#36`, `#39`, `#40`) and any connector bug rows from Arda Çelik will be appended to this table upon receipt before the 4 December documentation freeze.
+
 ---
 
 ## 4. Logs and Outputs
@@ -195,3 +212,4 @@ Measured against the live 4-service Docker Compose stack (`api-gateway → mcp-s
 | **1.0** | 22 Nov 2026 | All (`4 / 4 PASS`) | Configured gitignored local `.env` with `GEMINI_API_KEY`; executed initial live Chrome `AT-04` (`Run 1`, `18d2e30`, Monday `09:00` clock, `3` `tool`, `23` `token`, `done` in `7664 ms`, `0` PII/JWT/key leaks) plus live `--mode=smoke` (`11/11 PASS`). *(Subsequently marked `Run 1 FAIL (AC-04.6)` per AT `v0.7` review.)* | Ahmet Sefa Efendioğlu |
 | **1.1** | 22 Nov 2026 | All (`Run 2 PASS` — AT `v0.7` + `PR #48`) | Synced `dev` @ `2bd45ce` (`PR #48` chat Markdown renderer + `PR #49` AT `v0.7` Tuesday `2026-11-24T12:10:00+03:00` test clock); recorded `Run 1` `FAIL (AC-04.6)` audit trail in §1.3; re-ran live Chrome `AT-04` (`Run 2`: `step3-router-decision.png` + `step4-streamed-answer.png`, `13,526 ms`, `12:20` class / `12:30` catchable / `2026-11-24` menu, `0` raw `**`, `0` PII/placeholder/JWT/key leaks → **`PASS`**), live `--mode=smoke` (`11/11 PASS`, `1886 bytes`), and updated Vitest (`34/34` files, `373` passed / `8` skipped). | Ahmet Sefa Efendioğlu |
 | **1.2** | 28 Nov 2026 | Header, §3.2 | Updated `Related Documents` to cite frozen `Acceptance_Tests_and_Criteria.md` (v1.0; AT-01..AT-03 runs on v0.6 and AT-04 Run 2 on v0.7 remain valid per v1.0 freeze note) and sibling doc versions (`Deployment_Plan.md` v1.4, `QA_Plan.md` v1.7); updated §3.2 `post-demo` wording to reflect the recorded demo video format (due 5 Dec 2026). | Ahmet Sefa Efendioğlu |
+| **1.3** | 30 Nov 2026 | Header, TOC, §1.1, §3.3 | Added `§3.3 Identified and Resolved Bugs (D-04)` with verified web (`PR #13`, `#15`, `#33`, `#48`, Yunus) and Compose/gateway (`PR #44`, Sefa) entries plus retroactive `QA Plan §3.2.1` severities; linked `Deployment_Plan.md` v1.5 UML Deployment Diagram (`D-02`) from §1.1 and synced `QA_Plan.md` v1.8. *(Murat & Arda `D-04` rows to be appended by 2 Dec.)* | Ahmet Sefa Efendioğlu |
