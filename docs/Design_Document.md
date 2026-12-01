@@ -9,7 +9,7 @@
 | **Group Name** | Group-ASYM |
 | **Document Version / Date** | **Version 1.6** (5 December closure: component and class diagrams, design patterns, SAD cross-reference), 1 December 2026. Version 1.5: 28 November 2026 (tag `pa3-final`). Version 1.0 (PA2 final deliverable, 15 November 2026) is preserved in the Git history of `main`; see the [Change Record](#change-record). |
 | **Repository Filepath** | `docs/Design_Document.md` |
-| **Related Baseline Documents** | `docs/SAD.md` (Software Architecture Document), `docs/Project_Definition_Document.md`, `docs/Project_Plan_Document.md`, `docs/Requirements_Document.md`, `docs/QA_Plan.md` |
+| **Related Baseline Documents** | `docs/SAD.md` (Software Architecture Document), `docs/Technical_Analysis_Report.md`, `docs/Project_Definition_Document.md`, `docs/Project_Plan_Document.md`, `docs/Requirements_Document.md`, `docs/QA_Plan.md` |
 
 ---
 
@@ -46,7 +46,7 @@ In compliance with the BIL 481 Project Assignment 2 specification, each team mem
 | 1.3 | 22 Nov 2026 | Header, 1.2, 1.3, 2.1 diagram, 2.2.1, 2.2.3, 2.2.4, 2.3.2, 2.3.4, 2.3.5, 3.5, 5, 6 | **Gateway and connector tier moved from *Planned* to *Implemented*** (sources: `handovers/sefa.md` and `handovers/arda.md`, checked against the code on `dev`): real HTTP proxies from the gateway to the MCP server and to the agent, Redis-backed rate limiter with in-memory fallback, error bodies of API Contract v1.1 §3.4; connector Redis runtime selected by `REDIS_URL`, `CONNECTOR_FIXED_NOW` test clock, contract metadata in the MCP JSON block, execution log. **MCP/agent status synchronised:** agent stream, Gemini 3 fix, SSE fix and tool log (PR #34, #35, #36, #39) are merged; one `tool_call` log line per executed tool (AC-04.5); Redis now backs the MCP cache. **Deployment finding recorded:** with `compose.yaml` as on `dev`, `mcp-server` is only on the `internal: true` network and cannot reach the Gemini API. The web statements about the chat screen (Y-07, Y-08) and the viewport checks (Y-10) were brought in line with `handovers/yunus.md` v1.1. Statements about measurements that were not run say so. | Murat Can Işık (sources: Sefa, Arda) |
 | 1.4 | 22 Nov 2026 | Header, 1.2, 1.3, 2.2.1, 2.2.3, 2.2.4, 3.5, 5, 6 | Brought to `dev` at `1dd775a` after the acceptance runs (Test Results Report v1.1): **AT-01..AT-04 passed** (QA owner, live Chrome and the four-service Compose stack, mock data; AT-04 Run 1 failed AC-04.6 because of the test data, Run 2 passed). The compose `egress` network for `mcp-server` is merged (PR #44), so the deployment finding of version 1.3 is closed. NFR-01 and NFR-02 are now measured (burst of 500 requests). Statements that said "not yet run in the browser" or "open PR" were removed or corrected. Remaining gaps stay listed: `json` content type for standard MCP clients, no provider streaming, NFR-04 and NFR-06 not evaluated, FR-20 not in PA3. | Murat Can Işık |
 | 1.5 | 28 Nov 2026 | Header, 3.7 | Demo format corrected: the four use cases are shown in a recorded video submitted by 5 December 2026 (no live or oral session; see `README.md`). The 15 January 2027 closure is now described as the estimate of the Assignment 1 Project Plan; the work was completed earlier, and the timeline will be corrected in the next Project Plan update | Yunus Emre Biçer |
-| 1.6 | 1 Dec 2026 | Title, header, 1.2, 2.5 (new), 2.6 (new), 3.7, 6, Contribution Table, Table of Contents | Named as the Software Design Description with a cross-reference to the new Software Architecture Document. Added component and class diagrams per module (2.5) and one Design Patterns section (2.6). Corrected 1.2: the agent executes tools in process through the `ToolDispatcher`, not through MCP `tools/call`. Project closure date in 3.7 aligned with Project Plan v1.1. Previous version: tag `pa3-final`. | Murat Can Işık (integration); diagrams by their authors |
+| 1.6 | 1 Dec 2026 | Title, header, 1.2, 2.5 (new), 2.6 (new), 3.7, 4 (note), 6, Contribution Table, Table of Contents | Named as the Software Design Description with a cross-reference to the new Software Architecture Document. Added component and class diagrams per module (2.5) and one Design Patterns section (2.6). Corrected 1.2: the agent executes tools in process through the `ToolDispatcher`, not through MCP `tools/call`. Project closure date in 3.7 aligned with Project Plan v1.1. Section 4 now points to the Technical Analysis Report. Previous version: tag `pa3-final`. | Murat Can Işık (integration); diagrams by their authors |
 
 ---
 
@@ -61,6 +61,7 @@ In compliance with the BIL 481 Project Assignment 2 specification, each team mem
 | 2.5 – 2.6 Web client diagrams and pattern | Yunus Emre Biçer | Added in Version 1.6 |
 | 2.5 – 2.6 API gateway diagrams and patterns | Ahmet Sefa Efendioğlu | Added in Version 1.6 |
 | 2.5 – 2.6 MCP server and agent diagrams and patterns; integration of 2.5 – 2.6 | Murat Can Işık | Added in Version 1.6 |
+| 2.5 – 2.6 Connector tier diagrams and patterns | Arda Çelik | Added in Version 1.6 |
 | 3. Use Case Support | Yunus Emre Biçer; updates: Murat Can Işık | Written in PA2, updated in PA3 and Version 1.6 |
 | 4. Design Decisions | Arda Çelik, Ahmet Sefa Efendioğlu | Written in PA2 |
 | 5. – 6. Repository Artifacts and Task Matrix | Murat Can Işık | Written in PA2, updated in PA3 and Version 1.6 |
@@ -2110,13 +2111,367 @@ One run has at most `maxRounds` provider rounds (default 4; the last one offers 
 
 #### 2.5.4 Connector Tier (packages/connectors)
 
-> **Pending input (Arda):** component and class diagrams from `docs/_sections/dec5-arda-uml.md`.
+*Author: Arda Çelik. Code basis: `dev` @ `5d1d47a` (connector code unchanged since PR #31).* Classes and interfaces are real TypeScript types; functional modules (`runtime.ts`, `factory.ts`, `handlers.ts`, `redisClient.ts`) are drawn as class-like blocks with the `<<module>>` stereotype.
+
+##### Component diagram: connector tier
+
+```mermaid
+flowchart TB
+    mcp["apps/mcp-server<br/>createCampusMcpServer() · ToolDispatcher<br/>AgentOrchestrator (in-process tool calls)"]
+    shared["packages/shared<br/>ICampusConnector · AuthContext<br/>domain models · TOOL_NAMES"]
+    env[["Environment<br/>*_CONNECTOR_MODE · CACHE_TTL_* · CONNECTOR_MOCK_SEED<br/>UPSTREAM_TIMEOUT_MS · CONNECTOR_FIXED_NOW · REDIS_URL"]]
+    redis[("redis:7-alpine<br/>internal network only<br/>keys cache:*")]
+    stderr[["stderr<br/>connector.execute JSON lines"]]
+
+    subgraph pkg["packages/connectors (npm workspace @campus-orchestrator/connectors)"]
+        direction TB
+        runtime["runtime.ts «runtime bootstrap»<br/>createConnectorRuntime()<br/>createConnectorRuntimeFromEnv()"]
+        config["config.ts · clock.ts<br/>loadConnectorConfig() · resolveConnectorClock()"]
+        handlers["handlers.ts «tool adapter»<br/>createConnectorToolHandlers()<br/>registerConnectorHandlers()"]
+
+        subgraph res["resilience/"]
+            executor["ResilientConnectorExecutor<br/>cache → breaker → timeout → fallback"]
+            breaker["CircuitBreaker<br/>(one per connector)"]
+            timeout["withTimeout()"]
+        end
+
+        subgraph cache["cache/"]
+            store["«interface» CacheStore"]
+            mem["InMemoryCacheStore"]
+            rstore["RedisCacheStore"]
+            rclient["redisClient.ts<br/>createCacheStoreFromEnv[Sync]()"]
+            keys["cacheKeys.ts<br/>hashStudentId()"]
+        end
+
+        subgraph conns["connectors/ + factory.ts"]
+            factory["createCampusConnectors()<br/>checkConnectorHealth()"]
+            caf["MockCafeteriaConnector"]
+            shu["MockShuttleConnector"]
+            lib["MockLibraryConnector"]
+            crs["MockCourseScheduleConnector"]
+            live["UnavailableLiveConnector<br/>(live placeholder)"]
+        end
+
+        mock["mock/<br/>seededRandom · turkeyTime · fixtures"]
+        logging["logging.ts<br/>createJsonLineEventSink() · RecordingEventSink"]
+        fault["testing/FaultInjectingConnector<br/>(tests and evidence only)"]
+    end
+
+    mcp -->|"registerConnectorHandlers(dispatcher, runtime)"| handlers
+    mcp -->|"createConnectorRuntime()"| runtime
+    runtime --> config
+    runtime --> rclient
+    runtime --> factory
+    runtime --> executor
+    env -.->|read once at start| config
+    env -.->|REDIS_URL| rclient
+    handlers -->|"execute(request)"| executor
+    handlers --> keys
+    executor --> breaker
+    executor --> timeout
+    executor --> store
+    executor -->|"one event per call"| logging
+    logging -.-> stderr
+    store -.-|implements| mem
+    store -.-|implements| rstore
+    rclient --> rstore
+    rstore -->|"GET / SET PX / DEL"| redis
+    factory --> caf & shu & lib & crs & live
+    caf & shu & lib & crs --> mock
+    conns -.->|"implement ICampusConnector"| shared
+    fault -.->|wraps any connector| conns
+```
+
+| Component | Main types / functions | Depends on | Requirements |
+| :--- | :--- | :--- | :--- |
+| `runtime.ts` | `createConnectorRuntime` (sync; used by `createCampusMcpServer`), `createConnectorRuntimeFromEnv` (async, fails fast if Redis is unreachable; used by integration tests and evidence scripts), `ConnectorRuntime` | `config.ts`, `clock.ts`, `factory.ts`, `redisClient.ts`, `ResilientConnectorExecutor` | FR-12, NFR-04, OP-03 |
+| `handlers.ts` | `createConnectorToolHandlers`, `registerConnectorHandlers`, `HandlerRegistry`, `ConnectorToolResponse`, `toResponseMeta` | executor, `cacheKeys.ts`, `turkeyTime.ts` | FR-03 – FR-06, FR-10, API Contract v1.1 §3.2 |
+| `resilience/` | `ResilientConnectorExecutor`, `CircuitBreaker`, `withTimeout` | `CacheStore`, `logging.ts`, `errors.ts` | FR-09, FR-10, FR-11, NFR-01, NFR-03 |
+| `cache/` | `CacheStore`, `CacheEntry`, `InMemoryCacheStore`, `RedisCacheStore`, `RedisLikeClient`, `CacheStoreHandle`, `cacheKeys` | `redis` npm client | FR-09, FR-10, NFR-02, NFR-04, NFR-08 |
+| `connectors/`, `factory.ts` | `MockCafeteriaConnector`, `MockShuttleConnector`, `MockLibraryConnector`, `MockCourseScheduleConnector`, `UnavailableLiveConnector`, `createCampusConnectors`, `checkConnectorHealth` | `mock/` (seeded generators, Türkiye time, fixtures), `packages/shared` | FR-03 – FR-06, FR-12 |
+| `logging.ts` | `ConnectorExecutionEvent`, `createJsonLineEventSink`, `RecordingEventSink` | — | AT evidence ("executed once" checks), FR-20 input later |
+| `testing/` | `FaultInjectingConnector` (`failNext`, `failAlways`, `recover`) | any `ManagedCampusConnector` | TC-06, AC-03.7 rehearsal, NFR-03 benchmark |
+
+**Summary.** The MCP server does not know any campus source. At start it calls `createConnectorRuntime()`, which reads
+the environment once, builds the four connectors (mock or the `live` placeholder per connector), selects the cache
+backend (`RedisCacheStore` when `REDIS_URL` is set, otherwise `InMemoryCacheStore` outside production) and creates one
+`ResilientConnectorExecutor`. `registerConnectorHandlers` then puts four tool handlers into the MCP `ToolDispatcher`.
+Every tool call goes handler → executor → (cache, circuit breaker, 800 ms timeout, stale fallback) → connector, and
+writes exactly one `connector.execute` log line (FR-09 – FR-12, NFR-01, NFR-03).
+
+##### Class diagram: Connector interface, the four connectors and the factory (`FR-03` – `FR-06`, `FR-12`)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class ICampusConnector~TInput, TOutput~ {
+        <<interface>>
+        <<packages/shared>>
+        +isMock?: boolean
+        +execute(input: TInput, context?: AuthContext) Promise~TOutput~
+    }
+
+    class ManagedCampusConnector~TInput, TOutput~ {
+        <<interface>>
+        +name: ConnectorName
+        +mode: ConnectorMode
+        +isMock: boolean
+        +healthCheck() Promise~ConnectorHealth~
+    }
+
+    class ConnectorHealth {
+        <<interface>>
+        +connector: ConnectorName
+        +mode: ConnectorMode
+        +status: 'UP' | 'DOWN'
+        +checkedAt: string
+        +detail?: string
+    }
+
+    class MockCafeteriaConnector {
+        +name = 'cafeteria'
+        +mode = 'mock'
+        -seed: string
+        -clock: Clock
+        +execute(input: GetCafeteriaMenuInput) Promise~CafeteriaDailyMenu~
+        +healthCheck() Promise~ConnectorHealth~
+    }
+
+    class MockShuttleConnector {
+        +name = 'shuttle'
+        +mode = 'mock'
+        -seed: string
+        -clock: Clock
+        +execute(input: GetShuttleScheduleInput) Promise~ShuttleRouteData~
+        +healthCheck() Promise~ConnectorHealth~
+    }
+
+    class MockLibraryConnector {
+        +name = 'library'
+        +mode = 'mock'
+        -seed: string
+        -clock: Clock
+        +execute(input: GetLibraryOccupancyInput) Promise~LibraryOccupancyReport~
+        +healthCheck() Promise~ConnectorHealth~
+    }
+
+    class MockCourseScheduleConnector {
+        +name = 'courseSchedule'
+        +mode = 'mock'
+        -seed: string
+        -clock: Clock
+        +enrolledCourses(studentId: string) CourseFixture[]
+        +execute(input: GetCourseScheduleInput, context?: AuthContext) Promise~StudentClassEntry[]~
+        +healthCheck() Promise~ConnectorHealth~
+    }
+
+    class UnavailableLiveConnector~TInput, TOutput~ {
+        +name: ConnectorName
+        +mode = 'live'
+        +isMock = false
+        +execute(input, context?) Promise~TOutput~ throws ConnectorUnavailableError
+        +healthCheck() Promise~ConnectorHealth~ status DOWN
+    }
+
+    class CampusConnectorSet {
+        <<interface>>
+        +cafeteria: CafeteriaConnector
+        +shuttle: ShuttleConnector
+        +library: LibraryConnector
+        +courseSchedule: CourseScheduleConnector
+    }
+
+    class factory {
+        <<module factory.ts>>
+        +createCampusConnectors(config: Pick~ConnectorRuntimeConfig, 'modes' | 'mockSeed'~, clock?: Clock) CampusConnectorSet
+        +checkConnectorHealth(connectors: CampusConnectorSet) Promise~ConnectorHealth[]~
+    }
+
+    class ConnectorRuntimeConfig {
+        <<interface>>
+        +modes: Record~ConnectorName, ConnectorMode~
+        +ttlSeconds: Record~ConnectorName, number~
+        +mockSeed: string
+        +upstreamTimeoutMs: number
+        +fixedNow: string | null
+    }
+
+    ICampusConnector <|-- ManagedCampusConnector : extends
+    ManagedCampusConnector <|.. MockCafeteriaConnector
+    ManagedCampusConnector <|.. MockShuttleConnector
+    ManagedCampusConnector <|.. MockLibraryConnector
+    ManagedCampusConnector <|.. MockCourseScheduleConnector
+    ManagedCampusConnector <|.. UnavailableLiveConnector
+    ManagedCampusConnector ..> ConnectorHealth : returns
+    CampusConnectorSet o-- "4" ManagedCampusConnector
+    factory ..> ConnectorRuntimeConfig : reads modes, seed
+    factory ..> CampusConnectorSet : creates
+    factory ..> MockCafeteriaConnector : mode = mock
+    factory ..> UnavailableLiveConnector : mode = live
+```
+
+`CafeteriaConnector`, `ShuttleConnector`, `LibraryConnector` and `CourseScheduleConnector` are type aliases of
+`ManagedCampusConnector<Input, Output>` with the shared domain types (`types.ts`). The factory chooses per connector:
+`mode = mock` → the `Mock*Connector` (seeded, deterministic, `isSimulated: true` data); `mode = live` →
+`UnavailableLiveConnector`, which always fails because no official campus source exists (DC-07). Only the
+cafeteria arrows are drawn; the other three connectors are created the same way.
+
+##### Class diagram: Runtime bootstrap, resilience pipeline and cache adapters (`FR-09` – `FR-11`, `NFR-01` – `NFR-04`)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class runtime {
+        <<module runtime.ts>>
+        +createConnectorRuntime(options?: ConnectorRuntimeOptions) ConnectorRuntime
+        +createConnectorRuntimeFromEnv(options?) Promise~ConnectorRuntime~
+    }
+
+    class ConnectorRuntime {
+        <<interface>>
+        +config: ConnectorRuntimeConfig
+        +connectors: CampusConnectorSet
+        +executor: ResilientConnectorExecutor
+        +ttlSeconds: Record~ConnectorName, number~
+        +cache: CacheStore
+        +cacheBackend: string
+        +clock: Clock
+        +close() Promise~void~
+    }
+
+    class handlers {
+        <<module handlers.ts>>
+        +createConnectorToolHandlers(deps: ConnectorHandlerDeps) Record~ToolName, ConnectorToolHandler~
+        +registerConnectorHandlers(registry: HandlerRegistry, deps: ConnectorHandlerDeps) void
+        +toResponseMeta(result, isSimulated) ConnectorResponseMeta
+    }
+
+    class HandlerRegistry {
+        <<interface>>
+        +registerHandler(name: string, handler: ConnectorToolHandler) void
+    }
+
+    class ResilientConnectorExecutor {
+        -cache: CacheStore
+        -clock: Clock
+        -timeoutMs: number
+        -retentionMultiplier: number
+        -breakers: Map~ConnectorName, CircuitBreaker~
+        -onEvent: ConnectorEventSink
+        +getBreaker(name: ConnectorName) CircuitBreaker
+        +circuitSnapshot(name: ConnectorName) CircuitSnapshot
+        +execute(request: ResilientExecuteRequest) Promise~ResilientResult~
+        -run(request) Promise
+        -fallback(entry, err, elapsed, simulated) ResilientResult
+        -safeGet(key) Promise~CacheEntry | null~
+        -safeSet(key, entry, retentionSeconds) Promise~void~
+    }
+
+    class ResilientResult~T~ {
+        <<interface>>
+        +source: 'CACHE_HIT' | 'LIVE' | 'STALE' | 'ERROR'
+        +data: T | null
+        +isStale: boolean
+        +timestamp: string
+        +failure?: ResilientFailure
+        +isSimulated?: boolean
+        +durationMs: number
+    }
+
+    class CircuitBreaker {
+        +name: string
+        -state: CircuitState
+        -consecutiveFailures: number
+        -openedAtMs: number
+        -probeInFlight: boolean
+        +tryAcquire() boolean
+        +recordSuccess() void
+        +recordFailure() void
+        +releaseWithoutResult() void
+        +snapshot() CircuitSnapshot
+    }
+
+    class CacheStore {
+        <<interface>>
+        +get~T~(key: string) Promise~CacheEntry~T~ | null~
+        +set~T~(key: string, entry: CacheEntry~T~, retentionSeconds: number) Promise~void~
+        +delete(key: string) Promise~void~
+    }
+
+    class CacheEntry~T~ {
+        <<interface>>
+        +value: T
+        +cachedAt: string
+        +freshUntil: string
+        +isSimulated?: boolean
+    }
+
+    class InMemoryCacheStore {
+        -items: Map~string, StoredItem~
+        -clock: Clock
+        +size() number
+    }
+
+    class RedisCacheStore {
+        -client: RedisLikeClient
+    }
+
+    class RedisLikeClient {
+        <<interface>>
+        +get(key) Promise~string | null~
+        +set(key, value, options: PX) Promise
+        +del(key) Promise
+    }
+
+    class redisClient {
+        <<module cache/redisClient.ts>>
+        +createCacheStoreFromEnvSync(env, clock, options?) CacheStoreHandle
+        +createCacheStoreFromEnv(env, clock, options?) Promise~CacheStoreHandle~
+        +redactRedisUrl(raw: string) string
+    }
+
+    class ConnectorExecutionEvent {
+        <<interface>>
+        +event: 'connector.execute'
+        +at: string
+        +connector: ConnectorName
+        +outcome: CACHE_HIT | LIVE | STALE | ERROR
+        +upstreamCalled: boolean
+        +cacheKey: string
+        +durationMs: number
+        +failureCode?: string
+        +circuitState: CircuitState
+    }
+
+    runtime ..> ConnectorRuntime : creates
+    runtime ..> redisClient : selects cache backend
+    ConnectorRuntime *-- ResilientConnectorExecutor
+    ConnectorRuntime o-- CacheStore
+    handlers ..> ConnectorRuntime : deps
+    handlers ..> HandlerRegistry : registers 4 tools
+    handlers ..> ResilientConnectorExecutor : execute()
+    ResilientConnectorExecutor *-- "0..4" CircuitBreaker : one per connector
+    ResilientConnectorExecutor --> CacheStore : uses
+    ResilientConnectorExecutor ..> ConnectorExecutionEvent : onEvent(event), one per call
+    ResilientConnectorExecutor ..> ResilientResult : returns
+    CacheStore ..> CacheEntry
+    CacheStore <|.. InMemoryCacheStore
+    CacheStore <|.. RedisCacheStore
+    RedisCacheStore --> RedisLikeClient : JSON + PX expiry
+    redisClient ..> RedisCacheStore : REDIS_URL set
+    redisClient ..> InMemoryCacheStore : no REDIS_URL, not production
+```
+
+`HandlerRegistry` is a structural type: `apps/mcp-server`'s `ToolDispatcher` satisfies it without the connector
+package depending on the MCP server. The executor's breakers are created lazily, one per `ConnectorName`, which is
+what keeps a failing cafeteria connector from blocking the other three (NFR-03). Cache read errors are treated as a
+miss and write errors are skipped (`safeGet`, `safeSet`), so a Redis outage never fails a tool call (TK-02).
 
 ### 2.6 Design Patterns
 
-*Added in Version 1.6.* The patterns below exist in the code. Each is shown with a class and a sequence diagram. "API Gateway / Proxy" and "Registry + Dispatcher" are architectural patterns, not Gang of Four patterns.
-
-> **Pending input (Arda):** the connector tier rows of this table.
+*Added in Version 1.6.* The patterns below exist in the code. Each is shown with a class and a sequence diagram. "API Gateway / Proxy", "Registry + Dispatcher", "Circuit Breaker" and "Cache-Aside" are architectural or resilience patterns, not Gang of Four patterns.
 
 | Pattern | Module | Classes / Modules | File Path(s) | Related FR / NFR |
 |---|---|---|---|---|
@@ -2126,6 +2481,10 @@ One run has at most `maxRounds` provider rounds (default 4; the last one offers 
 | **Strategy** (interchangeable LLM provider) | `apps/mcp-server` | `LlmProvider` (strategy), `GeminiProvider`, `FakeProvider` (concrete strategies), `AgentOrchestrator` (context), `createGeminiProviderFromEnv` (selection) | `apps/mcp-server/src/agent/{LlmProvider,GeminiProvider,FakeProvider,AgentOrchestrator}.ts` | FR-13, FR-14, NFR-08 |
 | **Composite** (several log sinks behind one) | `apps/mcp-server` | `OutboundLog` (component), `ConsoleOutboundLog`, `FileOutboundLog`, `MemoryOutboundLog` (leaves), `CompositeOutboundLog` (composite) | `apps/mcp-server/src/agent/outboundLog.ts` | FR-14, NFR-05 |
 | **Registry + Dispatcher** | `apps/mcp-server` | `TOOL_DEFINITIONS`, `TOOL_ZOD_SCHEMAS` (declarations), `ToolDispatcher` (handler registry and single dispatch point) | `apps/mcp-server/src/registry/toolDefinitions.ts`, `apps/mcp-server/src/dispatcher/ToolDispatcher.ts` | FR-01, FR-06 |
+| **Circuit Breaker** | `packages/connectors` | `CircuitBreaker`, `ResilientConnectorExecutor` (owner of one breaker per connector), `CircuitOpenError` | `packages/connectors/src/resilience/CircuitBreaker.ts`, `packages/connectors/src/resilience/ResilientConnectorExecutor.ts` | FR-11, NFR-03 |
+| **Strategy** (interchangeable cache backend) | `packages/connectors` | `CacheStore`, `InMemoryCacheStore`, `RedisCacheStore`, `createCacheStoreFromEnv[Sync]` | `packages/connectors/src/cache/*.ts` | FR-09, NFR-02, NFR-04, NFR-08 |
+| **Cache-Aside with stale-if-error fallback** | `packages/connectors` | `ResilientConnectorExecutor` (`run`, `fallback`), `CacheEntry` (`freshUntil`, retention 3 × TTL) | `packages/connectors/src/resilience/ResilientConnectorExecutor.ts`, `packages/connectors/src/cache/CacheStore.ts` | FR-09, FR-10, FR-19, NFR-01 |
+| **Decorator** (test support) | `packages/connectors` | `FaultInjectingConnector` wrapping any `ManagedCampusConnector` | `packages/connectors/src/testing/FaultInjectingConnector.ts` | TC-06, NFR-03, NFR-08 |
 
 #### 2.6.1 Web Client Patterns
 
@@ -2590,7 +2949,402 @@ sequenceDiagram
 
 #### 2.6.4 Connector Tier Patterns
 
-> **Pending input (Arda):** design patterns of `packages/connectors` from `docs/_sections/dec5-arda-uml.md`.
+*Author: Arda Çelik.*
+
+##### Circuit Breaker — per-connector failure isolation (`CircuitBreaker`)
+
+**Why this pattern.** A campus source that is down or hanging should not be called again and again: each call would
+cost up to 800 ms and keep the user waiting. `CircuitBreaker` counts consecutive upstream failures; after 3 it goes
+`OPEN` and the executor answers at once from the stale cache (or with an error) without touching the upstream for
+60 s; then one `HALF_OPEN` probe decides between `CLOSED` and another `OPEN` period (FR-11). Because the executor
+keeps one breaker per connector, a cafeteria outage leaves library, shuttle and course schedule untouched (NFR-03;
+connector-tier D_cascade 1.4 %, `evidence/connectors/connector-benchmark.txt`). Caller errors (invalid input, missing
+login) do not count as failures (`releaseWithoutResult`).
+
+**Class diagram:**
+
+```mermaid
+classDiagram
+    direction LR
+
+    class ResilientConnectorExecutor {
+        -breakers: Map~ConnectorName, CircuitBreaker~
+        +getBreaker(name: ConnectorName) CircuitBreaker
+        +circuitSnapshot(name: ConnectorName) CircuitSnapshot
+        +execute(request) Promise~ResilientResult~
+    }
+
+    class CircuitBreaker {
+        +name: string
+        -state: CircuitState
+        -consecutiveFailures: number
+        -failureThreshold = 3
+        -cooldownMs = 60000
+        -probeInFlight: boolean
+        +tryAcquire() boolean
+        +recordSuccess() void
+        +recordFailure() void
+        +releaseWithoutResult() void
+        +snapshot() CircuitSnapshot
+    }
+
+    class CircuitState {
+        <<enumeration>>
+        CLOSED
+        OPEN
+        HALF_OPEN
+    }
+
+    class CircuitSnapshot {
+        <<interface>>
+        +state: CircuitState
+        +consecutiveFailures: number
+        +retryAt: string | null
+    }
+
+    class CircuitOpenError {
+        +code = 'CIRCUIT_OPEN'
+    }
+
+    class ConnectorError {
+        <<abstract>>
+        +code: ConnectorErrorCode
+    }
+
+    ResilientConnectorExecutor *-- "1 per connector" CircuitBreaker
+    CircuitBreaker --> CircuitState
+    CircuitBreaker ..> CircuitSnapshot : returns
+    ResilientConnectorExecutor ..> CircuitOpenError : creates when tryAcquire() = false
+    ConnectorError <|-- CircuitOpenError
+```
+
+**Sequence diagram (cafeteria upstream keeps failing; the 4th call is short-circuited):**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant H as cafeteria handler
+    participant X as ResilientConnectorExecutor
+    participant B as CircuitBreaker (cafeteria)
+    participant C as MockCafeteriaConnector / upstream
+
+    loop calls 1–3 (cache entry expired, upstream down)
+        H->>X: execute(request)
+        X->>B: tryAcquire()
+        B-->>X: true (CLOSED)
+        X->>C: execute(input) with 800 ms timeout
+        C--xX: ConnectorUnavailableError / ConnectorTimeoutError
+        X->>B: recordFailure()
+        Note over B: consecutiveFailures 1 → 2 → 3 (3 = OPEN, retryAt = now + 60 s)
+        X-->>H: STALE (isStale = true, original timestamp) or ERROR
+    end
+    H->>X: execute(request) — call 4
+    X->>B: tryAcquire()
+    B-->>X: false (OPEN, cooldown not over)
+    X-->>H: STALE / ERROR with CIRCUIT_OPEN, no upstream call (≈ 1 ms)
+    Note over X,B: after 60 s: tryAcquire() moves OPEN → HALF_OPEN and allows one probe
+    H->>X: execute(request) — probe
+    X->>B: tryAcquire()
+    B-->>X: true (HALF_OPEN, probe reserved)
+    X->>C: execute(input)
+    alt upstream recovered
+        C-->>X: data
+        X->>B: recordSuccess() → CLOSED
+        X-->>H: LIVE
+    else still failing
+        C--xX: error
+        X->>B: recordFailure() → OPEN for another 60 s
+        X-->>H: STALE / ERROR
+    end
+```
+
+##### Strategy — interchangeable cache backend (`CacheStore`)
+
+**Why this pattern.** The executor needs a cache, but which one depends on where it runs: the Compose stack must
+share one cache between MCP instances and keep stale data across restarts (Redis, NFR-04, FR-10), while unit tests
+must run offline (NFR-08). `ResilientConnectorExecutor` only knows the `CacheStore` interface; `createCacheStoreFromEnv`
+picks the concrete strategy once at start (`REDIS_URL` set → `RedisCacheStore`; not set → `InMemoryCacheStore`, refused
+under `NODE_ENV=production`). The choice is a configuration change, not a code change; the measured cost of the Redis
+strategy is 0.096 ms p95 on the cache-hit path (TAR-1).
+
+**Class diagram:**
+
+```mermaid
+classDiagram
+    direction LR
+
+    class ResilientConnectorExecutor {
+        -cache: CacheStore
+        -safeGet(key) Promise~CacheEntry | null~
+        -safeSet(key, entry, retentionSeconds) Promise~void~
+    }
+
+    class CacheStore {
+        <<interface>>
+        +get~T~(key) Promise~CacheEntry~T~ | null~
+        +set~T~(key, entry, retentionSeconds) Promise~void~
+        +delete(key) Promise~void~
+    }
+
+    class InMemoryCacheStore {
+        -items: Map~string, StoredItem~
+        -clock: Clock
+        +get~T~(key) Promise~CacheEntry~T~ | null~
+        +set~T~(key, entry, retentionSeconds) Promise~void~
+        +delete(key) Promise~void~
+        +size() number
+    }
+
+    class RedisCacheStore {
+        -client: RedisLikeClient
+        +get~T~(key) Promise~CacheEntry~T~ | null~
+        +set~T~(key, entry, retentionSeconds) Promise~void~
+        +delete(key) Promise~void~
+    }
+
+    class RedisLikeClient {
+        <<interface>>
+        +get(key) Promise~string | null~
+        +set(key, value, options: PX) Promise
+        +del(key) Promise
+    }
+
+    class redisClient {
+        <<module cache/redisClient.ts>>
+        +createCacheStoreFromEnv(env, clock, options?) Promise~CacheStoreHandle~
+        +createCacheStoreFromEnvSync(env, clock, options?) CacheStoreHandle
+    }
+
+    class CacheStoreHandle {
+        <<interface>>
+        +store: CacheStore
+        +backend: 'redis' | 'memory'
+        +description: string
+        +close() Promise~void~
+    }
+
+    ResilientConnectorExecutor --> CacheStore : context uses strategy
+    CacheStore <|.. InMemoryCacheStore
+    CacheStore <|.. RedisCacheStore
+    RedisCacheStore --> RedisLikeClient
+    redisClient ..> CacheStoreHandle : returns
+    CacheStoreHandle o-- CacheStore
+```
+
+**Sequence diagram (start-up selection, then a call that does not know the backend):**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as createCampusMcpServer()
+    participant R as createConnectorRuntime()
+    participant F as createCacheStoreFromEnvSync()
+    participant X as ResilientConnectorExecutor
+    participant CS as CacheStore (chosen strategy)
+    participant Redis as redis:6379
+
+    S->>R: createConnectorRuntime()
+    R->>F: (env, clock)
+    alt REDIS_URL is set (Compose)
+        F-->>R: { store: RedisCacheStore, backend: 'redis' }
+    else no REDIS_URL, NODE_ENV ≠ production (tests, offline dev)
+        F-->>R: { store: InMemoryCacheStore, backend: 'memory' } + warning
+    else no REDIS_URL, NODE_ENV = production
+        F--xR: ConnectorConfigError (server does not start)
+    end
+    R->>X: new ResilientConnectorExecutor({ cache: store, ... })
+    Note over X,CS: later, for every tool call
+    X->>CS: get(key)
+    opt CS is RedisCacheStore
+        CS->>Redis: GET cache:dining:2026-11-23
+        Redis-->>CS: JSON string or nil
+    end
+    CS-->>X: CacheEntry or null
+```
+
+##### Cache-Aside with stale-if-error fallback (`ResilientConnectorExecutor`)
+
+**Why this pattern.** The cache is not a layer the connector writes through; the executor *asks the cache first* and
+only calls the connector on a miss or an expired entry, then writes the result back (cache-aside). Each entry carries
+its own `freshUntil` (TTL) but is kept for 3 × TTL, so when the upstream fails the old value is still there and is
+returned with `isStale: true` and its original `cachedAt` time (FR-10, FR-19). This is what gives the dashboard
+99.4 % hits under load (NFR-02) and a usable answer during an outage (AC-03.7 PASS in Compose).
+
+**Class diagram:**
+
+```mermaid
+classDiagram
+    direction LR
+
+    class ResilientConnectorExecutor {
+        -cache: CacheStore
+        -timeoutMs = 800
+        -retentionMultiplier = 3
+        +execute(request: ResilientExecuteRequest) Promise~ResilientResult~
+        -run(request) Promise
+        -fallback(entry, err, elapsed, simulated) ResilientResult
+    }
+
+    class ResilientExecuteRequest~TInput, TOutput~ {
+        <<interface>>
+        +connectorName: ConnectorName
+        +connector: ICampusConnector~TInput, TOutput~
+        +input: TInput
+        +context?: AuthContext
+        +cacheKey: string
+        +ttlSeconds: number
+        +isSimulated?: boolean
+    }
+
+    class CacheEntry~T~ {
+        <<interface>>
+        +value: T
+        +cachedAt: string
+        +freshUntil: string
+        +isSimulated?: boolean
+    }
+
+    class ResilientResult~T~ {
+        <<interface>>
+        +source: CACHE_HIT | LIVE | STALE | ERROR
+        +data: T | null
+        +isStale: boolean
+        +timestamp: string
+        +failure?: ResilientFailure
+        +durationMs: number
+    }
+
+    class cacheKeys {
+        <<module cache/cacheKeys.ts>>
+        +cafeteriaCacheKey(isoDate) string
+        +shuttleCacheKey(route) string
+        +libraryCacheKey(floor) string
+        +courseScheduleCacheKey(studentId, weekday) string
+        +hashStudentId(studentId) string
+    }
+
+    ResilientConnectorExecutor ..> ResilientExecuteRequest : input
+    ResilientConnectorExecutor ..> CacheEntry : reads / writes
+    ResilientConnectorExecutor ..> ResilientResult : output
+    ResilientExecuteRequest ..> cacheKeys : cacheKey built by handlers.ts
+```
+
+**Sequence diagram (one tool call through `execute`):**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant H as tool handler (handlers.ts)
+    participant X as ResilientConnectorExecutor
+    participant CS as CacheStore
+    participant B as CircuitBreaker
+    participant C as connector
+    participant L as ConnectorEventSink
+
+    H->>X: execute({ cacheKey, ttlSeconds, connector, input })
+    X->>CS: get(cacheKey)
+    CS-->>X: entry or null (read error = null)
+    alt entry and now < freshUntil
+        X-->>H: CACHE_HIT (connector not called)
+    else miss or expired
+        X->>B: tryAcquire()
+        alt circuit OPEN
+            X-->>H: fallback (no upstream call)
+        else allowed
+            X->>C: execute(input) with 800 ms timeout
+            alt success
+                C-->>X: value
+                X->>B: recordSuccess()
+                X->>CS: set(cacheKey, { value, cachedAt, freshUntil = now + TTL }, 3 × TTL)
+                X-->>H: LIVE
+            else upstream error or timeout
+                C--xX: error
+                X->>B: recordFailure()
+                alt retained entry exists
+                    X-->>H: STALE (isStale = true, timestamp = cachedAt)
+                else nothing cached
+                    X-->>H: ERROR (user-readable message)
+                end
+            end
+        end
+    end
+    X->>L: connector.execute { outcome, upstreamCalled, durationMs, circuitState }
+```
+
+##### Decorator (test support) — fault injection without touching the connectors (`FaultInjectingConnector`)
+
+**Why this pattern.** The resilience pipeline must be tested with failing and hanging upstreams, but the real mock
+connectors should stay simple and always healthy. `FaultInjectingConnector` implements the same
+`ManagedCampusConnector` interface, holds the real connector as `inner`, and either passes the call through or
+replaces it with an injected error or a never-settling promise (`failNext`, `failAlways`, `recover`). The executor
+cannot tell the difference, so TC-06, the evidence script and the NFR-03 benchmark exercise the production code path
+(NFR-08). It lives in `src/testing/` and is never created by `createCampusConnectors`.
+
+**Class diagram:**
+
+```mermaid
+classDiagram
+    direction LR
+
+    class ManagedCampusConnector~TInput, TOutput~ {
+        <<interface>>
+        +name: ConnectorName
+        +mode: ConnectorMode
+        +isMock: boolean
+        +execute(input, context?) Promise~TOutput~
+        +healthCheck() Promise~ConnectorHealth~
+    }
+
+    class FaultInjectingConnector~TInput, TOutput~ {
+        -inner: ManagedCampusConnector
+        -faults: InjectedFault[]
+        -failAll: InjectedFault | null
+        -calls: number
+        +upstreamCalls: number
+        +failNext(count, fault = 'error') void
+        +failAlways(fault = 'error') void
+        +recover() void
+        +execute(input, context?) Promise~TOutput~
+        +healthCheck() Promise~ConnectorHealth~
+    }
+
+    class MockCafeteriaConnector
+
+    class InjectedFault {
+        <<type>>
+        'error' | 'hang'
+    }
+
+    ManagedCampusConnector <|.. FaultInjectingConnector
+    ManagedCampusConnector <|.. MockCafeteriaConnector
+    FaultInjectingConnector o-- ManagedCampusConnector : inner (decorated)
+    FaultInjectingConnector --> InjectedFault
+```
+
+**Sequence diagram (TC-06 style test):**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant T as test / benchmark
+    participant F as FaultInjectingConnector
+    participant M as MockCafeteriaConnector (inner)
+    participant X as ResilientConnectorExecutor
+
+    T->>F: new FaultInjectingConnector(mockCafeteria)
+    T->>X: execute(...) — healthy
+    X->>F: execute(input)
+    F->>M: execute(input)
+    M-->>F: menu
+    F-->>X: menu (LIVE, cached)
+    T->>F: failAlways('hang')
+    T->>X: execute(...) after TTL
+    X->>F: execute(input)
+    Note over F: returns a promise that never settles
+    X--xF: 800 ms timeout (ConnectorTimeoutError)
+    X-->>T: STALE, isStale = true
+    T->>F: recover()
+```
 
 ---
 
@@ -2838,6 +3592,8 @@ Assignment 2 establishes these four use cases as the immutable demonstration con
 
 ## 4. Design Decisions (Technology Comparisons)
 
+*Version 1.6 note:* the two comparisons below are the Assignment 2 record. Their current state, with the measurements added afterwards and the known limits (for example that Fastify 4 is out of support), is in the [Technical Analysis Report](Technical_Analysis_Report.md).
+
 ### 4.1 Redis vs. Process In-Memory Map
 
 *Author: Arda Çelik. Reference Code: [`comparisons/Redis-vs-memory/`](../comparisons/Redis-vs-memory/README.md), Demonstration Test: [`tests/connectors/redisVsMemory.demo.test.ts`](../tests/connectors/redisVsMemory.demo.test.ts).*
@@ -2982,7 +3738,7 @@ The task matrix below records the individual efforts contributed exclusively tow
 | **TSK-DES-12** | Web client handover for the Design Document (Y-13) | Yunus Emre Biçer | Murat Can Işık (review, PR #21) | Not recorded | Not recorded | Completed |
 | **TSK-DES-13** | Update of the web client sections 1.2, 1.3, 2.1, 2.2.2, 2.3.3, 2.4, 3.2–3.6, 5; SSE reconnect decision (M-11) | Murat Can Işık | Source: Yunus Emre Biçer; reviewer: Yunus Emre Biçer | Not recorded | Not recorded | In review |
 | **TSK-DES-14** | Update of gateway, MCP/agent and connector sections (M-11) | Murat Can Işık | Sources: Murat (MCP/agent), Sefa and Arda handovers (gateway, connectors; Version 1.3) | Not recorded | Not recorded | Completed (Version 1.4) |
-| **TSK-DES-15** | Version 1.6: integration of the module diagrams and design patterns (2.5, 2.6), SAD cross-reference, corrections in 1.2 and 3.7 | Murat Can Işık | Sources: Yunus Emre Biçer, Ahmet Sefa Efendioğlu, Murat Can Işık (`docs/_sections/dec5-*-uml.md`) | Not recorded | Not recorded | Completed (connector diagrams pending) |
+| **TSK-DES-15** | Version 1.6: integration of the module diagrams and design patterns (2.5, 2.6), SAD cross-reference, corrections in 1.2 and 3.7 | Murat Can Işık | Sources: Yunus Emre Biçer, Ahmet Sefa Efendioğlu, Murat Can Işık, Arda Çelik (`docs/_sections/dec5-*-uml.md`) | Not recorded | Not recorded | Completed |
 
 *Summary of Member Document Allocations:*
 - **Murat Can Işık:** Estimated 1.50 h | Actual: 1.00 h
