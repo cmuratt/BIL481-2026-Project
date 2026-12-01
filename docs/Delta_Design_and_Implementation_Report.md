@@ -160,12 +160,13 @@ See Section 5: every artifact names the finding (`RV-01`), the task (`D-06`) and
 | Requirement → acceptance status | FR-18 | Acceptance Tests §7, row "clicking a card fills the chat input" (status update, 1 December) |
 | Change → this report | PR #80 | Sections 3–4 |
 
-**Follow-ups for the owners of other documents.** These documents still describe the card click as not implemented. They belong to other members and are not edited by this change:
+**Follow-ups for the owners of other documents.** These documents still describe the card click as not implemented or only selected. They belong to other members and are not edited by this change:
 
 | Document | Place | Owner |
 | :--- | :--- | :--- |
 | `docs/assignment3/traceability.md` | `HL_FR5` / FR-18 rows (Matrix A and B) | Ahmet Sefa Efendioğlu |
-| `docs/QA_Plan.md` | §1.2.1 limitation 3 ("Deferred Scope Outside Validation"), §2.4 observed value | Ahmet Sefa Efendioğlu |
+| `docs/QA_Plan.md` | §1.2.1 limitation 3 ("Deferred Scope Outside Validation"), §2 Usability metric row ("card-click autofill not implemented"), §2.4 observed value | Ahmet Sefa Efendioğlu |
+| `docs/Project_Definition_Document.md` | Planned-versus-delivered row of F-2 and the feature set row F-2 ("card-to-chat action not implemented" / "selected for the Delta") | Arda Çelik |
 | `docs/Design_Document.md` (SDD v1.6) | Implementation status row "Clicking a card pre-fills the assistant input" (still "Not implemented") and the dashboard design text, whose example question differs from the implemented ones | Murat Can Işık |
 
 ## 6. Documentation Closure as Review Findings
