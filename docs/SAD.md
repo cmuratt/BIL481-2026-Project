@@ -1,0 +1,197 @@
+# Software Architecture Document (SAD)
+
+**Campus Data Orchestrator — An MCP-Based Campus Data Orchestrator**
+
+| Field | Detail |
+| :--- | :--- |
+| **Course** | BIL 481 Software Engineering, Fall 2026, TOBB University of Economics and Technology |
+| **Assignment** | 5 December closure (architecture documentation) |
+| **Group Name** | Group-ASYM |
+| **Group Members** | Murat Can Işık, Arda Çelik, Yunus Emre Biçer, Ahmet Sefa Efendioğlu |
+| **Document Lead & Primary Author** | **Murat Can Işık** (241101013, `@cmuratt`) |
+| **Document Version / Date** | **Version 1.0**, 1 December 2026 |
+| **Repository Filepath** | `docs/SAD.md` |
+| **Related Documents** | [`Requirements_Document.md`](Requirements_Document.md), [`Design_Document.md`](Design_Document.md) (Software Design Description), [`QA_Plan.md`](QA_Plan.md), [`Project_Plan_Document.md`](Project_Plan_Document.md), [`assignment3/Deployment_Plan.md`](assignment3/Deployment_Plan.md), [`assignment3/contracts/API_CONTRACT.md`](assignment3/contracts/API_CONTRACT.md), [`assignment3/Test_Results_Report.md`](assignment3/Test_Results_Report.md), [`assignment3/traceability.md`](assignment3/traceability.md) |
+
+---
+
+## Change Record
+
+| Version | Date | Updated Section | Description of Changes | Updated By |
+| :--- | :--- | :--- | :--- | :--- |
+| **1.0** | 1 Dec 2026 | All | First version: architectural style and rationale, system views, design decisions, quality and risk mapping, AI model comparison and future directions. Describes the system as built for Project Assignment 3 (tag `pa3-final`). | Murat Can Işık |
+
+---
+
+## Contribution Table
+
+| Document Section | Responsible Team Member(s) | Contribution |
+| :--- | :--- | :--- |
+| 1–7. Introduction to AI model comparison | Murat Can Işık | Written for Version 1.0 |
+| 5. ADR-06 (Redis) | Arda Çelik (original evaluation); Murat Can Işık (summary) | Summarised from Design Document §4.1 |
+| 5. ADR-07 (Fastify) | Ahmet Sefa Efendioğlu (original evaluation); Murat Can Işık (summary) | Summarised from Design Document §4.2 |
+| 8. Future Technology Trends | Yunus Emre Biçer (draft); Murat Can Işık (integration) | From `docs/_sections/dec5-yunus-future.md` |
+
+---
+
+## Table of Contents
+
+1. [Introduction](#1-introduction)
+2. [Architectural Drivers](#2-architectural-drivers)
+3. [Architectural Style and Rationale](#3-architectural-style-and-rationale)
+4. [Architecture Views](#4-architecture-views)
+   - 4.1 [System Component View](#41-system-component-view)
+   - 4.2 [Components and Responsibilities](#42-components-and-responsibilities)
+   - 4.3 [Trust Boundaries](#43-trust-boundaries)
+   - 4.4 [Runtime Paths and Use Cases](#44-runtime-paths-and-use-cases)
+   - 4.5 [Deployment View](#45-deployment-view)
+5. [Design Decisions](#5-design-decisions)
+6. [Quality Attributes, Decisions and Risks](#6-quality-attributes-decisions-and-risks)
+7. [AI Model Comparison](#7-ai-model-comparison)
+8. [Future Technology Trends and Development Directions](#8-future-technology-trends-and-development-directions)
+
+---
+
+## 1. Introduction
+
+This document describes the **architecture** of the Campus Data Orchestrator: its style, the main components and boundaries, the decisions behind them and how they support the quality requirements. The **detailed design** (module internals, class diagrams, design patterns, function signatures and sequence diagrams) is in the Software Design Description, [`Design_Document.md`](Design_Document.md).
+
+The document describes the system **as built** at the end of Project Assignment 3. Anything not implemented or not measured is stated as such.
+
+---
+
+## 2. Architectural Drivers
+
+The high-level requirements are defined in [Requirements §4.1](Requirements_Document.md#41-requirement-hierarchy-hl_fr--dt_fr).
+
+| Driver | Source | Architectural consequence |
+| :--- | :--- | :--- |
+| One standard interface to four campus data domains | HL_FR1 | Domains are exposed as MCP tools with strict schemas; each sits behind its own connector. |
+| Tokens and personal data must not travel past the perimeter or reach the LLM | HL_FR2, HL_NFR3 | One gateway terminates identity; internal services receive trusted headers; the agent scrubs PII before any external call. |
+| Campus sources can be slow or unavailable | HL_FR3, HL_NFR2 | Per-connector timeout, circuit breaker and stale-if-error fallback on a shared cache. |
+| Simple questions should not cost an LLM call; compound ones need reasoning | HL_FR4, HL_NFR1 | Two runtime paths: a direct tool path and an agent path, chosen by a client-side router. |
+| Students need a clear web interface | HL_FR5, HL_NFR4 | A responsive web client that shows loading, error, stale and simulated-data states. |
+| Four developers working in parallel; tests must run offline | HL_NFR5, Project Plan §6 (R-9) | Module boundaries match ownership, a frozen API contract, and mock implementations behind interfaces. |
+| No authorised access to real campus systems | Requirements A-1, risk R-1 | Connectors default to deterministic synthetic data, labelled as simulated. |
+
+> **Pending input (Arda):** requirement and design constraints will be referenced here once they are added to the Requirements Document.
+
+---
+
+## 3. Architectural Style and Rationale
+
+### 3.1 Selected style: layered, service-based (hybrid)
+
+The system is **layered** in its logic and **service-based** in its deployment. Five logical layers are packaged into **three application services plus Redis**, each in its own container:
+
+| Logical layer | Deployed as | Code |
+| :--- | :--- | :--- |
+| 1. Presentation | `web` | `apps/web` |
+| 2. Perimeter (identity, rate limiting, proxying) | `api-gateway` | `apps/api-gateway` |
+| 3. Orchestration (AI agent) | `mcp-server` (same process as layer 4) | `apps/mcp-server/src/agent` |
+| 4. Tool server (MCP, validation, dispatch) | `mcp-server` | `apps/mcp-server` |
+| 5. Data access (connectors, cache, resilience) | `mcp-server` (library) | `packages/connectors` |
+| Shared state (cache, rate-limit counters) | `redis` | — |
+
+Layering rules:
+
+- A request passes the layers from top to bottom. The browser never calls the MCP server, and only the gateway accepts a student token.
+- Lower layers do not depend on upper ones. `packages/connectors` does not import the MCP server; it registers handlers through a small structural type.
+- Layers share only the types in `packages/shared` and the contracts in the API Contract.
+
+### 3.2 Why this style, and why not the alternatives
+
+| Alternative | What it would look like | Why it was not chosen |
+| :--- | :--- | :--- |
+| **Single monolith** | One web application with server routes that call the campus sources and the LLM directly | The token boundary and the LLM boundary would be conventions inside one process, not network boundaries. The MCP tool server could not be used by other MCP clients on its own. Four developers would work in one deployable. |
+| **Fine-grained microservices** (for example one service per campus domain and a separate agent service) | Six or more services with their own deployment and network contracts | The four domains share the same behaviour (validate, cache, time out, fall back), which is simpler as one library. More services would add network hops and operational work that a four-person project with a 70 person-hour budget (risk R-6) cannot justify. |
+| **Layered monorepo with a few services (selected)** | The table above | Gives real security boundaries where they matter (perimeter, internal network, outbound access) and keeps the rest in-process. |
+
+### 3.3 Trade-offs accepted
+
+- Each request crosses at least two network hops (web to gateway to MCP server).
+- The agent, the tool server and the connectors fail and scale **together**, because they share one process. The agent could be split out later behind the same HTTP stream endpoint.
+- The demo runs one instance of each service. Horizontal scaling (NFR-04) was **not** implemented or tested.
+
+---
+
+## 4. Architecture Views
+
+### 4.1 System component view
+
+```mermaid
+flowchart TB
+    browser(["Student / guest browser"])
+    mcpclient(["Local MCP client"])
+
+    subgraph system["Campus Data Orchestrator"]
+        web["web (Next.js)<br/>dashboard, assistant, login<br/>intent router"]
+        gateway["api-gateway (Fastify)<br/>JWT termination, rate limit, proxy"]
+        subgraph mcp["mcp-server (Node.js)"]
+            agent["AI agent<br/>orchestration, PII scrubbing"]
+            tools["MCP tool server<br/>validation, dispatch"]
+            conn["Connectors<br/>cache, timeout, circuit breaker"]
+        end
+        redis[("Redis")]
+    end
+
+    gemini["Google Gemini API"]
+    sources["Campus data sources<br/>(synthetic in this project)"]
+
+    browser -- "HTTP" --> web
+    web -- "/api/v1/* rewrite" --> gateway
+    gateway -- "JSON-RPC tools/call<br/>POST /mcp" --> tools
+    gateway -- "agent stream (SSE)" --> agent
+    mcpclient -- "MCP over stdio" --> tools
+    agent -- "in-process dispatch" --> tools
+    agent -- "HTTPS, scrubbed" --> gemini
+    tools --> conn
+    conn --> redis
+    gateway -- "rate-limit counters" --> redis
+    conn -.-> sources
+```
+
+The agent does **not** call the tools over the MCP protocol: it runs in the same process and calls the same `ToolDispatcher` that serves MCP and JSON-RPC requests, so validation and identity rules are identical on every path.
+
+### 4.2 Components and responsibilities
+
+| Component | Responsibility | Interfaces provided | Owner |
+| :--- | :--- | :--- | :--- |
+| `apps/web` | Dashboard, chat assistant, mock-SSO login, deterministic intent routing, error and stale states | Web pages; same-origin `/api/v1/*` rewrite | Yunus Emre Biçer |
+| `apps/api-gateway` | The only public API: token verification and termination, rate limiting, tool-query proxy, chat stream proxy | `/api/v1/auth/*`, `/api/v1/query`, `/api/v1/chat/stream`, `/health` | Ahmet Sefa Efendioğlu |
+| `apps/mcp-server` (tool server) | Tool registry, strict schema validation, identity check, MCP and JSON-RPC transports | `POST /mcp`, MCP stdio and SSE, `/health` | Murat Can Işık |
+| `apps/mcp-server` (agent) | Multi-tool answering with an LLM, PII scrubbing, outbound log | `POST /internal/agent/stream` | Murat Can Işık |
+| `packages/connectors` | Four domain connectors, TTL cache, stale-if-error, circuit breaker, mock data | Tool handlers registered on the dispatcher | Arda Çelik |
+| `packages/shared` | Domain types, tool names, shared contracts | TypeScript types and constants | Murat Can Işık |
+| `redis` | Tool cache and rate-limit counters | Redis protocol (internal only) | Arda Çelik, Ahmet Sefa Efendioğlu |
+
+Module-level component and class diagrams are in the Software Design Description.
+
+### 4.3 Trust boundaries
+
+| Zone | Docker network | Members | What may cross into it |
+| :--- | :--- | :--- | :--- |
+| Public | `edge` | `web` (port 3002), `api-gateway` (port 3000) | Browser HTTP requests; the student JWT only in the `Authorization` header |
+| Private | `internal` (`internal: true`) | `api-gateway`, `mcp-server`, `redis` | Gateway-verified identity headers; never the raw token. No host port for `mcp-server` or `redis` |
+| Outbound | `egress` | `mcp-server` only | HTTPS to the Gemini API with PII-scrubbed content |
+
+- **Identity:** the gateway removes client-supplied `X-Authenticated-*` headers and the raw token, then adds the verified headers. No tool accepts a student ID as an argument.
+- **LLM boundary:** the user message and every tool result are scrubbed, and the final request is checked again; if anything sensitive remains, it is not sent.
+- **Limit:** the local demo uses plain HTTP. The public TLS part of NFR-05 is **not** implemented and would be provided by the hosting environment or a reverse proxy.
+- **Limit:** the internal services trust the identity headers. This is safe only while the `internal` network keeps them unreachable from outside.
+
+### 4.4 Runtime paths and use cases
+
+- **Direct path** (dashboard cards): web → gateway → tool server → connector → cache or source. No LLM is involved.
+- **Agent path** (chat): web → gateway → agent → LLM and tools → streamed answer. The client-side router (FR-16) decides which path a typed question takes.
+
+| Use case | Path | Main components | Sequence diagram |
+| :--- | :--- | :--- | :--- |
+| UC-01 View cafeteria menu | Direct | `web`, `api-gateway`, tool server, cafeteria connector, Redis | [SDD §3.2](Design_Document.md#32-uc-01--view-cafeteria-menu) |
+| UC-02 View shuttle schedule | Direct | `web`, `api-gateway`, tool server, shuttle connector, Redis | [SDD §3.3](Design_Document.md#33-uc-02--view-shuttle-schedule) |
+| UC-03 View library occupancy | Direct | `web`, `api-gateway`, tool server, library connector, Redis | [SDD §3.4](Design_Document.md#34-uc-03--view-library-occupancy) |
+| UC-04 Combined question | Agent | `web`, `api-gateway`, agent, three tools, Gemini | [SDD §3.5](Design_Document.md#35-uc-04--ask-a-combined-course-shuttle-and-menu-question) |
+
+### 4.5 Deployment view
+
+The four containers, three networks, ports and the external Gemini API are shown in the UML deployment diagram in [Deployment Plan §1.1](assignment3/Deployment_Plan.md#11-service-topology--uml-deployment-diagram-d-02). The whole stack starts with Docker Compose (NFR-09). PostgreSQL, listed in NFR-09, is not part of the stack because FR-20 was not implemented.
