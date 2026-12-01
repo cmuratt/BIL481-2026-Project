@@ -11,7 +11,7 @@
 | **Document Lead & Primary Author** | **Murat Can Işık** (241101013, `@cmuratt`) |
 | **Document Version / Date** | **Version 1.0**, 1 December 2026 |
 | **Repository Filepath** | `docs/SAD.md` |
-| **Related Documents** | [`Requirements_Document.md`](Requirements_Document.md), [`Design_Document.md`](Design_Document.md) (Software Design Description), [`QA_Plan.md`](QA_Plan.md), [`Project_Plan_Document.md`](Project_Plan_Document.md), [`assignment3/Deployment_Plan.md`](assignment3/Deployment_Plan.md), [`assignment3/contracts/API_CONTRACT.md`](assignment3/contracts/API_CONTRACT.md), [`assignment3/Test_Results_Report.md`](assignment3/Test_Results_Report.md), [`assignment3/traceability.md`](assignment3/traceability.md) |
+| **Related Documents** | [`Requirements_Document.md`](Requirements_Document.md), [`Design_Document.md`](Design_Document.md) (Software Design Description), [`Technical_Analysis_Report.md`](Technical_Analysis_Report.md), [`QA_Plan.md`](QA_Plan.md), [`Project_Plan_Document.md`](Project_Plan_Document.md), [`assignment3/Deployment_Plan.md`](assignment3/Deployment_Plan.md), [`assignment3/contracts/API_CONTRACT.md`](assignment3/contracts/API_CONTRACT.md), [`assignment3/Test_Results_Report.md`](assignment3/Test_Results_Report.md), [`assignment3/traceability.md`](assignment3/traceability.md) |
 
 ---
 
@@ -30,6 +30,7 @@
 | 1–7. Introduction to AI model comparison | Murat Can Işık | Written for Version 1.0 |
 | 5. ADR-06 (Redis) | Arda Çelik (original evaluation); Murat Can Işık (summary) | Summarised from Design Document §4.1 |
 | 5. ADR-07 (Fastify) | Ahmet Sefa Efendioğlu (original evaluation); Murat Can Işık (summary) | Summarised from Design Document §4.2 |
+| 2. Constraint list (referenced); 5. – 6. measurements and finding RV-15 | Arda Çelik (source); Murat Can Işık (summary) | From Requirements §8, the Technical Analysis Report and the review findings |
 | 8. Future Technology Trends | Yunus Emre Biçer (draft); Murat Can Işık (integration) | From `docs/_sections/dec5-yunus-future.md` |
 
 ---
@@ -74,7 +75,16 @@ The high-level requirements are defined in [Requirements §4.1](Requirements_Doc
 | Four developers working in parallel; tests must run offline | HL_NFR5, Project Plan §6 (R-9) | Module boundaries match ownership, a frozen API contract, and mock implementations behind interfaces. |
 | No authorised access to real campus systems | Requirements A-1, risk R-1 | Connectors default to deterministic synthetic data, labelled as simulated. |
 
-> **Pending input (Arda):** requirement and design constraints will be referenced here once they are added to the Requirements Document.
+The requirement, design, technical, operational and legal constraints are listed in [Requirements §8](Requirements_Document.md#8-constraints). The ones that shape the architecture most are:
+
+| Constraint | Architectural consequence |
+| :--- | :--- |
+| DC-02: tools are exposed with the Model Context Protocol | ADR-01 |
+| DC-04, DC-05: one Redis instance; Docker Compose with 4 services on 3 networks | ADR-06; [Section 4.3](#43-trust-boundaries) |
+| DC-06, LG-04: Gemini free tier; no personal data may be sent to it | ADR-02; PII scrubbing before every model call |
+| DC-07: no official campus API | ADR-05 |
+| RC-06, RC-07: the token ends at the gateway; identity comes only from its verified header | [Section 4.3](#43-trust-boundaries) |
+| DC-12: no cash budget and 70 planned person-hours | Few services ([Section 3.2](#32-why-this-style-and-why-not-the-alternatives)) |
 
 ---
 
@@ -213,7 +223,7 @@ Each decision is recorded with its context, the alternatives, the choice and its
 | ADR-07 | Fastify for the gateway | FR-07, FR-08, NFR-01 |
 | ADR-08 | Deterministic intent router before the agent | FR-16, NFR-01 |
 
-> **Pending input (Arda):** the Technical Analysis Report (`docs/Technical_Analysis_Report.md`) will be referenced from ADR-06 and ADR-07 for the prototypes and their results.
+ADR-06 and ADR-07 were prototyped against an alternative. The prototypes, method and results are in the [Technical Analysis Report](Technical_Analysis_Report.md) (TAR-1, TAR-2).
 
 ### ADR-01 — MCP as the tool interface
 
@@ -256,14 +266,14 @@ Each decision is recorded with its context, the alternatives, the choice and its
 - **Context:** tool results need per-tool TTLs and a longer retention for stale fallback.
 - **Alternatives:** an in-process `Map` in each server instance.
 - **Decision:** Redis, behind the `CacheStore` interface; the in-memory store remains for tests and offline development.
-- **Consequences:** the cache survives a server restart and can be shared between instances, at the cost of one more container and a network hop. A cache failure counts as a miss, so a Redis outage does not break tool calls. Full evaluation: [SDD §4.1](Design_Document.md#41-redis-vs-process-in-memory-map).
+- **Consequences:** the cache survives a server restart and can be shared between instances, at the cost of one more container and a network hop. A cache failure counts as a miss, so a Redis outage does not break tool calls. The measured extra cost on the cache-hit path is about 0.09 ms at p95. Parallel misses for the same key are not combined (open finding RV-11). Full evaluation: [TAR-1](Technical_Analysis_Report.md#3-tar-1-redis-vs-process-in-memory-map-tool-cache) and [SDD §4.1](Design_Document.md#41-redis-vs-process-in-memory-map).
 
 ### ADR-07 — Fastify for the gateway
 
 - **Context:** every client request passes the gateway, which terminates tokens and limits rates.
 - **Alternatives:** Express.
 - **Decision:** Fastify, because of its lifecycle hooks, built-in schema support and socket-less test injection.
-- **Consequences:** security steps run in a defined order before any route handler. Token verification, rate limiting and proxying are our own code on Fastify core, not ecosystem plugins, so the team maintains and tests them. Full evaluation: [SDD §4.2](Design_Document.md#42-fastify-vs-express).
+- **Consequences:** security steps run in a defined order before any route handler. Token verification, rate limiting and proxying are our own code on Fastify core, not ecosystem plugins, so the team maintains and tests them. The framework overhead was **not** compared by our own run. The chosen major version, Fastify 4, has been out of support since 30 June 2025 and `npm audit` reports advisories whose fix is Fastify 5 (open finding RV-15; migration planned after the demo). Full evaluation: [TAR-2](Technical_Analysis_Report.md#4-tar-2-fastify-vs-express-api-gateway) and [SDD §4.2](Design_Document.md#42-fastify-vs-express).
 
 ### ADR-08 — Deterministic intent router before the agent
 
@@ -281,8 +291,8 @@ Quality characteristics follow ISO/IEC 25010. Risk IDs are those of [Project Pla
 | Quality attribute | Requirements | Decisions and mechanisms | Risks addressed | Evidence and status |
 | :--- | :--- | :--- | :--- | :--- |
 | **Performance efficiency** | NFR-01, NFR-02, FR-09, FR-16 | Redis TTL cache (ADR-06), direct path without an LLM (ADR-08), 800 ms upstream timeout | R-2, R-3 | Cached p95 **44.41 ms** (target < 250 ms) and hit ratio **99.4 %** (target ≥ 90 %) in a burst of 500 requests from 20 virtual students; not a soak test |
-| **Reliability** | NFR-03, FR-10, FR-11 | Per-connector circuit breaker and timeout, stale-if-error with 3 × TTL retention, cache failure treated as a miss | R-1, R-2 | Isolation and stale fallback verified (TC-06, AT-03). Latency increase of healthy tools under failure: **not measured** |
-| **Security and privacy** | NFR-05, FR-07, FR-08, FR-14 | Perimeter token termination, rate limiting, private network, PII scrubbing with a fail-closed check, identity never a tool argument | R-5 | TC-04, TC-07, TC-08 and AT-04 passed. Public **TLS not implemented** in the local demo |
+| **Reliability** | NFR-03, FR-10, FR-11 | Per-connector circuit breaker and timeout, stale-if-error with 3 × TTL retention, cache failure treated as a miss | R-1, R-2 | Isolation and stale fallback verified (TC-06, AT-03). With a hanging cafeteria source, the p95 of healthy tools rose by **1.4 %** (target ≤ 10 %) at the connector tier ([TAR-1](Technical_Analysis_Report.md#35-results)); **not measured** end to end |
+| **Security and privacy** | NFR-05, FR-07, FR-08, FR-14 | Perimeter token termination, rate limiting, private network, PII scrubbing with a fail-closed check, identity never a tool argument | R-5 | TC-04, TC-07, TC-08 and AT-04 passed. Public **TLS not implemented** in the local demo. **Known vulnerable dependencies** in production, including the gateway framework ([RV-15](_sections/dec5-arda-review-prioritization.md#2-findings)); accepted only because nothing is publicly deployed |
 | **Functional correctness of answers** | FR-13, FR-01 | Answers only from tool results, low temperature, strict schemas, one badge per executed tool | R-4 | AT-04 passed with the real provider. [FR-13 benchmark](assignment3/evidence/FR-13/README.md): **9 / 10** compound questions passed (target ≥ 8), agent level only; the question about "tomorrow" failed |
 | **Compatibility and integration** | FR-01, FR-02 | MCP tool contracts (ADR-01), frozen API contract, shared types | R-8, R-9 | Four-service stack verified; `tools/call` from standard MCP clients is an open gap |
 | **Maintainability and testability** | NFR-08, FR-12 | Interfaces with test doubles (`LlmProvider`, `CacheStore`, connectors), layered modules (ADR-05) | R-7, R-9 | 373 offline tests passed, 8 real-Redis tests skipped. The 70 % line coverage target was **not measured** |
