@@ -7,8 +7,8 @@
 | **Course** | BIL 481 Software Engineering, Fall 2026, TOBB University of Economics and Technology |
 | **Deliverable** | 5 December Piazza Closure Compliance Audit & Closure Checklist (Closure Guide §4.4 #8) |
 | **Auditor & Author** | **Ahmet Sefa Efendioğlu** (241101066) — `@Sefa-Efendioglu` (QA & Release Lead) |
-| **Document Version / Date** | **Version 1.0, 1 December 2026** *(final pre-merge re-check scheduled for 5 December 2026 before `dev` → `main`)* |
-| **Audited Revision** | `origin/dev` @ `fbe1ba8` (after `PR #65`–`#88` merged) |
+| **Document Version / Date** | **Version 1.1, 1 December 2026** *(updated after `PR #87` merge and `QA_Plan.md` `NFR-02 ≥ 90%` alignment; final pre-merge re-check on 5 Dec before `dev` → `main`)* |
+| **Audited Revision** | `origin/dev` @ `c56880c` (after `PR #65`–`#89` merged) + `QA_Plan.md` `NFR-02 ≥ 90%` target fix |
 | **PA3 Baseline Tag** | `pa3-final` (`5fcf5a9`, 28 November 2026) |
 | **Repository Filepath** | `docs/assignment3/piazza/sefa-dec5-closure.md` |
 
@@ -19,6 +19,7 @@
 | Version | Date | Updated Section | Description of Changes | Updated By |
 | :--- | :--- | :--- | :--- | :--- |
 | **1.0** | 01/12/2026 | All | Completed automated and manual compliance audit across all 8 core closure documents (`Req` v1.3, `SDD` v1.7, `SAD` v1.1, `Plan` v1.3, `Def` v1.3, `QA` v1.9, `Trace` v0.7, `TAR` v1.1) plus supporting demo/PA3 deliverables on `dev` @ `fbe1ba8`; compiled closure list of unimplemented/untested/deferred items and demo code ↔ documentation consistency check. | Ahmet Sefa Efendioğlu |
+| **1.1** | 01/12/2026 | Header, §1.1–1.3, §3 | Recorded merge of `PR #87` (Contribution Tables added to `Deployment_Plan.md` & `Test_Results_Report.md`, sibling version sync across `QA_Plan.md` & `traceability.md`) and alignment of `QA_Plan.md` `NFR-02` cache hit ratio target (`≥ 80%` → `≥ 90%` in §2, §2.1, §2.5 to match `Requirements_Document.md` & `Test_Results_Report.md`). | Ahmet Sefa Efendioğlu |
 
 ---
 
@@ -64,7 +65,7 @@ Legend: **PASS** (fully compliant) · **PASS\*** (compliant with intentional his
 | **Section-level Contribution Table** | **PASS** | **PASS** | **PASS** | **PASS** | **PASS** | **PASS** | **PASS** | **PASS** |
 | **Table of Contents up to date (0 broken `#anchors`)** | **PASS** | **PASS** | **PASS** | **PASS** | **PASS** | **PASS** | **PASS** | **PASS** |
 | **Appendices referenced from main text** | N/A | N/A | N/A | N/A | **PASS** (App. A) | **PASS** (App. A–B) | N/A | **PASS** (App. A) |
-| **No broken links / no stale version refs** | **PASS** | **PASS** | **PASS\*** | **PASS\*** | **PASS** | **PASS\*** | **PASS\*** | **PASS** |
+| **No broken links / no stale version refs** | **PASS** | **PASS** | **PASS\*** | **PASS\*** | **PASS** | **PASS** | **PASS** | **PASS** |
 
 *Audited file paths:*
 - **Req:** [`docs/Requirements_Document.md`](../../Requirements_Document.md) (`v1.3`, 1 Dec 2026 — Murat Can Işık, `PR #71`, `#77`, `#86`)
@@ -81,8 +82,8 @@ Legend: **PASS** (fully compliant) · **PASS\*** (compliant with intentional his
 | Deliverable | Filepath | Version / Date | Version+Date | Change Record | Contribution Table | TOC & Links | Notes |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
 | **Delta Report (`D-07`)** | [`docs/Delta_Design_and_Implementation_Report.md`](../../Delta_Design_and_Implementation_Report.md) | `v1.1`, 1 Dec 2026 | **PASS** | **PASS** | **PASS** | **PASS** | `PR #81`, `#85`; answers all 5 demo Delta questions |
-| **Deployment Plan (`D-02`)** | [`docs/assignment3/Deployment_Plan.md`](../Deployment_Plan.md) | `v1.5`, 30 Nov 2026 | **PASS** | **PASS** | **Open\*** | **PASS** | Mermaid UML Deployment Diagram added (`PR #66`); section-level Contribution Table & `v1.9`/`v1.5` sibling sync queued on `docs/dec5-sefa-final-sync` |
-| **Test Results Report (`D-04`)** | [`docs/assignment3/Test_Results_Report.md`](../Test_Results_Report.md) | `v1.5`, 1 Dec 2026 | **PASS** | **PASS** | **Open\*** | **PASS** | `BUG-01..BUG-09` complete across all modules (`PR #69`, `#75`, `#84`); section-level Contribution Table queued on `docs/dec5-sefa-final-sync` |
+| **Deployment Plan (`D-02`)** | [`docs/assignment3/Deployment_Plan.md`](../Deployment_Plan.md) | `v1.5`, 30 Nov 2026 | **PASS** | **PASS** | **PASS** | **PASS** | Mermaid UML Deployment Diagram added (`PR #66`); section-level Contribution Table & sibling version refs merged in `PR #87` |
+| **Test Results Report (`D-04`)** | [`docs/assignment3/Test_Results_Report.md`](../Test_Results_Report.md) | `v1.5`, 1 Dec 2026 | **PASS** | **PASS** | **PASS** | **PASS** | `BUG-01..BUG-09` complete across all modules (`PR #69`, `#75`, `#84`); section-level Contribution Table merged in `PR #87` |
 | **Acceptance Tests** | [`docs/assignment3/Acceptance_Tests_and_Criteria.md`](../Acceptance_Tests_and_Criteria.md) | `v1.0` (frozen), 22 Nov 2026 | **PASS** | Revision History | Contributors | **PASS** | Frozen baseline (`PR #51`); §7 card-to-chat note updated in `PR #80` |
 | **README** | [`README.md`](../../../README.md) | Updated `PR #86` | N/A | N/A | Team Table | **PASS** | Lists all 5 Dec closure docs and `385` tests (`35` files); demo video link to be added on 5 Dec |
 | **Versioned Milestone PDFs** | `docs/PA1/`, `docs/PA2/`, `docs/PA3/` | `PR #70` (1 Dec 2026) | **PASS** | N/A | N/A | **PASS** | 8 milestone PDF snapshots (`3` PA1 + `2` PA2 + `3` PA3) archived alongside live `.md` docs |
@@ -94,7 +95,7 @@ Legend: **PASS** (fully compliant) · **PASS\*** (compliant with intentional his
   - `SAD.md` (`L239`, `L308`) mentions `Requirements v1.0 (A-3)` accurately as the historical origin of the Gemini assumption.
   - `Project_Plan_Document.md` (`L370`, `L461`–`L467`) lists the original Sprint 4 target versions (`v1.1`, `v1.8`, `v0.6`) as historical plan items next to the merged PR numbers.
   - `Acceptance_Tests_and_Criteria.md` (`L439`–`L440`) cites `Deployment Plan v1.3/v1.4` inside its frozen `v1.0` appendix/history.
-- **Pending final polish branch (`docs/dec5-sefa-final-sync`, pushed at `004fa13`):** Once merged into `dev`, this closes the last minor metadata items: updating `QA_Plan.md` and `traceability.md` `Related Documents` headers from `SDD v1.6`/`Req v1.2`/`SAD v1.0` to `SDD v1.7`/`Req v1.3`/`SAD v1.1`/`Delta v1.1` (and `TAR v1.1`), and adding section-level `Contribution Table` sections to `Deployment_Plan.md` and `Test_Results_Report.md`.
+- **Closed post-audit fixes (`PR #87` & `NFR-02` target fix):** `PR #87` merged section-level `Contribution Table` sections into `Deployment_Plan.md` and `Test_Results_Report.md` and synced sibling version citations across `QA_Plan.md` and `traceability.md`. A teammate review also caught `QA_Plan.md` citing `≥ 80%` instead of `≥ 90%` for `NFR-02` cache hit ratio (§2, §2.1, §2.5); all three occurrences are now aligned to `≥ 90%` (measured `99.4%` still passes).
 
 ---
 
@@ -149,4 +150,4 @@ Aligned with [`docs/_sections/dec5-arda-review-prioritization.md`](../../_sectio
 | **Delta code change (`PR #80`, `FR-18` card-to-chat) reflected across all docs** | **PASS** | Updated in `Project_Definition_Document.md` v1.3, `Design_Document.md` v1.7, `QA_Plan.md` v1.9, `traceability.md` v0.7, `Test_Results_Report.md` v1.5, `Acceptance_Tests_and_Criteria.md` §7, `Delta_Design_and_Implementation_Report.md` v1.1, and `README.md`. |
 | **Review finding `RV-08` (Fastify throughput numbers) resolved** | **PASS** | `comparisons/Fastify-vs-Express/README.md` aligned (`PR #84`) with `Design_Document.md` §4.2 and `Technical_Analysis_Report.md` v1.1 §4.5 (`77,193` vs. `14,200 req/s`, published Fastify 5 benchmark). |
 | **Versioned PA1 / PA2 / PA3 PDFs archived** | **PASS** | `docs/PA1/` (3 PDFs), `docs/PA2/` (2 PDFs), `docs/PA3/` (3 PDFs) merged in `PR #70`. |
-| **Remaining pre-submission checkpoints (3–5 Dec 2026)** | **Scheduled** | (1) Merge `docs/dec5-sefa-final-sync` + this closure report PR into `dev`; (2) **3 Dec 23:59** code freeze; (3) **4 Dec 21:00** live 4-service Compose rehearsal (`AT-04` + `PR #80` card-to-chat); (4) **5 Dec** record ≤15 min video, add link to `README.md` & Project Plan Sprint 4 actuals, merge `dev` → `main` by **20:00**, email link to instructor & TA by **22:00**. |
+| **Remaining pre-submission checkpoints (3–5 Dec 2026)** | **Scheduled** | (1) **3 Dec 23:59** code freeze (`PR #80` already merged); (2) **4 Dec 21:00** live 4-service Compose rehearsal (`AT-04` + `PR #80` card-to-chat); (3) **5 Dec** record ≤15 min video, add link to `README.md` & Project Plan Sprint 4 actuals, merge `dev` → `main` by **20:00**, email link to instructor & TA by **22:00**. |
