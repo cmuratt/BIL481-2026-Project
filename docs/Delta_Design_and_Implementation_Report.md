@@ -11,7 +11,7 @@
 | **Document Version / Date** | **Version 1.0, 1 December 2026** — see [Change Record](#change-record) |
 | **Repository Filepath** | `docs/Delta_Design_and_Implementation_Report.md` |
 | **Related Documents** | Review findings and prioritization [`_sections/dec5-arda-review-prioritization.md`](_sections/dec5-arda-review-prioritization.md) (`D-05`), [`Requirements_Document.md`](Requirements_Document.md) (FR-18), [`QA_Plan.md`](QA_Plan.md) (v1.8), [`assignment3/Acceptance_Tests_and_Criteria.md`](assignment3/Acceptance_Tests_and_Criteria.md) (§7), [`_sections/dec5-yunus-uml.md`](_sections/dec5-yunus-uml.md) (web UML), [`Project_Plan_Document.md`](Project_Plan_Document.md) (§13.4) |
-| **Basis** | `dev` @ `3a4b775` (1 December 2026) plus the Delta change in PR #80 (commits `ba2cba9`, `7029009`) |
+| **Basis** | `dev` @ `3dc484c` (1 December 2026), which includes the Delta change (PR #80, commits `ba2cba9`, `7029009`) |
 
 > **Source of the review findings.** The team did **not** receive written review feedback from the instructor or the teaching assistant. This report therefore works from **internal review findings**: the 5 December closure audit (30 November), the gaps recorded in the Acceptance Tests and the Test Results Report, open points from pull request reviews, and the Technical Analysis Report work. The list and its prioritization are in Arda Çelik's `D-05` file; this report summarizes them and does not repeat them.
 
@@ -166,23 +166,23 @@ See Section 5: every artifact names the finding (`RV-01`), the task (`D-06`) and
 | :--- | :--- | :--- |
 | `docs/assignment3/traceability.md` | `HL_FR5` / FR-18 rows (Matrix A and B) | Ahmet Sefa Efendioğlu |
 | `docs/QA_Plan.md` | §1.2.1 limitation 3 ("Deferred Scope Outside Validation"), §2.4 observed value | Ahmet Sefa Efendioğlu |
-| `docs/Design_Document.md` (SDD v1.6, PR #78) | Dashboard section (its example question differs from the implemented ones) and the open item noted in PR #78 | Murat Can Işık |
+| `docs/Design_Document.md` (SDD v1.6) | Implementation status row "Clicking a card pre-fills the assistant input" (still "Not implemented") and the dashboard design text, whose example question differs from the implemented ones | Murat Can Işık |
 
 ## 6. Documentation Closure as Review Findings
 
-The 30 November audit compared the repository with the instructor's Piazza announcements and marked each item ✅, ⚠️ or ❌. The table lists the ❌ and ⚠️ rows that were addressed and the change made for each. Status is as of **1 December 2026**: "merged" means merged into `dev`; "in review" means an open pull request.
+The 30 November audit compared the repository with the instructor's Piazza announcements and marked each item ✅, ⚠️ or ❌. The table lists the ❌ and ⚠️ rows that were addressed and the change made for each. Status is as of **1 December 2026**: all listed pull requests are merged into `dev`.
 
 | Audit row (30 Nov) | Was | Change | Pull request | Status |
 | :--- | :---: | :--- | :--- | :--- |
 | High-level → detailed requirement mapping (HL_FR → DT_FR) | ❌ | Requirements v1.1 §4.1: `HL_FR1` – `HL_FR5`, `HL_NFR1` – `HL_NFR5`; traceability v0.6 uses them | #71, #75 | Merged |
-| Requirement and design constraints | ❌ | RC-01 – RC-16, DC-01 – DC-12, technical, operational and legal constraints (Arda Çelik) → Requirements v1.2 §8 | #76, #77 | #76 merged; #77 in review |
-| Architectural style and its rationale | ❌ | SAD §3: layered, service-based (hybrid), with rejected alternatives and trade-offs | #79 | In review |
-| Separate SAD and SDD | ⚠️ | New `SAD.md`; the Design Document becomes the Software Design Description (v1.6) | #79, #78 | In review |
-| Quality attribute ↔ architectural decision ↔ risk | ❌ | SAD §6; QA Plan v1.8 metric ↔ NFR ↔ risk mapping | #79, #66 | #66 merged; #79 in review |
-| Component diagram, class diagram | ❌ | One UML file per module (web #65/#67, gateway #66, MCP server #73, connectors #76), integrated in SDD §2.5 | #65, #66, #67, #73, #76, #78 | Module files merged; SDD in review |
-| Design patterns with class and sequence diagrams (demo item) | — | At least one pattern per module (`D-01`), integrated in SDD §2.6 | as above | Module files merged; SDD in review |
-| AI model comparison | ❌ | SAD §7, qualitative (no cross-model benchmark was run); FR-13 agent benchmark with the real Gemini provider, 9/10 | #79, #74 | #74 merged; #79 in review |
-| Future technology trends | ❌ | Seven directions mapped to extension points (web handoff) → SAD §8 | #65, #79 | Handoff merged; SAD in review |
+| Requirement and design constraints | ❌ | RC-01 – RC-16, DC-01 – DC-12, technical, operational and legal constraints (Arda Çelik) → Requirements v1.2 §8 | #76, #77 | Merged |
+| Architectural style and its rationale | ❌ | SAD §3: layered, service-based (hybrid), with rejected alternatives and trade-offs | #79 | Merged |
+| Separate SAD and SDD | ⚠️ | New `SAD.md`; the Design Document becomes the Software Design Description (v1.6) | #79, #78 | Merged |
+| Quality attribute ↔ architectural decision ↔ risk | ❌ | SAD §6; QA Plan v1.8 metric ↔ NFR ↔ risk mapping | #79, #66 | Merged |
+| Component diagram, class diagram | ❌ | One UML file per module (web #65/#67, gateway #66, MCP server #73, connectors #76), integrated in SDD §2.5 | #65, #66, #67, #73, #76, #78 | Merged |
+| Design patterns with class and sequence diagrams (demo item) | — | At least one pattern per module (`D-01`), integrated in SDD §2.6 | as above | Merged |
+| AI model comparison | ❌ | SAD §7, qualitative (no cross-model benchmark was run); FR-13 agent benchmark with the real Gemini provider, 9/10 | #79, #74 | Merged |
+| Future technology trends | ❌ | Seven directions mapped to extension points (web handoff) → SAD §8 | #65, #79 | Merged |
 | Technical Analysis Report | ⚠️ | `Technical_Analysis_Report.md`: Redis vs. Map (with a new measurement), Fastify vs. Express | #76 | Merged |
 | Quality metrics with formula, target and standard | ⚠️ | QA Plan v1.8: applicable standards, test-case column (`D-03`), observed values with "not measured" where true | #66 | Merged |
 | Validation approach | ⚠️ | QA Plan v1.8 §1.2.1, domain-specific validation and its limits | #66 | Merged |
