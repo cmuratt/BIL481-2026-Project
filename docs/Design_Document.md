@@ -1,4 +1,4 @@
-# Design Document
+# Design Document (Software Design Description)
 
 **Campus Data Orchestrator — An MCP-Based Campus Data Orchestrator**
 
@@ -7,9 +7,9 @@
 | **Course** | BIL 481 Software Engineering, Fall 2026, TOBB University of Economics and Technology |
 | **Assignment** | Project Assignment 2 (Design & Skeleton); updated during Project Assignment 3 (Implementation & Deployment) |
 | **Group Name** | Group-ASYM |
-| **Document Version / Date** | Version 1.5 (PA3 final status update — acceptance results, web client, MCP server, agent, gateway and connector tier; demo format in 3.7), 28 November 2026. Version 1.0 (PA2 final deliverable, 15 November 2026) is preserved in the Git history of `main`; see the [Change Record](#change-record). |
+| **Document Version / Date** | **Version 1.6** (5 December closure: component and class diagrams, design patterns, SAD cross-reference), 1 December 2026. Version 1.5: 28 November 2026 (tag `pa3-final`). Version 1.0 (PA2 final deliverable, 15 November 2026) is preserved in the Git history of `main`; see the [Change Record](#change-record). |
 | **Repository Filepath** | `docs/Design_Document.md` |
-| **Related Baseline Documents** | `docs/Project_Definition_Document.md`, `docs/Project_Plan_Document.md`, `docs/Requirements_Document.md`, `docs/QA_Plan.md` |
+| **Related Baseline Documents** | `docs/SAD.md` (Software Architecture Document), `docs/Project_Definition_Document.md`, `docs/Project_Plan_Document.md`, `docs/Requirements_Document.md`, `docs/QA_Plan.md` |
 
 ---
 
@@ -31,6 +31,8 @@ In compliance with the BIL 481 Project Assignment 2 specification, each team mem
 **PA3 update (Version 1.3):** The gateway sections (1.2, 1.3, 2.2.4, 2.3.5) and the connector sections (1.2, 1.3, 2.2.3, 2.3.4) were updated by Murat Can Işık (document lead, M-11) from the handovers of their authors ([`handovers/sefa.md`](assignment3/handovers/sefa.md), [`handovers/arda.md`](assignment3/handovers/arda.md)); every statement was checked against the code on `dev` at `13b8fb8`, and the MCP and agent statements of Version 1.2 were brought up to date with PR #34, #35, #36 and #39. The authors of the gateway and connector sections should confirm the wording of their parts.
 
 **PA3 update (Version 1.4):** Final status update of 22 November 2026 by Murat Can Işık (document lead): the sections that described pending acceptance runs, open pull requests and the compose network finding were brought in line with `dev` at `1dd775a`, the acceptance results of the QA owner ([`Test_Results_Report.md`](assignment3/Test_Results_Report.md) v1.1) and the merged compose fix (PR #44).
+
+**5 December update (Version 1.6):** This document is the team's **Software Design Description (SDD)**. The architecture level (style and rationale, system views, decisions, quality and risks) is described in the [Software Architecture Document](SAD.md). Version 1.6 adds each module owner's component and class diagrams (Section 2.5) and design patterns (Section 2.6), written by their owners and integrated by Murat Can Işık, and corrects the description of how the agent calls the tools.
 
 ---
 
@@ -106,8 +108,8 @@ The system is organized into a **5-tier decoupled architecture**, separating pre
 
 1. **Presentation Tier:** Hosts the dual-view web experience (Fast-Access Dashboard and Streaming Conversational Assistant) paired with a client-side **Bilingual Deterministic Intent Router (FR-16)** that classifies incoming natural language queries into either direct widget or agent paths.
 2. **API Gateway & Security Tier (Fastify):** Enforces zero-trust perimeter security, verifies JWTs issued by a local mock SSO authority, strips raw credentials to ensure 100% token isolation, enforces per-identity sliding-window rate limiting (FR-07, FR-08), and injects verified internal identity headers (`X-Authenticated-Student-Id`, `X-Authenticated-User-Role`).
-3. **AI Agent & MCP Client Tier:** Orchestrates multi-step reasoning plans using Google Gemini (behind a Provider Adapter), applies an in-memory regex pipeline to scrub student Personally Identifiable Information (PII) before external prompt dispatch (FR-14), and invokes MCP tools via standardized JSON-RPC envelopes (FR-13).
-4. **MCP Server Core Middleware (Node.js & TypeScript):** The central stateless coordination engine developed by Murat. It implements the Model Context Protocol specification over stdio, legacy HTTP+SSE (`SSEServerTransport`), and direct JSON-RPC HTTP transports (with true Streamable HTTP transport planned for Phase 3) (FR-01, FR-02), registers four strictly validated tools, executes input validation via Zod schemas, enforces perimeter authorization context, and coordinates multi-tiered caching (FR-09), stale-if-error fallback (FR-10), and circuit breaking (FR-11).
+3. **AI Agent Tier:** Orchestrates multi-step reasoning plans using Google Gemini (behind a Provider Adapter), applies an in-memory regex pipeline to scrub student Personally Identifiable Information (PII) before external prompt dispatch (FR-14), and executes the four tools through the same `ToolDispatcher` that serves MCP requests, in the same process (FR-13).
+4. **MCP Server Core Middleware (Node.js & TypeScript):** The central stateless coordination engine developed by Murat. It implements the Model Context Protocol specification over stdio, legacy HTTP+SSE (`SSEServerTransport`), and direct JSON-RPC HTTP transports (the official Streamable HTTP transport is not implemented) (FR-01, FR-02), registers four strictly validated tools, executes input validation via Zod schemas, enforces perimeter authorization context, and coordinates multi-tiered caching (FR-09), stale-if-error fallback (FR-10), and circuit breaking (FR-11).
 5. **Connector Integration Tier (`ICampusConnector`):** Implements pluggable data adapters developed by Arda. Each connector implements a unified interface supporting both live scraping/APIs and deterministic synthetic mock fixtures (FR-12) for air-gapped automated testing.
 
 #### Implementation Maturity Separation
@@ -147,7 +149,7 @@ To ensure absolute engineering transparency, the system architecture distinguish
 The architecture supports two distinct execution paths based on query complexity:
 
 - **Path A: Direct Fast-Path (`DIRECT_WIDGET`):** Simple, single-domain queries (e.g., *"yemekte ne var"*, *"next ring to metro"*, *"library floor 2 occupancy"*) contain no conjunctions or inter-service dependencies. The client-side intent router identifies the target service and bypasses the AI Agent tier entirely, dispatching a direct query to the MCP tool endpoint through the gateway. Responses resolve directly from cache, consuming zero LLM tokens and comfortably satisfying the overall P95 < 250 ms (target) response time requirement (NFR-01).
-- **Path B: Agentic Orchestration Path (`LLM_AGENT`):** Compound, multi-service, or ambiguous inquiries (e.g., *"Can I eat lunch and catch the ring after my morning lecture?"*) are routed to the AI Agent. The agent extracts temporal constraints, plans multiple tool invocations (`get_course_schedule` → `get_cafeteria_menu` → `get_shuttle_schedule`), invokes the MCP Server via `tools/call`, and synthesizes a unified Markdown response with live execution telemetry badges.
+- **Path B: Agentic Orchestration Path (`LLM_AGENT`):** Compound, multi-service, or ambiguous inquiries (e.g., *"Can I eat lunch and catch the ring after my morning lecture?"*) are routed to the AI Agent. The agent extracts temporal constraints, plans multiple tool invocations (`get_course_schedule` → `get_cafeteria_menu` → `get_shuttle_schedule`), executes the tools through the `ToolDispatcher` in the MCP server process, and synthesizes a unified Markdown response with live execution telemetry badges.
 
 ```mermaid
 flowchart TD
@@ -205,7 +207,7 @@ flowchart TD
     Rewrite -->|"Same-origin /api/v1/* (no CORS)"| Gateway
     Gateway -->|"Proxied Auth Context (X-Authenticated-*)"| Agent
     Gateway -->|"Direct Fast-Path Tool Invocations"| MCPServer
-    Agent -->|"Standardized tools/call Envelopes"| MCPServer
+    Agent -->|"In-process tool calls"| Dispatcher
 ```
 
 ### 1.3 Technology Stack
@@ -1339,7 +1341,7 @@ sequenceDiagram
 
 ### 3.7 Final Demonstration Obligations
 
-Assignment 2 establishes these four use cases as the immutable demonstration contract for final project closure. The Project Plan (Assignment 1) **estimated** that closure for 15 January 2027; the implementation, the acceptance tests (all four passed, Test Results Report v1.1) and the demo were completed earlier, so the timeline will be corrected in the next Project Plan update. All four workflows are demonstrated in a **recorded demo video** (no live or oral session), submitted by **5 December 2026**, under both nominal conditions and simulated fault scenarios (stale cache fallback, network disconnection, and invalid parameter rejection).
+Assignment 2 establishes these four use cases as the immutable demonstration contract for final project closure. The Project Plan of Assignment 1 estimated that closure for 15 January 2027; [Project Plan](Project_Plan_Document.md) Version 1.1 moved it to **5 December 2026** (deviation D9). All four workflows are demonstrated in a **recorded demo video** (no live or oral session), submitted by **5 December 2026**, under both nominal conditions and simulated fault scenarios (stale cache fallback, network disconnection, and invalid parameter rejection).
 
 ---
 
