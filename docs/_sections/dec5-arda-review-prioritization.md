@@ -5,7 +5,7 @@
 | **Author** | **Arda Çelik** (241101065) — `@ardacelik11` |
 | **Purpose** | Demo item 10 "review feedback prioritization (effort estimate and cost)"; input for the Delta Design & Implementation Report (`D-07`, Yunus Emre Biçer) and the selection of the Delta improvement (`D-06`) |
 | **Basis** | `dev` @ `5d1d47a` (30 Nov 2026); Acceptance Tests §7, Test Results Report v1.2 §2.4 and §3.2, QA Plan v1.8, handovers, Design Document §2.2 and §4, Project Plan v1.1 §10, connector benchmark of 30 Nov 2026 |
-| **Version / Date** | 1.0, 30 November 2026 |
+| **Version / Date** | 1.0, 1 December 2026 |
 
 > **Integration note:** Yunus Emre Biçer's Delta Report (`docs/Delta_Design_and_Implementation_Report.md`) refers to
 > this file for the list of findings and the selection. The selected code change (§5) is handed to Yunus as the owner
@@ -24,7 +24,7 @@ We did **not** receive written review feedback from the instructor or the TA. Th
 | S2 — Acceptance Tests §7 and Test Results Report §3.2 | Requirement gaps that are outside the acceptance decision |
 | S3 — Pull request reviews #14, #17, #21, #29, #31, #33, #42, #43 | Points that were still open after merge and were written into the handovers or design documents. Comments resolved inside a PR before merge are not repeated here. For #14, #29, #33, #42 and #43 no open point remained in the repository documentation |
 | S4 — FR-16 router measurement (PR #15, commit `acc24a6`, Design §2.2) | Found and fixed during PA3 |
-| S5 — Technical Analysis Report work (Arda Çelik, 30 Nov) | Checking the two technology comparisons against code and evidence; connector benchmark `docs/assignment3/evidence/connectors/connector-benchmark.txt` |
+| S5 — Technical Analysis Report work (Arda Çelik, 30 Nov – 1 Dec) | Checking the two technology comparisons against code and evidence; connector benchmark `docs/assignment3/evidence/connectors/connector-benchmark.txt`; `npm audit --omit=dev` on `dev` (1 Dec) |
 
 ## 2. Findings
 
@@ -43,6 +43,7 @@ We did **not** receive written review feedback from the instructor or the TA. Th
 | **RV-11** | S5 (benchmark B-3) | Concurrent cache misses for the same key are not combined: 5 parallel callers on an empty cache made 5 upstream calls for one menu | FR-09, NFR-02 | `ResilientConnectorExecutor` | Open |
 | **RV-12** | S2 (TRR §2.4) | NFR-01 / NFR-02 were measured with a 500-request burst, not the 5-minute / 30-minute runs the requirements describe | NFR-01, NFR-02 | test process | Open |
 | **RV-13** | S5 (`arda-data-quality.md` §3, LG-01) | Hashed student ID in cache keys is an unkeyed SHA-256 prefix of a low-entropy ID (pseudonymisation only) | FR-06, NFR-05 | `packages/connectors/src/cache/cacheKeys.ts` | Open |
+| **RV-15** | S5 (`npm audit --omit=dev`, `dev` @ `3a4b775`, 1 Dec) | 5 known vulnerabilities in production dependencies (1 critical, 4 high). Most relevant: `fastify` 4.29.1 in the internet-facing gateway (9 advisories, incl. an authentication bypass with malformed URLs and a validation bypass); Fastify 4 has been out of support since 30 Jun 2025. `zod` 3.25.76 (memory use on large inputs). The critical one (`cross-spawn`, indirect) affects Windows only, so its risk in our Linux containers is low. Fix for `fastify` and `zod` = new major versions | NFR-05, FR-07, FR-01 | `apps/api-gateway`, `apps/mcp-server`, `package-lock.json` | Open |
 | **RV-14** | S1 | Documentation gaps for the 5 December closure (HL→DT mapping, constraints, SAD and architecture style, component/class diagrams, AI model comparison, future trends, Technical Analysis Report, Gantt and sprint plan, versions) | — | documents | In progress as Sprint 4 tasks (Project Plan §13.4); not part of the Delta selection |
 
 ## 3. Estimation method
@@ -95,6 +96,7 @@ visible in the demo, **2** = a *Should* requirement or a missing measurement, **
 | RV-12 | 30-minute + 5-minute runs 1.0 + report 1.0 | 2.0 | 357.46 | 2 | None for code | Not selected: Compose host time before recording; the burst result stays labelled as a burst |
 | RV-13 | keyed hash (HMAC with a secret from env) 1.0 + fixtures and tests 1.0 + review 0.5 | 2.5 | 446.82 | 1 | Medium — changes cache keys used in AT evidence | Not selected: Redis is internal-only; next step after the demo |
 | RV-14 | Sprint 4 tasks of all members | not logged | — | 3 | — | Handled by the Piazza closure plan, not by the Delta |
+| RV-15 | Fastify 5 migration 2.0 + zod 4 check 0.5 + re-run gateway/MCP tests and AT smoke run 1.0 + review 0.5 | 4.0 | 714.92 | 2 | High — breaking upgrade of the gateway two days before the freeze and the recording | Not selected for the Delta; risk accepted for the local demo (no public endpoint, OP-05) and recorded here; **first item after the demo**. The technology comparison template should also check support status |
 
 ## 5. Selection
 
@@ -104,7 +106,7 @@ visible in the demo, **2** = a *Should* requirement or a missing measurement, **
 | Selected documentation change | RV-08 | 0.75 | 134.05 |
 | Done in this sprint (measurement, no product code) | RV-09, RV-10 | 3.0 | 536.19 |
 | **Total for the 5 December demo** | | **5.75** | **1,027.70** |
-| Not selected (RV-02, RV-03, RV-04, RV-05, RV-07, RV-11, RV-12, RV-13) | | 38.0 | 6,791.72 |
+| Not selected (RV-02, RV-03, RV-04, RV-05, RV-07, RV-11, RV-12, RV-13, RV-15) | | 42.0 | 7,506.64 |
 
 **Why RV-01.** It is the only open *Must* item that one person can implement and test before the freeze without
 touching the API contract or the gateway: the dashboard and the chat page already share a hand-over key

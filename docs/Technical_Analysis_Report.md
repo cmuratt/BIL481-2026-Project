@@ -255,7 +255,7 @@ model is less widely known than Express middleware, so the gateway code follows 
 | Requirements | FR-07, FR-08, FR-15, FR-17, FR-19, NFR-01, NFR-05, NFR-08 |
 | Components | `buildGateway`, `authenticateAndTerminateToken`, `createRateLimiterMiddleware`, `forwardToolQuery`, `handleChatStream` (`apps/api-gateway/src/`) |
 | Tests / evidence | TC-07 (`jwtAuth.test.ts`), `queryProxy.test.ts`, `rateLimiter.test.ts`, `nfr-e2e-latency-cache-benchmark.txt` |
-| Constraints / risks | DC-03, OP-04 |
+| Constraints / risks | DC-03, OP-04; RV-15 (Fastify 4 out of support) |
 
 ---
 
@@ -274,6 +274,7 @@ model is less widely known than Express middleware, so the gateway code follows 
 | R9 / G2 are a 500-request burst, not the 5-minute (NFR-01) and 30-minute (NFR-02) runs | Requirement wording not fully met | RV-12 (not selected for the demo) |
 | D_cascade (R10) measured at the connector tier only | End-to-end isolation through gateway and MCP HTTP not measured | Stays "not measured" end to end in the QA Plan |
 | No head-to-head Fastify vs. Express measurement | G1 is published, not ours | Would need a runnable Express sample |
+| The TAR-2 criteria did not include support status. Fastify 4 has been out of support since 30 Jun 2025, and `npm audit` (1 Dec) lists gateway advisories whose fix is Fastify 5 | The decision for the framework still holds, the chosen major version does not | RV-15: migration to Fastify 5 after the demo; add "support status, known vulnerabilities, licence" to the comparison criteria |
 | Parallel misses for one key are not combined | More upstream calls right after expiry under burst load | RV-11 |
 | NFR-04 (two MCP instances, 100 users) not load-tested | Sharing shown functionally (R1–R2), not under load | Outside PA3 scope (traceability Matrix A) |
 

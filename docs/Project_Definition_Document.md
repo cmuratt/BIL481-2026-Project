@@ -311,7 +311,7 @@ The concept was refined after the TA's general feedback on project concepts (kee
 | SC-1 | **Partly met.** The four selected use cases pass their acceptance tests; F-2 is incomplete (three of four cards, no card-to-chat action yet) and FR-20 is not implemented | Test Results Report v1.2 §1.2, Acceptance Tests §7 |
 | SC-2 | **Met for a burst** (cached p95 44.41 ms, 20 concurrent users, 500 requests); the 5-minute run was not done | Test Results Report v1.2 §2.4 |
 | SC-3 | **Not measured** (no SUS session) | QA Plan v1.8 §1.2.1 |
-| SC-4 | **Not measured as defined** (10 scripted questions were not run); the one compound acceptance scenario AT-04 passed with real Gemini | Test Results Report v1.2, AT-04 |
+| SC-4 | **Met at agent level: 9 / 10** with real Gemini (1 Dec, run by Murat Can Işık; the gateway and web client were not part of that run). End to end, the compound scenario AT-04 passed | `docs/assignment3/evidence/FR-13/README.md`, AT-04 |
 | SC-5 | **Met in the recorded runs**: 0 student IDs, tokens, keys or PII in the outbound prompts of AT-04 and the Gemini Compose trace | `evidence/AT-04/` |
 | SC-6 | **Partly verified**: the stack starts with `docker compose up` on the QA owner's machine; a fresh-install check by a member who did not write the setup is not recorded | Deployment Plan v1.5 §2.2 |
 | SC-7 | **Assignments on time; effort not verifiable** (hours were not logged) | Project Plan v1.1 §12.3, deviation D7 |
