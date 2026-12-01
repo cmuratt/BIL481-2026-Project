@@ -200,7 +200,7 @@ The four containers, three networks, ports and the external Gemini API are shown
 
 ## 5. Design Decisions
 
-Each decision is recorded with its context, the alternatives, the choice and its consequences.
+Each decision is recorded with its context, the alternatives, the choice and its consequences. The decisions were taken during Assignments 1–3; this record was written retrospectively on 1 December from the requirements, the API contract and the code, and the style comparison in Section 3.2 was written the same way.
 
 | ID | Decision | Main requirements |
 | :--- | :--- | :--- |
