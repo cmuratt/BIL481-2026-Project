@@ -11,7 +11,7 @@
 | **Document Version / Date** | **Version 1.5 (Added UML Deployment Diagram `D-02`, Section-Level Contribution Table & QA Plan v1.8 Sync), 30 November 2026** *(PA3 baseline v1.4 preserved at `pa3-final` / `5fcf5a9`)* |
 | **Repository Filepath** | `docs/assignment3/Deployment_Plan.md` |
 | **Verified Base Commit SHA** | `dev` @ `2bd45ce` (`PR #48` & `#49` merged) / branch `61af2b038e53738adb089df254c7bc895df6eea3` *(earlier `AT-01..03` & `NFR-01/02` on `13f71d7`)* |
-| **Related Documents** | `docs/assignment3/contracts/API_CONTRACT.md` (v1.1), `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v1.0), `docs/assignment3/Test_Results_Report.md` (v1.2), `docs/QA_Plan.md` (v1.8) |
+| **Related Documents** | `docs/assignment3/contracts/API_CONTRACT.md` (v1.1), `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v1.0), `docs/assignment3/Test_Results_Report.md` (v1.5), `docs/QA_Plan.md` (v1.9), `docs/SAD.md` (v1.1), `docs/Design_Document.md` (SDD v1.7) |
 
 > **Verification Summary (v1.4):** All four containerized services (`redis`, `mcp-server`, `api-gateway`, `web`) in [`compose.yaml`](../../compose.yaml) build cleanly on `node:24-alpine` / `redis:7-alpine`, reach Docker `healthy`, enforce strict `S-06` network isolation (`edge`, `internal: true`, and `mcp-server`-only `egress`), and execute all four official acceptance workflows end-to-end (`AT-01`..`AT-04` **`4 / 4 PASS`**, including `AT-04` Run 2 on Tuesday `2026-11-24T12:10:00+03:00` with `PR #48` Markdown rendering and real Google Gemini via gitignored local `.env`), plus live `--mode=smoke` (`11/11` PASS, [`gateway-live-smoke.txt`](evidence/deployment/gateway-live-smoke.txt)) and the `500`-request `NFR-01`/`NFR-02` benchmark ([`nfr-e2e-latency-cache-benchmark.txt`](evidence/deployment/nfr-e2e-latency-cache-benchmark.txt)).
 
@@ -30,8 +30,20 @@ In compliance with the Project Assignment 3 deliverables specification, contribu
 
 ---
 
+## Contribution Table
+
+| Document Section | Responsible Team Member(s) | Contribution |
+| :--- | :--- | :--- |
+| Header, Contributors, Change Record, TOC | Ahmet Sefa Efendioğlu | Lead ownership, versioning (`v0.1`–`v1.5`), cross-document alignment |
+| 1. Deployment Overview & UML Deployment Diagram (`D-02`) | Ahmet Sefa Efendioğlu | 4-service topology, Mermaid UML Deployment Diagram, runtime inventory, mock boundary |
+| 2. Deployment Process | Ahmet Sefa Efendioğlu; container inputs: Yunus Emre Biçer (`web`), Murat Can Işık (`mcp-server`), Arda Çelik (`redis`) | Local build/test runbook, 4-service Compose procedure, `CONNECTOR_FIXED_NOW` runbook, smoke & benchmark verification |
+| 3. Configuration Plan | Ahmet Sefa Efendioğlu; env specs: Murat Can Işık, Yunus Emre Biçer, Arda Çelik | Environment matrix, secret isolation, `S-06` network boundaries, TTL/rate-limit defaults, known limitations |
+
+---
+
 ## Table of Contents
 
+- [Contribution Table](#contribution-table)
 1. [Document-Specific Task Matrix](#document-specific-task-matrix)
 2. [Deployment Overview](#1-deployment-overview)
    - 2.1 [Service Topology & UML Deployment Diagram (`D-02`)](#11-service-topology--uml-deployment-diagram-d-02)

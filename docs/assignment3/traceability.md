@@ -8,9 +8,9 @@
 | **Assignment** | Project Assignment 3 (Implementation, Deployment & Acceptance) — Updated for 5 December Closure |
 | **Document Version / Date** | **Version 0.7, 1 December 2026** *(PA3 baseline v0.5 preserved at `pa3-final` / `5fcf5a9`)* |
 | **Repository Filepath** | `docs/assignment3/traceability.md` |
-| **State described** | `dev` at `0cac4f6` (1 December 2026: `PR #71`/`#77` Requirements v1.2, `PR #74` `FR-13` benchmark `9/10`, `PR #76` TAR/connector benchmark `RV-09`/`RV-10`, `PR #78` SDD v1.6, `PR #79` SAD v1.0, `PR #80` Delta `D-06` `FR-18` card-to-chat prefill, `PR #81` Delta Report v1.0, `PR #83` PDD v1.2). Acceptance results are taken from [`Test_Results_Report.md`](Test_Results_Report.md) v1.5 |
+| **State described** | `dev` at `1438ad2` (1 December 2026: `PR #71`/`#77`/`#86` Requirements v1.3 & SAD v1.1, `PR #74` `FR-13` benchmark `9/10`, `PR #76` TAR/connector benchmark `RV-09`/`RV-10`, `PR #78`/`#82` SDD v1.7, `PR #80` Delta `D-06` `FR-18` card-to-chat prefill, `PR #81`/`#85` Delta Report v1.1 & Project Plan v1.3, `PR #83` PDD v1.2). Acceptance results are taken from [`Test_Results_Report.md`](Test_Results_Report.md) v1.5 |
 | **Owner** | Murat Can Işık (PA3 M-12); 5 December closure v0.6–v0.7 updates by Ahmet Sefa Efendioğlu; every module owner verifies their own rows |
-| **Related documents** | [`Requirements_Document.md`](../Requirements_Document.md) (v1.2), [`SAD.md`](../SAD.md) (v1.0), [`Design_Document.md`](../Design_Document.md) (SDD v1.6), [`Technical_Analysis_Report.md`](../Technical_Analysis_Report.md) (v1.0), [`Delta_Design_and_Implementation_Report.md`](../Delta_Design_and_Implementation_Report.md) (v1.0), [`QA_Plan.md`](../QA_Plan.md) (v1.9), [`Acceptance_Tests_and_Criteria.md`](Acceptance_Tests_and_Criteria.md) (v1.0), [`Test_Results_Report.md`](Test_Results_Report.md) (v1.5), [`contracts/API_CONTRACT.md`](contracts/API_CONTRACT.md) (API Contract v1.1) |
+| **Related documents** | [`Requirements_Document.md`](../Requirements_Document.md) (v1.3), [`SAD.md`](../SAD.md) (v1.1), [`Design_Document.md`](../Design_Document.md) (SDD v1.7), [`Technical_Analysis_Report.md`](../Technical_Analysis_Report.md) (v1.0), [`Delta_Design_and_Implementation_Report.md`](../Delta_Design_and_Implementation_Report.md) (v1.1), [`QA_Plan.md`](../QA_Plan.md) (v1.9), [`Acceptance_Tests_and_Criteria.md`](Acceptance_Tests_and_Criteria.md) (v1.0), [`Test_Results_Report.md`](Test_Results_Report.md) (v1.5), [`contracts/API_CONTRACT.md`](contracts/API_CONTRACT.md) (API Contract v1.1) |
 
 ## Contributors
 
@@ -81,7 +81,7 @@ Two matrices are kept, as requested by the course (Piazza):
 
 ## 2. Matrix A — Requirement → Design Component → Code
 
-Design sections refer to [`Design_Document.md`](../Design_Document.md) (SDD v1.6, incl. §2.5 UML & §2.6 Design Patterns) and system-level component boundaries in [`SAD.md`](../SAD.md) (v1.0 §4.2). Code paths are relative to the repository root. High-level parent IDs follow [`Requirements_Document.md`](../Requirements_Document.md) v1.2 §4.1 (secondary links shown in parentheses).
+Design sections refer to [`Design_Document.md`](../Design_Document.md) (SDD v1.7, incl. §2.5 UML & §2.6 Design Patterns) and system-level component boundaries in [`SAD.md`](../SAD.md) (v1.1 §4.2). Code paths are relative to the repository root. High-level parent IDs follow [`Requirements_Document.md`](../Requirements_Document.md) v1.3 §4.1 (secondary links shown in parentheses).
 
 ### 2.1 Functional requirements
 

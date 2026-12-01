@@ -11,7 +11,7 @@
 | **Contributors to this Document** | **Ahmet Sefa Efendioğlu** (Lead Author, QA Strategy, Metrics, Standards, Risk Mapping, Test Cases, V&V Alignment, Bug Tracking), **Murat Can Işık** (MCP & Agent Test Alignment), **Yunus Emre Biçer** (Frontend, Usability & AT Test Alignment), **Arda Çelik** (Connector & Reliability Test Alignment) |
 | **Document Version / Date** | **Version 1.9 (Delta `PR #80` `FR-18` Card-to-Chat Sync, `RV-10` Connector-Tier `D_cascade` & `385`-Test Suite Update), 1 December 2026** *(PA3 baseline v1.7 preserved at `pa3-final` / `5fcf5a9`; PA2 baseline v1.0: 15 November 2026)* |
 | **Repository Filepath** | `docs/QA_Plan.md` |
-| **Related Documents** | `docs/Requirements_Document.md` (v1.2), `docs/Project_Plan_Document.md` (v1.2), `docs/SAD.md` (v1.0), `docs/Design_Document.md` (SDD v1.6), `docs/Technical_Analysis_Report.md` (v1.0), `docs/Delta_Design_and_Implementation_Report.md` (v1.0), `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v1.0), `docs/assignment3/Deployment_Plan.md` (v1.5), `docs/assignment3/Test_Results_Report.md` (v1.5), `docs/assignment3/traceability.md` (v0.7) |
+| **Related Documents** | `docs/Requirements_Document.md` (v1.3), `docs/Project_Plan_Document.md` (v1.3), `docs/SAD.md` (v1.1), `docs/Design_Document.md` (SDD v1.7), `docs/Technical_Analysis_Report.md` (v1.0), `docs/Delta_Design_and_Implementation_Report.md` (v1.1), `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v1.0), `docs/assignment3/Deployment_Plan.md` (v1.5), `docs/assignment3/Test_Results_Report.md` (v1.5), `docs/assignment3/traceability.md` (v0.7) |
 
 ---
 
