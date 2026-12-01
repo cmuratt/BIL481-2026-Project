@@ -137,7 +137,7 @@ A Redis Cluster was not considered (removed from scope in Project Definition §1
 | R6 | Tool handler as `CACHE_HIT`, p95 / p99 | Map **0.005 / 0.013 ms**; Redis **0.096 / 0.131 ms** | B-1b, 5,000 samples |
 | R7 | Extra cost of Redis at p95 on the handler path | **+0.090 ms** = 0.04 % of the 250 ms NFR-01 budget | B-1 |
 | R8 | Hit ratio, dashboard pattern simulated at the connector tier | **98.7 %** (3,554 / 3,600), handler p95 0.16 ms | Linux dev env, real Redis, 20 Nov — `evidence/connectors/connector-tier-real-redis.txt` A-09 |
-| R9 | Hit ratio and cached latency end to end (gateway → MCP → Redis), 500-request burst | **99.4 %** (497 hits, 3 live); cached **p95 44.41 ms** | Compose stack, 22 Nov — `evidence/deployment/nfr-e2e-latency-cache-benchmark.txt` (TRR v1.2 §2.4) |
+| R9 | Hit ratio and cached latency end to end (gateway → MCP → Redis), 500-request burst | **99.4 %** (497 hits, 3 live); cached **p95 44.41 ms** | Compose stack, 22 Nov — `evidence/deployment/nfr-e2e-latency-cache-benchmark.txt` (TRR v1.5 §2.4) |
 | R10 | Healthy tools' p95 with a hanging cafeteria upstream (D_cascade) | baseline 1.085 ms, fault 1.101 ms → **1.4 %** (target ≤ 10 %); round-to-round spread larger than the difference | B-3, 3 rounds × 10 s, 20 + 5 callers |
 
 **Qualitative results** (unchanged from the Assignment 2 comparison)
