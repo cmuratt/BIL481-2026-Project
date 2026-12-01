@@ -5,7 +5,7 @@ import { createAppChatClient } from '@/lib/chat/appClient';
 import { MAX_MESSAGE_LENGTH } from '@/lib/chat/chatStreamClient';
 import { conversationReducer, isTurnOpen, type ConversationTurn } from '@/lib/chat/conversation';
 import { endsSession } from '@/lib/chat/presentation';
-import { PENDING_CHAT_MESSAGE_KEY } from '../QueryBox';
+import { takePendingChatMessage } from '@/lib/chat/pendingMessage';
 import { ChatTurnView } from './ChatTurnView';
 import styles from './chat.module.css';
 
@@ -35,17 +35,11 @@ export function ChatView({
   const logRef = useRef<HTMLOListElement>(null);
   const busy = isTurnOpen(turns[turns.length - 1]);
 
-  // A compound question typed on the dashboard is handed over as a draft (not sent automatically).
+  // A question from the dashboard (query box or a card's "Asistana sor" link) is handed over
+  // as a draft, not sent automatically.
   useEffect(() => {
-    try {
-      const pending = window.sessionStorage.getItem(PENDING_CHAT_MESSAGE_KEY);
-      if (pending) {
-        setDraft(pending.slice(0, MAX_MESSAGE_LENGTH));
-        window.sessionStorage.removeItem(PENDING_CHAT_MESSAGE_KEY);
-      }
-    } catch {
-      // Storage unavailable: nothing to prefill.
-    }
+    const pending = takePendingChatMessage();
+    if (pending) setDraft(pending);
   }, []);
 
   // Stop a running answer when the page is left.

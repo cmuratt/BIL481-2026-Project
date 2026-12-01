@@ -8,10 +8,8 @@ import {
   type DirectIntent,
   type StudentQueryRoute,
 } from '@/router/routeStudentQuery';
+import { savePendingChatMessage } from '@/lib/chat/pendingMessage';
 import styles from './QueryBox.module.css';
-
-/** sessionStorage key the assistant page reads to prefill an agent question (task Y-07). */
-export const PENDING_CHAT_MESSAGE_KEY = 'campus.pendingChatMessage';
 
 const INTENT_LABELS: Record<DirectIntent, string> = {
   CAFETERIA: 'Yemekhane menüsü',
@@ -60,11 +58,8 @@ export function QueryBox({ onDirectIntent }: QueryBoxProps) {
     }
 
     if (result.reason !== 'EMPTY_QUERY') {
-      try {
-        window.sessionStorage.setItem(PENDING_CHAT_MESSAGE_KEY, query.trim());
-      } catch {
-        // Storage can be unavailable (private mode); the user can retype the question.
-      }
+      // If storage is unavailable (private mode), the user can retype the question.
+      savePendingChatMessage(query);
     }
   }
 
