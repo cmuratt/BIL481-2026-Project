@@ -4,7 +4,7 @@
 **Project:** Model Context Protocol (MCP) Based Campus Data Orchestrator  
 **Official Short Title:** Campus Data Orchestrator  
 **Team:** Group-ASYM  
-**Document version / date:** Version 1.2 (Sprint 4 updated with the demo video tasks), 30 November 2026. Version 1.1 (schedule update: actual timeline, Gantt chart and Sprint Plan, PR #65) and Version 1.0 (Assignment 1 final deliverable, 1 November 2026, PR #3) are preserved in the Git history; see the [Change Record](#change-record).  
+**Document version / date:** Version 1.3 (Sprint 4 task status as of 1 December), 1 December 2026. Version 1.2 (Sprint 4 updated with the demo video tasks, PR #68), Version 1.1 (schedule update: actual timeline, Gantt chart and Sprint Plan, PR #65) and Version 1.0 (Assignment 1 final deliverable, 1 November 2026, PR #3) are preserved in the Git history; see the [Change Record](#change-record).  
 **Initial assignment due date:** 1 November 2026, 23:59 (Türkiye time)  
 **Project closure:** 5 December 2026 (revised in Version 1.1; the Version 1.0 baseline estimated 15 January 2027 — see [Section 12](#12-schedule-update-actual-timeline-and-gantt-chart))
 
@@ -19,18 +19,19 @@
 | 1.0 | 01/11/2026 | Initial document | Assignment 1 final deliverable: scope, organization, baseline timeline, resources, risks, communication, change management, budget, effort estimation and task assignment (PR #3) | Yunus Emre Biçer |
 | 1.1 | 30/11/2026 | Header, Change Record, Contribution Table, Table of Contents, Section 4 (note), Sections 12–14 | Added the actual timeline, a Gantt chart with owners, dependencies, milestones and planned-versus-actual deviations (Section 12) and a Sprint Plan for Sprints 1–4 (Section 13). Project closure revised from 15 January 2027 to 5 December 2026. Former Section 12 (task matrix) moved to Section 14 with a section-level Contribution Table. Sections 1–11 keep their Version 1.0 baseline content. | Yunus Emre Biçer |
 | 1.2 | 30/11/2026 | Header, Change Record, Contribution Table, Section 12 (D6), Section 13 (summary, 13.4), Section 14 | Sprint 4 updated with the tasks of the team's demo video task guide (design patterns D-01, deployment UML D-02, quality table D-03, bug table D-04, review prioritization D-05, Delta improvement and report D-06/D-07), the 3 December code freeze and the course's demo requirements (15 minutes, every member speaks, link e-mailed to the instructor and the TA). Status of the tasks delivered on 30 November recorded (PR #65, #66, #67). | Yunus Emre Biçer |
+| 1.3 | 01/12/2026 | Header, Change Record, Contribution Table, Section 13.4, Section 14 | Sprint 4 task status updated from the merged pull requests of 30 November – 1 December (PR #65 – #84) with the current document versions; recording tool of the demo video recorded. | Yunus Emre Biçer |
 
 ## Contribution Table
 
 | Document Section | Responsible Team Member(s) | Contribution |
 |---|---|---|
-| Header, Change Record, Contribution Table | Yunus Emre Biçer | Version 1.0 preparation; Version 1.1 and 1.2 versioning records |
+| Header, Change Record, Contribution Table | Yunus Emre Biçer | Version 1.0 preparation; Version 1.1 – 1.3 versioning records |
 | 1–3. Scope, Organization, Execution Objectives | Yunus Emre Biçer; review: Ahmet Sefa Efendioğlu | Initial preparation (v1.0) |
 | 4. Key Phases, Timeline, and Milestones | Yunus Emre Biçer; review: Ahmet Sefa Efendioğlu | Baseline timeline (v1.0); pointer to the actual schedule (v1.1) |
 | 5–9. Resources, Risks, Communication, Change Management, Budget | Yunus Emre Biçer; review: Arda Çelik | Initial preparation (v1.0) |
 | 10–11. Effort Estimation, Task Assignment Matrix | Yunus Emre Biçer; review: Murat Can Işık | Initial preparation and FR/NFR alignment (v1.0) |
 | 12. Schedule Update and Gantt Chart | Yunus Emre Biçer | Actual timeline from the Git/PR history, Gantt chart, deviation analysis (v1.1) |
-| 13. Sprint Plan | Yunus Emre Biçer; task status from all members' PRs | Sprint goals, tasks, planned versus actual, retrospectives (v1.1); Sprint 4 demo video tasks (v1.2) |
+| 13. Sprint Plan | Yunus Emre Biçer; task status from all members' PRs | Sprint goals, tasks, planned versus actual, retrospectives (v1.1); Sprint 4 demo video tasks (v1.2); Sprint 4 status (v1.3) |
 | 14. Document-Specific Task Matrix | Yunus Emre Biçer, Ahmet Sefa Efendioğlu | Authoring and review records (v1.0, v1.1) |
 
 ## Table of Contents
@@ -457,20 +458,20 @@ Tasks come from two team guides: the 5 December closure guide (Piazza documentat
 
 | Task | Related requirements / item | Owner | Expected deliverable | Due | Status |
 |---|---|---|---|---|---|
-| Actual timeline, Gantt chart, Sprint Plan; Project Plan v1.1 – v1.2 | Project management | Yunus | This document (Sections 12–13) | 3 Dec | In progress (v1.1 merged 30 Nov, PR #65) |
-| Web client component and class diagrams for the SDD | FR-15 – FR-19 | Yunus | `docs/_sections/dec5-yunus-uml.md` | 2 Dec | Done (30 Nov, PR #65; awaiting SDD integration) |
-| Future technology trends draft for the SAD | Architecture | Yunus | `docs/_sections/dec5-yunus-future.md` | 2 Dec | Done (30 Nov, PR #65; awaiting SAD integration) |
-| High-level to detailed requirement mapping; Requirements v1.1 | FR-01 – FR-20, NFR-01 – NFR-09 | Murat | `docs/Requirements_Document.md` | 3 Dec | Planned |
-| Software Architecture Document; SDD integration of all UML sections and one "Design Patterns" section (D-01) | Architecture, design decisions | Murat | `docs/SAD.md`, `docs/Design_Document.md` | 4 Dec | Planned |
-| Requirement and design constraints; Project Definition v1.1; Technical Analysis Report | Constraints, data, FR-09, NFR-01 | Arda | `docs/_sections/dec5-arda-constraints.md`, `docs/Project_Definition_Document.md`, `docs/Technical_Analysis_Report.md` | 3 Dec | Planned |
-| QA Plan v1.8 with a test-case column in the quality table (quality factor → criterion and metric → requirement → test case → measured value, D-03); traceability update; document compliance audit | NFR-01 – NFR-09, V&V | Sefa | `docs/QA_Plan.md`, `docs/assignment3/traceability.md` | 4 Dec | QA Plan v1.8 done (30 Nov, PR #66); traceability update and audit planned |
-| Module component and class diagrams, each with at least one design pattern shown in a class and a sequence diagram (D-01) | Per module | All | `docs/_sections/dec5-<name>-uml.md` | 2 Dec | Sefa: done (30 Nov, PR #66). Yunus: diagrams done (PR #65), pattern in review (PR #67). Murat, Arda: planned |
+| Actual timeline, Gantt chart, Sprint Plan; Project Plan v1.1 – v1.3 | Project management | Yunus | This document (Sections 12–13) | 3 Dec | In progress: v1.1 (PR #65), v1.2 (PR #68) and v1.3 done; planned versus actual on 5 Dec |
+| Web client component and class diagrams for the SDD | FR-15 – FR-19 | Yunus | `docs/_sections/dec5-yunus-uml.md` | 2 Dec | Done (30 Nov, PR #65; integrated in SDD v1.6, PR #78) |
+| Future technology trends draft for the SAD | Architecture | Yunus | `docs/_sections/dec5-yunus-future.md` | 2 Dec | Done (30 Nov, PR #65; integrated in SAD v1.0 §8, PR #79) |
+| High-level to detailed requirement mapping; Requirements v1.1 – v1.2 | FR-01 – FR-20, NFR-01 – NFR-09 | Murat | `docs/Requirements_Document.md` | 3 Dec | Done (1 Dec): Requirements v1.1, HL_FR / HL_NFR mapping (PR #71); v1.2, Constraints §8 (PR #77) |
+| Software Architecture Document; SDD integration of all UML sections and one "Design Patterns" section (D-01) | Architecture, design decisions | Murat | `docs/SAD.md`, `docs/Design_Document.md` | 4 Dec | Done (1 Dec): SAD v1.0 (PR #79); SDD v1.6 with all module UML and §2.6 Design Patterns (PR #78), v1.7 (PR #82) |
+| Requirement and design constraints; Project Definition v1.1 – v1.2; Technical Analysis Report | Constraints, data, FR-09, NFR-01 | Arda | `docs/_sections/dec5-arda-constraints.md`, `docs/Project_Definition_Document.md`, `docs/Technical_Analysis_Report.md` | 3 Dec | Done (1 Dec): constraints handoff, Project Definition v1.1 and Technical Analysis Report v1.0 (PR #76); Project Definition v1.2 (PR #83); constraints integrated in Requirements v1.2 §8 (PR #77) |
+| QA Plan v1.8 – v1.9 with a test-case column in the quality table (quality factor → criterion and metric → requirement → test case → measured value, D-03); traceability update; document compliance audit | NFR-01 – NFR-09, V&V | Sefa | `docs/QA_Plan.md`, `docs/assignment3/traceability.md` | 4 Dec | QA Plan v1.8 (PR #66) and v1.9 (PR #84) done; traceability v0.6 (PR #75) and v0.7 (PR #84) done; compliance audit planned (4 Dec) |
+| Module component and class diagrams, each with at least one design pattern shown in a class and a sequence diagram (D-01) | Per module | All | `docs/_sections/dec5-<name>-uml.md` | 2 Dec | Done: Yunus (PR #65, #67), Sefa (PR #66), Murat (PR #73), Arda (PR #76); integrated in SDD v1.6 §2.5 – §2.6 (PR #78) |
 | UML deployment diagram: four containers, three networks, ports, external Gemini API (D-02) | NFR-05, deployment | Sefa | `docs/assignment3/Deployment_Plan.md` | 3 Dec | Done (30 Nov, PR #66) |
-| Identified and resolved bugs table: bug, where found, severity, fix PR, verification and result (D-04) | Testing | Sefa (compiles); all members send their rows by 2 Dec | `docs/assignment3/Test_Results_Report.md` | 4 Dec | Planned |
-| Review findings and their prioritization with effort and cost estimates; selection of the Delta improvement (D-05). No written instructor or TA feedback was received, so internal review findings are used, and this is stated | Review findings (audit, acceptance test gaps, PR reviews) | Arda | `docs/_sections/dec5-arda-review-prioritization.md` | 2 Dec | Planned |
-| Delta improvement: implement and test the improvement selected in D-05 (candidate named in the guide: FR-18, a dashboard card fills its example question into the chat input) (D-06) | Selected in D-05 | Yunus | Code and test PR to `dev` | 3 Dec, code freeze 23:59 | Planned |
-| Delta Design and Implementation Report: architecture and design decisions, effect on quality factors, metrics, requirements and test cases, design patterns, traceability (D-07) | Selected in D-05; Piazza closure changes | Yunus | `docs/Delta_Design_and_Implementation_Report.md` | 4 Dec | Planned |
-| Record the demo video required by the course: at most 15 minutes, every member speaks; SDLC phases, traceability, a scenario on the running four-service Docker Compose stack (UC-04 with Gemini; UC-01 – UC-03 as the fallback if Gemini is unavailable, stated in the video), design patterns, quality and test evidence, bug table, review prioritization, Delta report, each member's commits and task matrix | UC-01 – UC-04 | Coordination (recording tool, recording, editing, upload, e-mail): Yunus; every member presents their part | Video link e-mailed to the instructor and the TA, and added to `README.md` | 4 Dec rehearsal; 5 Dec recording and submission | Not started |
+| Identified and resolved bugs table: bug, where found, severity, fix PR, verification and result (D-04) | Testing | Sefa (compiles); all members send their rows by 2 Dec | `docs/assignment3/Test_Results_Report.md` | 4 Dec | Done: Test Results Report v1.3 – v1.5 (PR #69, #72, #75, #84); rows from all four module owners |
+| Review findings and their prioritization with effort and cost estimates; selection of the Delta improvement (D-05). No written instructor or TA feedback was received, so internal review findings are used, and this is stated | Review findings (audit, acceptance test gaps, PR reviews) | Arda | `docs/_sections/dec5-arda-review-prioritization.md` | 2 Dec | Done (1 Dec, PR #76): 15 findings; RV-01 selected for the Delta, RV-08 as the documentation change (done, PR #84) |
+| Delta improvement: implement and test the improvement selected in D-05 (selected: RV-01, FR-18, a dashboard card fills a related question into the chat input) (D-06) | Selected in D-05 | Yunus | Code and test PR to `dev` | 3 Dec, code freeze 23:59 | Done (1 Dec, PR #80), before the code freeze |
+| Delta Design and Implementation Report: architecture and design decisions, effect on quality factors, metrics, requirements and test cases, design patterns, traceability (D-07) | Selected in D-05; Piazza closure changes | Yunus | `docs/Delta_Design_and_Implementation_Report.md` | 4 Dec | Done: v1.0 (1 Dec, PR #81), v1.1 with the closed follow-ups |
+| Record the demo video required by the course: at most 15 minutes, every member speaks; SDLC phases, traceability, a scenario on the running four-service Docker Compose stack (UC-04 with Gemini; UC-01 – UC-03 as the fallback if Gemini is unavailable, stated in the video), design patterns, quality and test evidence, bug table, review prioritization, Delta report, each member's commits and task matrix | UC-01 – UC-04 | Coordination (recording tool, recording, editing, upload, e-mail): Yunus; every member presents their part | Video link e-mailed to the instructor and the TA, and added to `README.md` | 4 Dec rehearsal; 5 Dec recording and submission | Not started; recording tool: Google Meet recording on Yunus's account (checked 1 Dec) |
 | Closure evaluation: final requirement status table (completed / partial / not implemented / not verified), open backlog, lessons learned (WP7) | All FR/NFR (Section 11.2 testing plan) | Sefa; all | `docs/assignment3/piazza/sefa-dec5-closure.md` | 5 Dec | Planned |
 | Final `dev` to `main` merge | — | Murat | `main` | 5 Dec | Planned |
 
@@ -499,7 +500,8 @@ The following task matrix details the specific tasks executed by the team member
 |---|---|---|:---:|:---:|
 | Compile the actual timeline, work packages, milestones and deviations from the PR history (Section 12) | Yunus Emre Biçer | Ahmet Sefa Efendioğlu (compliance audit, 4 Dec) | Not recorded | In review |
 | Write the Sprint Plan for Sprints 1–4 (Section 13) | Yunus Emre Biçer | Ahmet Sefa Efendioğlu (compliance audit, 4 Dec) | Not recorded | In review |
-| Update Sprint 4 with the demo video tasks and the code freeze (Version 1.2) | Yunus Emre Biçer | Murat Can Işık (author of the demo video task guide) | Not recorded | In review |
+| Update Sprint 4 with the demo video tasks and the code freeze (Version 1.2) | Yunus Emre Biçer | Murat Can Işık (author of the demo video task guide) | Not recorded | Completed |
+| Update the Sprint 4 task status from the merged pull requests (Version 1.3) | Yunus Emre Biçer | Ahmet Sefa Efendioğlu (compliance audit, 4 Dec) | Not recorded | In review |
 | Add Change Record and Contribution Table; update header and table of contents | Yunus Emre Biçer | Ahmet Sefa Efendioğlu (compliance audit, 4 Dec) | Not recorded | In review |
 
 *Effort for Version 1.1 was not time-logged (see deviation D7), so no hours are reported.*

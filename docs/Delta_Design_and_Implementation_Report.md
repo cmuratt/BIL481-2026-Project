@@ -8,10 +8,10 @@
 | **Deliverable** | 5 December 2026 closure and demo video: "Delta Design and Implementation Report" (demo video task guide, task `D-07`) |
 | **Group Name** | Group-ASYM |
 | **Document Lead & Author** | **Yunus Emre Biçer** (241101009) — `@YunusEmre113` |
-| **Document Version / Date** | **Version 1.0, 1 December 2026** — see [Change Record](#change-record) |
+| **Document Version / Date** | **Version 1.1, 1 December 2026** (Version 1.0, 1 December 2026: first version, PR #81) — see [Change Record](#change-record) |
 | **Repository Filepath** | `docs/Delta_Design_and_Implementation_Report.md` |
-| **Related Documents** | Review findings and prioritization [`_sections/dec5-arda-review-prioritization.md`](_sections/dec5-arda-review-prioritization.md) (`D-05`), [`Requirements_Document.md`](Requirements_Document.md) (FR-18), [`QA_Plan.md`](QA_Plan.md) (v1.8), [`assignment3/Acceptance_Tests_and_Criteria.md`](assignment3/Acceptance_Tests_and_Criteria.md) (§7), [`_sections/dec5-yunus-uml.md`](_sections/dec5-yunus-uml.md) (web UML), [`Project_Plan_Document.md`](Project_Plan_Document.md) (§13.4) |
-| **Basis** | `dev` @ `3dc484c` (1 December 2026), which includes the Delta change (PR #80, commits `ba2cba9`, `7029009`) |
+| **Related Documents** | Review findings and prioritization [`_sections/dec5-arda-review-prioritization.md`](_sections/dec5-arda-review-prioritization.md) (`D-05`), [`Requirements_Document.md`](Requirements_Document.md) (FR-18), [`QA_Plan.md`](QA_Plan.md) (v1.9), [`assignment3/Acceptance_Tests_and_Criteria.md`](assignment3/Acceptance_Tests_and_Criteria.md) (§7), [`_sections/dec5-yunus-uml.md`](_sections/dec5-yunus-uml.md) (web UML), [`Project_Plan_Document.md`](Project_Plan_Document.md) (§13.4) |
+| **Basis** | `dev` @ `c1813a7` (1 December 2026), which includes the Delta change (PR #80, commits `ba2cba9`, `7029009`) and the follow-up updates of the other documents (PR #82, #83, #84) |
 
 > **Source of the review findings.** The team did **not** receive written review feedback from the instructor or the teaching assistant. This report therefore works from **internal review findings**: the 5 December closure audit (30 November), the gaps recorded in the Acceptance Tests and the Test Results Report, open points from pull request reviews, and the Technical Analysis Report work. The list and its prioritization are in Arda Çelik's `D-05` file; this report summarizes them and does not repeat them.
 
@@ -20,6 +20,7 @@
 | Version | Date | Updated Section | Description of Changes | Updated By |
 |---|---|---|---|---|
 | 1.0 | 01/12/2026 | Initial document | First version: selected review finding and its implementation (Delta change `D-06`), answers to the five Delta questions, and the 5 December documentation closure summarized as review findings and the changes made for them. | Yunus Emre Biçer |
+| 1.1 | 01/12/2026 | Header, Section 2, Section 4.3, Section 5 | The four follow-ups of Section 5 are closed (PR #82, #83, #84); RV-08 is done (PR #84); QA Plan reference updated to Version 1.9. | Yunus Emre Biçer |
 
 ## Contribution Table
 
@@ -57,7 +58,7 @@ Arda Çelik collected 15 findings (`RV-01` – `RV-15`) from five sources and es
 | Group | Findings | Effort (estimate, person-hours) | Cost (TL) |
 | :--- | :--- | ---: | ---: |
 | Selected code change (Delta, `D-06`) | RV-01: clicking a dashboard card does not put a related question into the chat input (FR-18) | 2.0 | 357.46 |
-| Selected documentation change | RV-08: Fastify vs. Express numbers differ between the comparison README and the Design Document (owner Ahmet Sefa Efendioğlu) | 0.75 | 134.05 |
+| Selected documentation change | RV-08: Fastify vs. Express numbers differ between the comparison README and the Design Document (owner Ahmet Sefa Efendioğlu). **Done** on 1 December: the README now uses the cited benchmark figures (PR #84) | 0.75 | 134.05 |
 | Done in this sprint (measurement, no product code) | RV-09 Redis vs. Map lookup latency; RV-10 cascading-failure index at the connector tier | 3.0 | 536.19 |
 | Fixed earlier in Project Assignment 3 | RV-06: intent router at 82.5 % on unseen queries, fixed in PR #15 | — | — |
 | Not selected | RV-02, RV-03, RV-04, RV-05, RV-07, RV-11, RV-12, RV-13, RV-15 (Section 7) | 42.0 | 7,506.64 |
@@ -122,7 +123,7 @@ Inside the presentation tier, the hand-over from the dashboard to the chat scree
 | NFR-07 | Checked at 375 px: no horizontal scroll; the link is reachable by keyboard and has an accessible name |
 | NFR-01, NFR-02 | No effect: the link makes no gateway or tool request |
 
-**Quality factors and metrics** (QA Plan v1.8 §2):
+**Quality factors and metrics** (QA Plan v1.9 §2):
 
 | Quality factor | Metric | Effect |
 | :--- | :--- | :--- |
@@ -160,14 +161,14 @@ See Section 5: every artifact names the finding (`RV-01`), the task (`D-06`) and
 | Requirement → acceptance status | FR-18 | Acceptance Tests §7, row "clicking a card fills the chat input" (status update, 1 December) |
 | Change → this report | PR #80 | Sections 3–4 |
 
-**Follow-ups for the owners of other documents.** These documents still describe the card click as not implemented or only selected. They belong to other members and are not edited by this change:
+**Follow-ups in the documents of other members.** After PR #80, four documents still described the card click as not implemented or only selected. Their owners updated them on 1 December:
 
-| Document | Place | Owner |
-| :--- | :--- | :--- |
-| `docs/assignment3/traceability.md` | `HL_FR5` / FR-18 rows (Matrix A and B) | Ahmet Sefa Efendioğlu |
-| `docs/QA_Plan.md` | §1.2.1 limitation 3 ("Deferred Scope Outside Validation"), §2 Usability metric row ("card-click autofill not implemented"), §2.4 observed value | Ahmet Sefa Efendioğlu |
-| `docs/Project_Definition_Document.md` | Planned-versus-delivered row of F-2 and the feature set row F-2 ("card-to-chat action not implemented" / "selected for the Delta") | Arda Çelik |
-| `docs/Design_Document.md` (SDD v1.6) | Implementation status row "Clicking a card pre-fills the assistant input" (still "Not implemented") and the dashboard design text, whose example question differs from the implemented ones | Murat Can Işık |
+| Document | Place | Owner | Update |
+| :--- | :--- | :--- | :--- |
+| `docs/assignment3/traceability.md` | `HL_FR5` / FR-18 rows | Ahmet Sefa Efendioğlu | Version 0.7, PR #84 |
+| `docs/QA_Plan.md` | §1.2.1 limitation 3, §2 usability metric row, §2.4 observed value | Ahmet Sefa Efendioğlu | Version 1.9, PR #84 |
+| `docs/Project_Definition_Document.md` | F-2 rows (planned versus delivered, feature set) | Arda Çelik | Version 1.2, PR #83 |
+| `docs/Design_Document.md` | Implementation status row and dashboard design text | Murat Can Işık | Version 1.7, PR #82 |
 
 ## 6. Documentation Closure as Review Findings
 
