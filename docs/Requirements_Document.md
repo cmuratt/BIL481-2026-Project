@@ -10,7 +10,7 @@
 | **Group Members** | Murat Can Işık, Arda Çelik, Yunus Emre Biçer, Ahmet Sefa Efendioğlu |
 | **Document Lead & Primary Author** | **Murat Can Işık** (Requirements Lead & Full-Stack Developer) |
 | **Quality Reviewer & Release Lead** | **Ahmet Sefa Efendioğlu** (QA Lead & Cross-Audit Verification) |
-| **Document Version / Date** | **Version 1.2** (5 December closure), 1 December 2026. Version 1.0: 1 November 2026 |
+| **Document Version / Date** | **Version 1.3** (5 December closure), 1 December 2026. Version 1.0: 1 November 2026 |
 | **Repository Filepath** | `docs/Requirements_Document.md` |
 | **Related Documents** | `docs/Concept Notes.pdf`, `Project_Definition_Document.md`, `Project_Plan_Document.md`, `assignment3/traceability.md` |
 
@@ -25,6 +25,7 @@ The Version 1.0 text is preserved in Git (tag `pa3-final`). Earlier drafts are l
 | **1.0** | 1 Nov 2026 | All | Assignment 1 submission: FR-01 to FR-20, NFR-01 to NFR-09 and the traceability matrix. | Murat Can Işık |
 | **1.1** | 1 Dec 2026 | Header, Change Record, Contribution Table, Table of Contents, 4.1 (new), FR-19 (note), 8 | Added the requirement hierarchy: five high-level functional and five high-level non-functional requirements mapped to the existing detailed requirements. No FR or NFR ID, text, priority or acceptance criterion was changed. A revision note under FR-19 records that automatic SSE reconnection was replaced in PA3 by an explicit retry. | Murat Can Işık |
 | **1.2** | 1 Dec 2026 | Header, Change Record, Contribution Table, Table of Contents, 8 (new), 9 (renumbered from 8) | Added Section 8, Constraints: requirement, design, technical, operational and legal constraints with rationale and affected FR/NFR. No FR or NFR ID, text, priority or acceptance criterion was changed. | Arda Çelik (content), Murat Can Işık (integration) |
+| **1.3** | 1 Dec 2026 | Header, 8.1 (RC-01), 9 | Test Results Report version in the RC-01 status column updated from v1.2 to v1.5 (same section and measured value). No requirement or constraint changed. | Murat Can Işık |
 
 ---
 
@@ -38,7 +39,7 @@ The Version 1.0 text is preserved in Git (tag `pa3-final`). Earlier drafts are l
 | 5–6. Functional and Non-Functional Requirements | Murat Can Işık; cross-audit: Ahmet Sefa Efendioğlu | Written for Version 1.0; FR-19 revision note in Version 1.1 |
 | 7. Requirements Traceability Matrix | Murat Can Işık; effort and budget check: Yunus Emre Biçer | Written for Version 1.0 |
 | 8. Constraints | Arda Çelik; integration: Murat Can Işık | Added in Version 1.2 |
-| 9. Revision History | Murat Can Işık | Updated in Versions 1.0, 1.1 and 1.2 |
+| 9. Revision History | Murat Can Işık | Updated in Versions 1.0 to 1.3 |
 
 ---
 
@@ -563,7 +564,7 @@ The "How it is met", "Consequence" and "Handling" columns record the state on `d
 
 | ID | Constraint | Rationale / source | Affected FR / NFR | How it is met (status on `dev` @ `5d1d47a`) |
 | :--- | :--- | :--- | :--- | :--- |
-| **RC-01** | Cached tool calls must answer with **P95 < 250 ms** (20 concurrent users) | Dashboard must feel instant; LLM latency is tracked separately | NFR-01 (1, 3), FR-09, FR-18 | Redis cache in front of every connector. End-to-end burst on the 4-service stack: cached p95 **44.41 ms** (TRR v1.2 §2.4). The 5-minute soak is not run |
+| **RC-01** | Cached tool calls must answer with **P95 < 250 ms** (20 concurrent users) | Dashboard must feel instant; LLM latency is tracked separately | NFR-01 (1, 3), FR-09, FR-18 | Redis cache in front of every connector. End-to-end burst on the 4-service stack: cached p95 **44.41 ms** (TRR v1.5 §2.4). The 5-minute soak is not run |
 | **RC-02** | An upstream campus call must be **cut off after 800 ms** | A slow source must not block the answer | NFR-01 (2), FR-10 | `UPSTREAM_TIMEOUT_MS` (default 800) in `ResilientConnectorExecutor`; measured ≈ 800 ms (TC-06) |
 | **RC-03** | Shared cache **hit ratio ≥ 90 %** under dashboard load | Fewer upstream calls, lower latency, lower load on campus systems | NFR-02, FR-09 | Measured **99.4 %** end to end (TRR §2.4) and 98.7 % at the connector tier (`evidence/connectors/connector-tier-real-redis.txt`) |
 | **RC-04** | A failing source must **not slow other tools by more than 10 %** (p95) | One campus service outage must not take the whole dashboard down | NFR-03, FR-11 | One `CircuitBreaker` per connector. Connector-tier D_cascade **1.4 %** (`evidence/connectors/connector-benchmark.txt`, B-3); end-to-end D_cascade not measured |
@@ -639,6 +640,7 @@ The "How it is met", "Consequence" and "Handling" columns record the state on `d
 | **v1.0** | 1 Nov 2026 | Murat Can Işık | Ahmet Sefa Efendioğlu | Final deliverable compiled for Assignment 1 submission; cross-audit and consistency verified. |
 | **v1.1** | 1 Dec 2026 | Murat Can Işık | — | Added Section 4.1 (HL_FR → DT_FR and HL_NFR → NFR mapping), Change Record and section-based Contribution Table; revision note under FR-19. |
 | **v1.2** | 1 Dec 2026 | Murat Can Işık | — | Added Section 8, Constraints (content by Arda Çelik); Revision History renumbered to Section 9. |
+| **v1.3** | 1 Dec 2026 | Murat Can Işık | — | Updated a Test Results Report version reference in Section 8.1. |
 
 *This document constitutes the official Requirements Document deliverable for Group-ASYM in BIL 481 Software Engineering, Fall 2026, authored by Murat Can Işık and reviewed/verified by Ahmet Sefa Efendioğlu.*
 
