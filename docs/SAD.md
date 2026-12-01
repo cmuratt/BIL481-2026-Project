@@ -271,3 +271,56 @@ Each decision is recorded with its context, the alternatives, the choice and its
 - **Alternatives:** send every question to the agent.
 - **Decision:** a rule-based Turkish and English router in the web client sends single-domain questions to the direct path and everything else to the agent.
 - **Consequences:** simple questions are fast and use no LLM quota. Rules can miss unseen wording: on a held-out set of 40 queries the first version scored 82.5 %, below the 90 % target; after the fix (`PR #15`) the sets used pass, but that result is optimistic because the rules were adjusted to them.
+
+---
+
+## 6. Quality Attributes, Decisions and Risks
+
+Quality characteristics follow ISO/IEC 25010. Risk IDs are those of [Project Plan §6](Project_Plan_Document.md#6-risk-management). Metric definitions and test cases are in [QA Plan §2](QA_Plan.md#2-quality-factors--metrics), and the measurements in the [Test Results Report](assignment3/Test_Results_Report.md).
+
+| Quality attribute | Requirements | Decisions and mechanisms | Risks addressed | Evidence and status |
+| :--- | :--- | :--- | :--- | :--- |
+| **Performance efficiency** | NFR-01, NFR-02, FR-09, FR-16 | Redis TTL cache (ADR-06), direct path without an LLM (ADR-08), 800 ms upstream timeout | R-2, R-3 | Cached p95 **44.41 ms** (target < 250 ms) and hit ratio **99.4 %** (target ≥ 90 %) in a burst of 500 requests from 20 virtual students; not a soak test |
+| **Reliability** | NFR-03, FR-10, FR-11 | Per-connector circuit breaker and timeout, stale-if-error with 3 × TTL retention, cache failure treated as a miss | R-1, R-2 | Isolation and stale fallback verified (TC-06, AT-03). Latency increase of healthy tools under failure: **not measured** |
+| **Security and privacy** | NFR-05, FR-07, FR-08, FR-14 | Perimeter token termination, rate limiting, private network, PII scrubbing with a fail-closed check, identity never a tool argument | R-5 | TC-04, TC-07, TC-08 and AT-04 passed. Public **TLS not implemented** in the local demo |
+| **Functional correctness of answers** | FR-13, FR-01 | Answers only from tool results, low temperature, strict schemas, one badge per executed tool | R-4 | AT-04 passed with the real provider. No result is recorded for the 10-question benchmark of FR-13 |
+| **Compatibility and integration** | FR-01, FR-02 | MCP tool contracts (ADR-01), frozen API contract, shared types | R-8, R-9 | Four-service stack verified; `tools/call` from standard MCP clients is an open gap |
+| **Maintainability and testability** | NFR-08, FR-12 | Interfaces with test doubles (`LlmProvider`, `CacheStore`, connectors), layered modules (ADR-05) | R-7, R-9 | 373 offline tests passed, 8 real-Redis tests skipped. The 70 % line coverage target was **not measured** |
+| **Portability and deployability** | NFR-07, NFR-09 | Responsive web client, Docker Compose | R-9 | Four services start healthy; layout checked from 375 px |
+| **Usability** | NFR-06, FR-18, FR-19 | Dashboard cards, visible stale, error and synthetic-data states | R-6 | One-click access checked; SUS study with 5 students **not conducted** |
+| **Scalability** | NFR-04 | Shared state in Redis, no per-student state in services | R-6 | **Not evaluated** (no two-instance load test). The legacy SSE transport keeps sessions in memory, which would need sticky routing |
+
+---
+
+## 7. AI Model Comparison
+
+**Method and limits:** this is a **qualitative** comparison. The team ran **no benchmark** across models; only Gemini was used. Statements about other options are general characteristics, not measurements or current price quotes, and should be re-checked before a real decision. Gemini was fixed as an assumption in Requirements v1.0 (A-3); this section checks that the choice is reasonable for the project.
+
+| Criterion | Google Gemini (used) | OpenAI GPT family | Anthropic Claude family | Locally hosted open model |
+| :--- | :--- | :--- | :--- | :--- |
+| **Cost for a student project** | A free tier was available and used | Usage-billed API; no free tier relied upon | Usage-billed API; no free tier relied upon | No per-call fee, but needs capable hardware |
+| **Tool (function) calling** | Supported and used | Supported | Supported | Depends on the model and runtime; quality varies |
+| **Latency** | Observed: about 0.7 s for a tool call (`PR #35`); first answer text after 13.5 s in the AT-04 run, where the answer is generated before it is streamed | Not measured | Not measured | Not measured; depends on hardware |
+| **Data privacy** | Data leaves the university; free-tier terms may allow wider use of submitted content than paid terms | Data leaves the university; depends on the plan | Data leaves the university; depends on the plan | Data can stay on university hardware |
+| **Integration effort** | Low: plain REST through `fetch` | Low: needs one more `LlmProvider` | Low: needs one more `LlmProvider` | Medium to high: model serving, memory and prompt tuning |
+| **Operational risk seen or expected** | Seen: model names withdrawn for new keys, overload errors, quota limits (R-3) | Cost and quota | Cost and quota | Hardware availability and maintenance |
+
+**Conclusion:** Gemini fits the project's constraints: a usable free tier and tool calling with little integration code. Its main drawbacks, availability and data leaving the university, are handled by a configurable model name, retries, the direct path for simple questions and PII scrubbing. For a real campus deployment with personal data, a paid agreement or a locally hosted model should be evaluated with a measured comparison on the AT-04 questions.
+
+---
+
+## 8. Future Technology Trends and Development Directions
+
+These are **possible directions, not commitments**. None is implemented, scheduled or estimated; the project closes on 5 December 2026. Each is tied to an extension point that already exists.
+
+| # | Trend | Existing extension point | What would change | Related |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | **Official campus data APIs** | One connector per domain with a `mock` / `live` switch | A real connector per authorised API; tools, gateway and web stay unchanged. "Synthetic" labels change only when data is really live | FR-03 – FR-06, FR-12, R-1 |
+| 2 | **MCP as a common protocol for AI assistants** | stdio and HTTP transports with four schema-validated tools | Close the `tools/call` content-type gap and add gateway-issued identity for external clients | FR-01, FR-02 |
+| 3 | **Model-agnostic and local LLMs** | The `LlmProvider` interface | Add a provider (for example a local open model) and compare quality and latency on AT-04; helps with data protection (KVKK) | FR-13, FR-14, NFR-05, R-3 |
+| 4 | **Real single sign-on** (OIDC or SAML) | Only the gateway verifies identity | Replace mock SSO at the gateway; internal services keep receiving the same verified context | FR-07, FR-15, NFR-05 |
+| 5 | **Mobile-first, installable web apps** | Responsive Next.js client | A web app manifest and offline caching of the last dashboard data, clearly marked as stale | NFR-07, FR-18, FR-19 |
+| 6 | **Proactive, personalised assistants** | The agent already combines timetable and shuttle data | Opt-in notifications and preferences; needs a consent model and server-side storage | FR-06, FR-13, NFR-04 |
+| 7 | **Continuous evaluation of LLM features** | Tool calls are logged; AT-04 gives a first evaluation set | Implement the audit log (FR-20) and run a fixed question set on every change | FR-20, NFR-08, R-4 |
+
+The architecture keeps three boundaries stable: the **MCP tool contracts**, the **gateway identity boundary** and the **LLM provider interface**. Real campus APIs, a university identity provider and other language models can therefore be adopted locally. Changes that add state (notifications, preferences, audit logging) are larger, because the current services are deliberately stateless and consent and storage would have to be designed first.
