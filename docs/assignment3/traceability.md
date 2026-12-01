@@ -6,11 +6,11 @@
 | :--- | :--- |
 | **Course** | BIL 481 Software Engineering, Fall 2026, TOBB University of Economics and Technology |
 | **Assignment** | Project Assignment 3 (Implementation, Deployment & Acceptance) — Updated for 5 December Closure |
-| **Document Version / Date** | **Version 0.6, 1 December 2026** *(PA3 baseline v0.5 preserved at `pa3-final` / `5fcf5a9`)* |
+| **Document Version / Date** | **Version 0.7, 1 December 2026** *(PA3 baseline v0.5 preserved at `pa3-final` / `5fcf5a9`)* |
 | **Repository Filepath** | `docs/assignment3/traceability.md` |
-| **State described** | `dev` at `3a4b775` (1 December 2026: `PR #71` Requirements v1.1 `HL_FR`/`HL_NFR` hierarchy, `PR #74` `FR-13` 10-question real-Gemini benchmark `9/10`); connector rows verified by Arda at `964b57b` (28 Nov 2026). Acceptance results are taken from [`Test_Results_Report.md`](Test_Results_Report.md) v1.4 |
-| **Owner** | Murat Can Işık (PA3 M-12); 5 December closure v0.6 update by Ahmet Sefa Efendioğlu; every module owner verifies their own rows |
-| **Related documents** | [`Requirements_Document.md`](../Requirements_Document.md) (v1.1), [`Design_Document.md`](../Design_Document.md), [`QA_Plan.md`](../QA_Plan.md) (v1.8), [`Acceptance_Tests_and_Criteria.md`](Acceptance_Tests_and_Criteria.md) (v1.0), [`Test_Results_Report.md`](Test_Results_Report.md) (v1.4), [`contracts/API_CONTRACT.md`](contracts/API_CONTRACT.md) (API Contract v1.1) |
+| **State described** | `dev` at `0cac4f6` (1 December 2026: `PR #71`/`#77` Requirements v1.2, `PR #74` `FR-13` benchmark `9/10`, `PR #76` TAR/connector benchmark `RV-09`/`RV-10`, `PR #78` SDD v1.6, `PR #79` SAD v1.0, `PR #80` Delta `D-06` `FR-18` card-to-chat prefill, `PR #81` Delta Report v1.0, `PR #83` PDD v1.2). Acceptance results are taken from [`Test_Results_Report.md`](Test_Results_Report.md) v1.5 |
+| **Owner** | Murat Can Işık (PA3 M-12); 5 December closure v0.6–v0.7 updates by Ahmet Sefa Efendioğlu; every module owner verifies their own rows |
+| **Related documents** | [`Requirements_Document.md`](../Requirements_Document.md) (v1.2), [`SAD.md`](../SAD.md) (v1.0), [`Design_Document.md`](../Design_Document.md) (SDD v1.6), [`Technical_Analysis_Report.md`](../Technical_Analysis_Report.md) (v1.0), [`Delta_Design_and_Implementation_Report.md`](../Delta_Design_and_Implementation_Report.md) (v1.0), [`QA_Plan.md`](../QA_Plan.md) (v1.9), [`Acceptance_Tests_and_Criteria.md`](Acceptance_Tests_and_Criteria.md) (v1.0), [`Test_Results_Report.md`](Test_Results_Report.md) (v1.5), [`contracts/API_CONTRACT.md`](contracts/API_CONTRACT.md) (API Contract v1.1) |
 
 ## Contributors
 
@@ -53,6 +53,7 @@
 | 0.4 | 22 Nov 2026 | Header, §1, §2, §3, §4, §5, §6 | Brought to `dev` at `1dd775a` after the acceptance runs: **AT-01..AT-04 PASS** (Sefa, live Chrome and the four-service Compose stack, mock data; AT-04 Run 1 failed AC-04.6 because of test data, Run 2 passed with AT v0.7), NFR-01 and NFR-02 measured (burst of 500 requests), QA Plan test cases TC-01..TC-08 recorded as passed; PR #40 – #51 are merged, including the compose `egress` network (PR #44); web rows FR-17, FR-19 and NFR-07 aligned with `handovers/yunus.md` v1.1 (requested by Yunus in PR #47); remaining open items and gaps listed in §5 | Murat Can Işık |
 | 0.5 | 28 Nov 2026 | Header, §2, §3, §5, §6 (connector rows) | Connector rows FR-03..FR-06, FR-09..FR-12 and NFR-03 verified by Arda on `dev` at `964b57b`: code paths and statuses checked against the code; connector tests re-run (`tests/connectors` + dispatcher test without Redis: 14 files, 143 passed, 8 skipped; `tests/connectors` with `REDIS_TEST_URL`, Redis 7.0.15: 13 files, 133 passed); Compose results added from the Test Results Report v1.1 (AT-01..AT-03, AT-03 step 7 stale fallback); Matrix B: tests added for FR-06, FR-09..FR-12 and NFR-03, AC-03.7 shown as mandatory (AT v1.0); open item and TSK-TRC-04 closed | Arda Çelik |
 | 0.6 | 1 Dec 2026 | Header, Contribution Table, §1, §2, §3, §6 | Added `HL_FR` / `HL_NFR` parent hierarchy column to Matrix A and Matrix B aligned with `Requirements_Document.md` v1.1 §4.1 (`PR #71`); updated `FR-13` rows in Matrix A and Matrix B with Murat's 10-question real-Gemini benchmark (`9 / 10 PASS`, target `≥ 8 / 10`, `evidence/FR-13/README.md`, `PR #74`); synced sibling references (`QA_Plan.md` v1.8, `Test_Results_Report.md` v1.4). *(SAD/SDD v1.6 component names to be cross-checked during the 4 Dec audit once merged.)* | Ahmet Sefa Efendioğlu |
+| 0.7 | 1 Dec 2026 | Header, §2, §3, §6 | Synced `HL_FR5` / `FR-18` (Matrix A & B) with Delta `PR #80` (`RV-01` / `D-06`: card-to-chat prefill implemented in `cardQuestions.ts`, `pendingMessage.ts`, `CardParts.tsx` + 12 unit tests in `cardQuestions.test.ts`; only Connector Health Card D `RV-02` remains unimplemented); updated `NFR-03` with Arda's connector-tier `D_cascade = 1.4%` (`evidence/connectors/connector-benchmark.txt`, `PR #76`), `NFR-08` to `385` passed / `8` skipped across `35` files, and cross-checked component names against merged `SAD.md` v1.0 (§4.2) and `Design_Document.md` v1.6 (§2.5–2.6). | Ahmet Sefa Efendioğlu |
 
 ---
 
@@ -80,7 +81,7 @@ Two matrices are kept, as requested by the course (Piazza):
 
 ## 2. Matrix A — Requirement → Design Component → Code
 
-Design sections refer to [`Design_Document.md`](../Design_Document.md). Code paths are relative to the repository root. High-level parent IDs follow [`Requirements_Document.md`](../Requirements_Document.md) v1.1 §4.1 (secondary links shown in parentheses).
+Design sections refer to [`Design_Document.md`](../Design_Document.md) (SDD v1.6, incl. §2.5 UML & §2.6 Design Patterns) and system-level component boundaries in [`SAD.md`](../SAD.md) (v1.0 §4.2). Code paths are relative to the repository root. High-level parent IDs follow [`Requirements_Document.md`](../Requirements_Document.md) v1.2 §4.1 (secondary links shown in parentheses).
 
 ### 2.1 Functional requirements
 
@@ -103,7 +104,7 @@ Design sections refer to [`Design_Document.md`](../Design_Document.md). Code pat
 | `HL_FR5` | FR-15 | Login state / sign-out | Session provider, login page, header (§2.2.2, §2.4) | `apps/web/src/lib/auth/`, `apps/web/src/components/SessionProvider.tsx`, `LoginForm.tsx`, `SiteHeader.tsx`; gateway `POST /api/v1/auth/mock-login`, `GET /api/v1/auth/me` | Yunus, Sefa | **Implemented** (mock SSO, synthetic personas) |
 | `HL_FR4` | FR-16 | Bilingual deterministic intent router | Intent router, query box (§2.2.2, §2.3.3) | `apps/web/src/router/routeStudentQuery.ts`, `apps/web/src/components/QueryBox.tsx` | Yunus | **Implemented** |
 | `HL_FR5` | FR-17 | SSE streamed assistant with tool badges | Chat stream client (§2.2.2, §2.3.3, §3.5); gateway chat proxy (§2.2.4) | `apps/web/src/lib/chat/`, `apps/api-gateway/src/proxy/chatStreamProxy.ts`; agent stream endpoint `apps/mcp-server/src/agent/agentStreamHandler.ts` | Yunus, Sefa, Murat | **Implemented**: web client, chat screen (Y-07, PR #32), gateway proxy and agent stream endpoint (M-08, PR #34); **AT-04 Run 2 PASS** (streamed answer in Chrome, one badge per tool; 3 `tool`, 21 `token`, 1 `done`). The answer is generated first and then split into chunks, so the first text appeared after 13.5 s in that run |
-| `HL_FR5` | FR-18 | Campus-at-a-glance dashboard | Dashboard, three cards, gateway client (§2.2.2, §2.4) | `apps/web/src/components/Dashboard.tsx`, `apps/web/src/components/cards/`, `apps/web/src/lib/gateway/` | Yunus | **Implemented**, except the connector-health card and card-click prefill (not in PA3) |
+| `HL_FR5` | FR-18 | Campus-at-a-glance dashboard | Dashboard, three cards, gateway client, card-to-chat hand-over (§2.2.2, §2.4, §2.5) | `apps/web/src/components/Dashboard.tsx`, `apps/web/src/components/cards/`, `apps/web/src/lib/gateway/`, `apps/web/src/lib/chat/cardQuestions.ts`, `apps/web/src/lib/chat/pendingMessage.ts` | Yunus | **Implemented**, except the connector-health card (Card D, `RV-02`). Card-click prefill (*"Asistana sor"*, `RV-01`) implemented in `PR #80` (Delta `D-06`, 1 Dec 2026; 12 unit tests + fixture browser check) |
 | `HL_FR5` (`HL_FR3`) | FR-19 | UI error / stale / empty / latency states | Card states, chat latency flags (§3.6) | `apps/web/src/components/cards/CardParts.tsx`, `apps/web/src/lib/chat/chatStreamClient.ts` | Yunus | **Implemented**: card states and chat states (Y-07, Y-08, PR #32); AT-04 step 10 observed (the "still processing" notice rendered after 5 s in the 13.5 s run); stale and empty states passed in AT-02 and AT-03. *(Automatic SSE reconnect replaced by explicit retry; see `Requirements_Document.md` v1.1 FR-19 note.)* |
 | `HL_FR3` | FR-20 | PostgreSQL telemetry store (Should) | Persistence & telemetry (§1.3) | — | — | **Not in PA3** |
 
@@ -113,12 +114,12 @@ Design sections refer to [`Design_Document.md`](../Design_Document.md). Code pat
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `HL_NFR1` | NFR-01 | Cached P95 < 250 ms; 800 ms upstream timeout | Cache + gateway path (§1.2, §4.1) | `packages/connectors/src/resilience/` (timeout), `UPSTREAM_TIMEOUT_MS` | Arda, Sefa | **Measured**: cached round trip p95 44.41 ms (497 cache hits) and overall p95 44.26 ms, target < 250 ms; 800 ms upstream timeout implemented. Burst of 500 requests from 20 virtual students on the four-service stack, not a soak test (Sefa, `evidence/deployment/nfr-e2e-latency-cache-benchmark.txt`) |
 | `HL_NFR1` | NFR-02 | Cache hit ratio ≥ 90 % (Should) | Cache store (§4.1) | `packages/connectors/src/cache/` | Arda | **Measured**: hit ratio 99.4 % (497 `CACHE_HIT`, 3 `LIVE`) from a cold start, target ≥ 90 %; same benchmark, so the figure describes that usage pattern only |
-| `HL_NFR2` | NFR-03 | Fault isolation per connector | Circuit breaker per connector (§2.2.3) | `packages/connectors/src/resilience/CircuitBreaker.ts` | Arda | **Implemented**: one circuit breaker per connector; an automated test shows that a broken cafeteria connector does not affect library or shuttle (see FR-11); verified by Arda |
+| `HL_NFR2` | NFR-03 | Fault isolation per connector | Circuit breaker per connector (§2.2.3, §2.5) | `packages/connectors/src/resilience/CircuitBreaker.ts` | Arda | **Implemented**: one circuit breaker per connector; automated isolation test passes; connector-tier `D_cascade = 1.4%` measured (`1.085 ms` → `1.101 ms`, target `≤ 10%`, `evidence/connectors/connector-benchmark.txt`, Arda, 30 Nov, `PR #76`); end-to-end `D_cascade` not measured |
 | `HL_NFR2` | NFR-04 | Scalability, 100 users / 2 instances (Should) | Stateless services + Redis (§4.1) | — | Sefa | **Not in PA3** (not measured) |
 | `HL_NFR3` | NFR-05 | Perimeter security, no token/PII leakage | Gateway perimeter, internal network, PII scrubber (§2.2.4, §2.3.6) | `apps/api-gateway/src/auth/`, `compose.yaml` (`internal` network, no host port for `mcp-server`/`redis`); PII scrubber and redacted outbound log on the agent side (M-06, PR #29) | Sefa, Murat | **Implemented**: gateway verification, token termination and rate limiting; AT-04 steps 8 and 9 passed (forged `X-Authenticated-*` stripped, host port 3001 unreachable, expired and tampered JWT answered 401 with 0 MCP calls); `web` cannot reach `mcp-server` or `redis`; 0 occurrences of the student id, the raw JWT and the API key in the `mcp-server` log |
 | `HL_NFR4` | NFR-06 | Usability (SUS ≥ 70) | Dashboard and assistant layout (§2.4) | `apps/web/src/` | Yunus | **Not evaluated** (no usability session yet) |
 | `HL_NFR4` | NFR-07 | Responsive layout 375 px – desktop | Responsive layout (§2.4.3) | `apps/web/src/app/globals.css`, `apps/web/src/**/*.module.css` | Yunus | **Implemented** (manual checks): Chromium at 375 / 768 / 1440 / 1920 px with keyboard, headings, labels and contrast (`evidence/y10-responsive/`); Firefox and Safari visual checks passed; AT-01 step 9 (375 px) passed |
-| `HL_NFR5` | NFR-08 | Offline automated tests | Vitest suites (§5) | `vitest.config.mts`, `tests/`, `apps/*/tests/` | All | **Implemented**: 373 tests passed (8 skipped: the real-Redis group) in 34 files on `dev` at `1dd775a` (run 22 Nov 2026) |
+| `HL_NFR5` | NFR-08 | Offline automated tests | Vitest suites (§5) | `vitest.config.mts`, `tests/`, `apps/*/tests/` | All | **Implemented**: 385 tests passed (8 skipped: the real-Redis group) in 35 files on `dev` after `PR #80` (`+12` tests in `cardQuestions.test.ts`; baseline 373 in 34 files on 22 Nov 2026) |
 | `HL_NFR5` | NFR-09 | Docker Compose deployment | Compose topology (Deployment Plan v1.5) | `compose.yaml`, `apps/api-gateway/Dockerfile`, `apps/web/Dockerfile`; `apps/mcp-server/Dockerfile` (M-13, merged) | Sefa, Yunus, Murat | **Implemented**: the four services (`redis`, `mcp-server`, `api-gateway`, `web`) build and start healthy from `compose.yaml`; `mcp-server` has an isolated `egress` network for the Gemini API (PR #44) and `web` cannot reach `mcp-server` or `redis`; AT-01..AT-04 were executed in this stack |
 
 ---
@@ -127,8 +128,8 @@ Design sections refer to [`Design_Document.md`](../Design_Document.md). Code pat
 
 **Test columns:**
 
-- **QA Plan TC** — PA2 test cases from [`QA_Plan.md`](../QA_Plan.md) (v1.8) §3.1 / Appendix A, with their status as recorded there.
-- **Automated suites & benchmarks** — Vitest files that exercise the requirement (373 passed, 8 skipped, 22 Nov 2026) plus supporting real-Gemini / Compose benchmarks.
+- **QA Plan TC** — PA2 test cases from [`QA_Plan.md`](../QA_Plan.md) (v1.9) §3.1 / Appendix A, with their status as recorded there.
+- **Automated suites & benchmarks** — Vitest files that exercise the requirement (385 passed, 8 skipped across 35 files after `PR #80`) plus supporting real-Gemini / connector / Compose benchmarks.
 - **Acceptance** — PA3 acceptance tests and criteria from `Acceptance_Tests_and_Criteria.md` (v1.0, frozen on 22 Nov 2026). **AT-01..AT-04: PASS** (QA owner, live Chrome and four-service Compose, mock data; AT-04 Run 1 failed AC-04.6 because of the test data, Run 2 passed).
 
 | HL Req. | Req. | QA Plan TC (recorded status) | Automated suites & benchmarks | Acceptance test / criteria |
@@ -148,19 +149,19 @@ Design sections refer to [`Design_Document.md`](../Design_Document.md). Code pat
 | `HL_FR4` | FR-13 | TC-08 (Pass) | `tests/mcp-server/agentOrchestrator.test.ts`, `geminiProvider.test.ts`, `agentStream.test.ts` (stubs/fake); **Real-Gemini 10-question benchmark (`PR #74`, 1 Dec): `9 / 10 PASS`** (target `≥ 8 / 10`, [`evidence/FR-13/README.md`](evidence/FR-13/README.md); agent-level `POST /internal/agent/stream`); real-Gemini curl & browser runs in `evidence/AT-04/` | AT-04 (AC-04.4, AC-04.6, AC-04.11) |
 | `HL_FR2` (`HL_FR4`) | FR-14 | TC-08 (Pass) | `tests/mcp-server/piiScrubber.test.ts`, `tests/mcp-server/agentOrchestrator.test.ts` | AT-04 (AC-04.7) |
 | `HL_FR5` | FR-15 | — | `apps/web/tests/auth.test.ts` | AT-01 (AC-01.8), AT-04 (AC-04.1, AC-04.2) |
-| `HL_FR4` | FR-16 | TC-05 (Pass) | `apps/web/tests/routeStudentQuery.test.ts`, `routeStudentQuery.heldout.test.ts` | AT-01..AT-04 (AC-01.1, AC-02.1, AC-03.1, AC-04.3) |
+| `HL_FR4` | FR-16 | TC-05 (Pass) | `apps/web/tests/routeStudentQuery.test.ts`, `routeStudentQuery.heldout.test.ts`, `cardQuestions.test.ts` (checks card questions route to `LLM_AGENT`) | AT-01..AT-04 (AC-01.1, AC-02.1, AC-03.1, AC-04.3) |
 | `HL_FR5` | FR-17 | — | `apps/web/tests/sseParser.test.ts`, `chatStreamClient.test.ts`, `chatConversation.test.ts`, `answerFormat.test.ts`, `apps/api-gateway/tests/chatStreamProxy.test.ts`; `tests/mcp-server/agentStream.test.ts` | AT-04 (AC-04.4, AC-04.10) |
-| `HL_FR5` | FR-18 | — | `apps/web/tests/gatewayClient.test.ts`, `format.test.ts` | AT-01 (AC-01.1, AC-01.3), AT-02 (AC-02.1), AT-03 (AC-03.1) |
+| `HL_FR5` | FR-18 | — | `apps/web/tests/gatewayClient.test.ts`, `format.test.ts`, `cardQuestions.test.ts` (`12` unit tests, `PR #80` Delta `D-06` + fixture browser check) | AT-01 (AC-01.1, AC-01.3), AT-02 (AC-02.1), AT-03 (AC-03.1); card-to-chat prefill (`RV-01`) verified in `PR #80` (outside frozen AT-01..04) |
 | `HL_FR5` (`HL_FR3`) | FR-19 | — | `apps/web/tests/gatewayClient.test.ts`, `chatStreamClient.test.ts`, `chatConversation.test.ts` | AT-02 (AC-02.5, passed at 22:30), AT-03 (AC-03.7, passed), AT-04 (AC-04.12, observed) |
 | `HL_FR3` | FR-20 | — | — | — (not in PA3) |
 | `HL_NFR1` | NFR-01 | TC-01, TC-02 (Pass), TC-05 (Pass) | — (no load test framework; burst benchmark `evidence/deployment/nfr-e2e-latency-cache-benchmark.txt`) | — (measured separately: Test Results Report §2.4) |
 | `HL_NFR1` | NFR-02 | — | — (burst benchmark, same file) | — (measured separately: Test Results Report §2.4) |
-| `HL_NFR2` | NFR-03 | TC-06 (Pass) | `tests/connectors/circuitBreaker.test.ts`, `tests/connectors/resilientExecutor.test.ts` (isolation test) | — |
+| `HL_NFR2` | NFR-03 | TC-06 (Pass) | `tests/connectors/circuitBreaker.test.ts`, `tests/connectors/resilientExecutor.test.ts` (isolation test); connector-tier benchmark `evidence/connectors/connector-benchmark.txt` (`D_cascade = 1.4%`, `PR #76`) | — (end-to-end `D_cascade` not measured) |
 | `HL_NFR2` | NFR-04 | — | — | — (not in PA3) |
 | `HL_NFR3` | NFR-05 | TC-04, TC-07, TC-08 (Pass) | `apps/api-gateway/tests/jwtAuth.test.ts`, `deploymentConfig.test.ts`, `tests/mcp-server/piiScrubber.test.ts` | AT-04 (AC-04.7, AC-04.8) |
 | `HL_NFR4` | NFR-06 | — | — | AT-01 (AC-01.8, part 3); SUS not evaluated |
 | `HL_NFR4` | NFR-07 | — | — (manual checks, `evidence/y10-responsive/`) | AT-01 (AC-01.8) |
-| `HL_NFR5` | NFR-08 | all TC | all suites (373 tests, 8 skipped) | — |
+| `HL_NFR5` | NFR-08 | all TC | all suites (385 tests passed, 8 skipped across 35 files after `PR #80`) | — |
 | `HL_NFR5` | NFR-09 | — | `apps/api-gateway/tests/deploymentConfig.test.ts`; Compose smoke evidence `docs/assignment3/evidence/deployment/` | — (Deployment Plan v1.5) |
 
 ---
@@ -197,4 +198,4 @@ This document is updated whenever one of the items above changes.
 | TSK-TRC-02 | Web client rows | Yunus Emre Biçer (handover §3) | Compiled by Murat | Done (from handover; FR-17, FR-19, NFR-07 aligned with `handovers/yunus.md` v1.1) |
 | TSK-TRC-03 | Gateway, security and deployment rows | Ahmet Sefa Efendioğlu (handover) | Compiled by Murat | Done (from handover) |
 | TSK-TRC-04 | Connector rows verification | Arda Çelik | Compiled by Murat from code | Done (verified by Arda on `dev` at `964b57b`, 28 Nov 2026) |
-| TSK-TRC-05 | 5 Dec closure sync: `HL_FR`/`HL_NFR` hierarchy (`PR #71`) & `FR-13` 9/10 benchmark (`PR #74`) | Ahmet Sefa Efendioğlu | Inputs: Murat Can Işık (`PR #71`, `#74`) | Done (v0.6, 1 Dec 2026) |
+| TSK-TRC-05 | 5 Dec closure sync: `HL_FR`/`HL_NFR` hierarchy (`PR #71`), `FR-13` 9/10 (`PR #74`), Delta `FR-18` (`PR #80`), `RV-10` (`PR #76`), and `SAD`/`SDD v1.6` alignment | Ahmet Sefa Efendioğlu | Inputs: Murat (`#71`, `#74`, `#78`, `#79`), Arda (`#76`), Yunus (`#80`, `#81`) | Done (v0.7, 1 Dec 2026) |
