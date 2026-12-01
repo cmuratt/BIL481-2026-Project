@@ -195,3 +195,79 @@ Module-level component and class diagrams are in the Software Design Description
 ### 4.5 Deployment view
 
 The four containers, three networks, ports and the external Gemini API are shown in the UML deployment diagram in [Deployment Plan §1.1](assignment3/Deployment_Plan.md#11-service-topology--uml-deployment-diagram-d-02). The whole stack starts with Docker Compose (NFR-09). PostgreSQL, listed in NFR-09, is not part of the stack because FR-20 was not implemented.
+
+---
+
+## 5. Design Decisions
+
+Each decision is recorded with its context, the alternatives, the choice and its consequences.
+
+| ID | Decision | Main requirements |
+| :--- | :--- | :--- |
+| ADR-01 | MCP as the tool interface | FR-01, FR-02 |
+| ADR-02 | Gemini behind a provider interface | FR-13, FR-14 |
+| ADR-03 | Same-origin rewrite instead of CORS | FR-07, NFR-05 |
+| ADR-04 | Student token in `sessionStorage` | FR-15, NFR-05 |
+| ADR-05 | Synthetic data behind a connector interface | FR-12, NFR-08 |
+| ADR-06 | Redis for the shared cache | FR-09, FR-10, NFR-02 |
+| ADR-07 | Fastify for the gateway | FR-07, FR-08, NFR-01 |
+| ADR-08 | Deterministic intent router before the agent | FR-16, NFR-01 |
+
+> **Pending input (Arda):** the Technical Analysis Report (`docs/Technical_Analysis_Report.md`) will be referenced from ADR-06 and ADR-07 for the prototypes and their results.
+
+### ADR-01 — MCP as the tool interface
+
+- **Context:** four campus data domains must be usable by our web client, our agent and other AI clients.
+- **Alternatives:** a custom REST API per domain; direct function calls inside the agent only.
+- **Decision:** expose the domains as four Model Context Protocol tools over JSON-RPC 2.0 with strict schemas.
+- **Rationale:** a standard way to discover and call tools, one place for validation, and reuse by other MCP clients.
+- **Consequences:** the gateway has to translate its REST query into JSON-RPC. The gateway uses a JSON-RPC `POST /mcp` endpoint of our own, and the SDK transports offered are stdio and the legacy HTTP+SSE; the official Streamable HTTP transport is **not** implemented, so FR-02 is only partly met. Standard MCP clients can list the tools but reject our `tools/call` result because of its `json` content type; this is an open gap.
+
+### ADR-02 — Gemini behind a provider interface
+
+- **Context:** the agent needs an LLM with tool (function) calling, within a student budget. The Gemini API was already set as an assumption in Requirements v1.0 (A-3).
+- **Alternatives:** other hosted model families or a locally hosted open model (see [Section 7](#7-ai-model-comparison)).
+- **Decision:** call Gemini through its REST API with `fetch`, behind the `LlmProvider` interface. No SDK, no new package.
+- **Consequences:** the model can be replaced without changing the orchestration, and tests run offline with a fake provider. Provider changes are our risk: during development older model names returned HTTP 404 for a new key, free-tier overload returned HTTP 503, and a model-specific `thoughtSignature` field had to be handled (`PR #35`). The model name is therefore configurable (`GEMINI_MODEL`).
+
+### ADR-03 — Same-origin rewrite instead of CORS
+
+- **Context:** the browser must reach the gateway from the web application.
+- **Alternatives:** enable CORS on the gateway and call it directly from the browser.
+- **Decision:** the browser calls `/api/v1/*` on the web application's own origin; the Next.js server rewrites these to the gateway.
+- **Consequences:** no CORS configuration, and the gateway address stays out of browser code. The rewrite target is fixed when the web image is built, and the web service becomes part of the request path.
+
+### ADR-04 — Student token in `sessionStorage`
+
+- **Context:** the web client must keep the mock-SSO token between page loads (FR-15).
+- **Alternatives:** `localStorage`; an `HttpOnly` cookie set by a server.
+- **Decision:** keep it in `sessionStorage` and send it only in the `Authorization` header.
+- **Consequences:** the token disappears when the tab closes and is never sent automatically, so there is no cross-site request forgery through cookies. It **is** readable by script, so a cross-site scripting flaw would expose it; the chat renders model output as React elements without `dangerouslySetInnerHTML`. A production system with real SSO should reconsider an `HttpOnly` cookie.
+
+### ADR-05 — Synthetic data behind a connector interface
+
+- **Context:** there is no authorised access to campus systems (risk R-1).
+- **Alternatives:** scraping public pages; hard-coding data inside the tools.
+- **Decision:** every domain has a connector with a `mock` or `live` mode; the default is deterministic synthetic data.
+- **Consequences:** tests and demonstrations are reproducible and work offline. The `live` mode is only a placeholder that always fails, which is also used to demonstrate the fallback behaviour. Results carry `isSimulated` and the interface labels them as synthetic.
+
+### ADR-06 — Redis for the shared cache
+
+- **Context:** tool results need per-tool TTLs and a longer retention for stale fallback.
+- **Alternatives:** an in-process `Map` in each server instance.
+- **Decision:** Redis, behind the `CacheStore` interface; the in-memory store remains for tests and offline development.
+- **Consequences:** the cache survives a server restart and can be shared between instances, at the cost of one more container and a network hop. A cache failure counts as a miss, so a Redis outage does not break tool calls. Full evaluation: [SDD §4.1](Design_Document.md#41-redis-vs-process-in-memory-map).
+
+### ADR-07 — Fastify for the gateway
+
+- **Context:** every client request passes the gateway, which terminates tokens and limits rates.
+- **Alternatives:** Express.
+- **Decision:** Fastify, because of its lifecycle hooks, built-in schema support and socket-less test injection.
+- **Consequences:** security steps run in a defined order before any route handler. Token verification, rate limiting and proxying are our own code on Fastify core, not ecosystem plugins, so the team maintains and tests them. Full evaluation: [SDD §4.2](Design_Document.md#42-fastify-vs-express).
+
+### ADR-08 — Deterministic intent router before the agent
+
+- **Context:** most questions concern one domain and do not need an LLM.
+- **Alternatives:** send every question to the agent.
+- **Decision:** a rule-based Turkish and English router in the web client sends single-domain questions to the direct path and everything else to the agent.
+- **Consequences:** simple questions are fast and use no LLM quota. Rules can miss unseen wording: on a held-out set of 40 queries the first version scored 82.5 %, below the 90 % target; after the fix (`PR #15`) the sets used pass, but that result is optimistic because the rules were adjusted to them.
