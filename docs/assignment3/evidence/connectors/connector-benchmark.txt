@@ -1,0 +1,62 @@
+========================================================================
+Campus Data Orchestrator — Connector-tier benchmark (Map vs. real Redis, NFR-03 isolation)
+========================================================================
+SCOPE:        connector package (dist) + real Redis. NOT MCP HTTP, gateway, web or Compose.
+EXECUTED_AT:  2026-11-30T17:15:52.026Z
+GIT_SHA:      5d1d47a5b3645513a775231f32a5b0e5480acd0d
+SOURCE_TREE:  packages/connectors/src=056835b25ada0aafe2bf3a4d84d85c329f8be9f6
+EXECUTOR:     Linux development environment (separate from team hardware; not the Compose stack)
+ENV:          node v22.23.5; redis 7.0.15 at redis://localhost:6390/15 (same host); linux/x64
+DATA_MODE:    MOCK (synthetic, seed 481-FALL-2026); real clock
+PARAMETERS:   samples=5000 (+500 warm-up); B-3: 3 rounds x 10 s per scenario, 20 + 5 callers, 10 ms pause
+TIMER:        performance.now() around each awaited call (wall time inside one Node.js process)
+========================================================================
+
+--- B-1 Cache read latency: InMemoryCacheStore vs. RedisCacheStore ---
+RELATED:    FR-09, NFR-01 (cache-path budget p95 < 250 ms), comparisons/Redis-vs-memory §2 "per-lookup cost"
+a) CacheStore.get, Map:   n=5000 min=0.002 p50=0.003 p95=0.005 p99=0.006 max=3.761 mean=0.004 (ms)
+a) CacheStore.get, Redis: n=5000 min=0.012 p50=0.020 p95=0.071 p99=0.131 max=3.487 mean=0.030 (ms)
+b) handler CACHE_HIT, Map:   n=5000 min=0.003 p50=0.004 p95=0.005 p99=0.013 max=4.121 mean=0.006 (ms)
+b) handler CACHE_HIT, Redis: n=5000 min=0.014 p50=0.062 p95=0.096 p99=0.131 max=3.299 mean=0.058 (ms)
+RESULT:     Redis adds 0.090 ms at p95 on the handler path; 0.096 ms is 0.038 % of the 250 ms NFR-01 budget
+
+--- B-2 Two MCP instances and a restart, Map vs. REAL Redis ---
+RELATED:    NFR-04 (shared state), NFR-02 (hit ratio), FR-10 (stale-if-error after restart)
+Map    instance A: LIVE; instance B same query: LIVE; upstream calls: 2; A restarted + upstream down: ERROR
+Redis  instance A: LIVE; instance B same query: CACHE_HIT; upstream calls: 1; A restarted + upstream down: STALE (isStale=true)
+
+--- B-3 Fault isolation at the connector tier (NFR-03, QA Plan D_cascade) ---
+RELATED:    NFR-03 (healthy tools p95 must not grow by more than 10 %), FR-10, FR-11
+METHOD:     Same offered load in both scenarios: 20 callers loop over get_library_occupancy(ALL) and
+            get_shuttle_schedule(MAIN_RING), 5 callers loop over get_cafeteria_menu; every caller pauses
+            10 ms between calls (paced load, not CPU saturation). "baseline": all upstreams healthy.
+            "fault": the cafeteria upstream hangs (blackhole) and no menu is cached, so the first calls wait
+            for the 800 ms cutoff and the circuit then opens. Only library/shuttle calls are measured.
+            D_cascade = (p95_fault - p95_baseline) / p95_baseline x 100 % (QA Plan §2, NFR-03).
+round 1 baseline: n=18120 min=0.147 p50=0.602 p95=1.491 p99=4.241 max=9.657 mean=0.758 (ms); circuits library=CLOSED shuttle=CLOSED cafeteria=CLOSED
+round 1 baseline cafeteria outcomes {"LIVE":5,"CACHE_HIT":4520}
+round 1 fault:    n=18015 min=0.180 p50=0.735 p95=1.253 p99=3.668 max=5.078 mean=0.822 (ms); circuits library=CLOSED shuttle=CLOSED cafeteria=OPEN; cafeteria outcomes {"ERROR":4130}
+round 2 baseline: n=18160 min=0.177 p50=0.644 p95=1.085 p99=3.390 max=6.237 mean=0.730 (ms); circuits library=CLOSED shuttle=CLOSED cafeteria=CLOSED
+round 2 baseline cafeteria outcomes {"LIVE":5,"CACHE_HIT":4530}
+round 2 fault:    n=18324 min=0.103 p50=0.593 p95=1.101 p99=3.483 max=6.706 mean=0.681 (ms); circuits library=CLOSED shuttle=CLOSED cafeteria=OPEN; cafeteria outcomes {"ERROR":4215}
+round 3 baseline: n=18262 min=0.128 p50=0.623 p95=1.007 p99=2.954 max=4.528 mean=0.689 (ms); circuits library=CLOSED shuttle=CLOSED cafeteria=CLOSED
+round 3 baseline cafeteria outcomes {"LIVE":5,"CACHE_HIT":4560}
+round 3 fault:    n=18304 min=0.170 p50=0.550 p95=0.948 p99=3.291 max=17.235 mean=0.661 (ms); circuits library=CLOSED shuttle=CLOSED cafeteria=OPEN; cafeteria outcomes {"ERROR":4210}
+RESULT:     median p95 baseline=1.085 ms, fault=1.101 ms, D_cascade=1.4 % (absolute difference 0.015 ms); target <= 10 %
+STATUS:     PASS (connector tier only; the end-to-end D_cascade through gateway and MCP HTTP is not measured)
+
+========================================================================
+NOTES (added by Arda Çelik after the run; not script output)
+- B-1: both stores run in the same process as the caller; Redis is on the same host (loopback), so the Redis numbers
+  contain one local round trip but no Docker network hop. The end-to-end Compose value (cached p95 44.41 ms through
+  gateway + MCP HTTP + Redis) is in docs/assignment3/evidence/deployment/nfr-e2e-latency-cache-benchmark.txt.
+- B-2: repeats the 15 Nov demonstration (tests/connectors/redisVsMemory.demo.test.ts, fake Redis client) with a real
+  Redis server. The expired entry is produced by rewriting freshUntil into the past; retention stays 3 x TTL.
+- B-3 method: an earlier draft of B-3 gave the fault scenario 5 more callers than the baseline and no pause between
+  calls (CPU saturation). It compared two different loads (39.9 % "D_cascade" = extra load, not a cascade) and was
+  replaced by the equal, paced load above before this run.
+- B-3 spread: the healthy p95 varies between rounds by more than the baseline/fault difference (0.95–1.49 ms), so the
+  result means "no measurable degradation at the connector tier", not an exact 1.4 %.
+- B-3 baseline: 5 LIVE cafeteria calls for one key = concurrent cold-cache misses are not combined (each caller goes
+  upstream once). Recorded as review finding RV-11 (docs/_sections/dec5-arda-review-prioritization.md).
+========================================================================
