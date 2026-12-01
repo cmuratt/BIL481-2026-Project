@@ -12,7 +12,7 @@
 | **Repository Filepath** | `docs/assignment3/Test_Results_Report.md` |
 | **Tested Commit SHAs** | Code baseline `dev` @ `13f71d738a895c62d8e28293e0bf47d60b01e1d5` (`AT-01`..`AT-03`, `NFR-01/02`); `dev` @ `2bd45ce` / branch SHA `61af2b038e53738adb089df254c7bc895df6eea3` (`AT-04` Run 2 & `--mode=smoke` after `PR #48` & `PR #49`); Delta `PR #80` (`ba2cba9`, `+12` web tests) |
 | **API Contract Version** | API Contract v1.1 (`docs/assignment3/contracts/API_CONTRACT.md`) |
-| **Related Documents** | `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v1.0), `docs/assignment3/Deployment_Plan.md` (v1.5), `docs/QA_Plan.md` (v1.9), `docs/Technical_Analysis_Report.md` (v1.0), `docs/Delta_Design_and_Implementation_Report.md` (v1.0) |
+| **Related Documents** | `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v1.0), `docs/assignment3/Deployment_Plan.md` (v1.5), `docs/QA_Plan.md` (v1.9), `docs/Technical_Analysis_Report.md` (v1.0), `docs/Delta_Design_and_Implementation_Report.md` (v1.1), `docs/SAD.md` (v1.1), `docs/Design_Document.md` (SDD v1.7) |
 
 > **Final Verification Summary (v1.2):** All codebase/deployment blockers are resolved and all four official acceptance tests (**`AT-01`, `AT-02`, `AT-03`, `AT-04` — `4 / 4 PASS`**) passed end-to-end against the live 4-service Docker Compose stack (`redis`, `mcp-server`, `api-gateway`, `web` with `NEXT_PUBLIC_WEB_DATA_SOURCE=gateway`) in real Google Chrome (`Chrome/157.0.8103.79`). Following Run 1's `AC-04.6` Monday-09:00 test-data mismatch and raw `**` Markdown display (fixed by Yunus in `PR #48` & `PR #49` v0.7), `AT-04` Run 2 passed on Tuesday `2026-11-24T12:10:00+03:00` with real Google Gemini (`provider="gemini"`, `isFake=false`), formatted light Markdown, and zero PII/placeholder/JWT/key leaks. Automated Vitest suites (`34/34` files, `373` passed / `8` real-Redis skipped offline) and `NFR-01`/`NFR-02` benchmarks are reported separately in Section 2 as supporting verification.
 
@@ -29,8 +29,21 @@
 
 ---
 
+## Contribution Table
+
+| Document Section | Responsible Team Member(s) | Contribution |
+| :--- | :--- | :--- |
+| Header, Contributors, Change Record, TOC | Ahmet Sefa Efendioğlu | Lead ownership, versioning (`v0.1`–`v1.5`), cross-document alignment |
+| 1. Test Results Overview (`AT-01`..`AT-04`) | Ahmet Sefa Efendioğlu; AT criteria: Yunus Emre Biçer | Live Chrome CDP + 4-service Compose execution (`4/4 PASS`), `AT-04` Run 1 → Run 2 audit trail |
+| 2. Supporting Verification Results | Ahmet Sefa Efendioğlu; teammate evidence: Arda Çelik (`PR #31`, `#76`), Murat Can Işık (`PR #45`, `#74`), Yunus Emre Biçer (`PR #80`) | Vitest totals, `--mode=smoke`, `S-06` egress smoke, `NFR-01`/`NFR-02` benchmark, teammate benchmarks |
+| 3. Test Results Analysis & Bug Table (`D-04`) | Ahmet Sefa Efendioğlu (compilation & `BUG-04`); Yunus Emre Biçer (`BUG-01..03`, `BUG-05`); Murat Can Işık (`BUG-06..09`) | Blocker closure summary, scope limits, consolidated `D-04` bug table |
+| 4. Logs and Outputs | Ahmet Sefa Efendioğlu; evidence artifacts: Entire Team | Indexed links to `docs/assignment3/evidence/` captures and logs |
+
+---
+
 ## Table of Contents
 
+- [Contribution Table](#contribution-table)
 1. [Document-Specific Task Matrix](#document-specific-task-matrix)
 2. [Test Results Overview (`AT-01`..`AT-04`)](#1-test-results-overview-at-01at-04)
    - 2.1 [Acceptance Test Execution Metadata](#11-acceptance-test-execution-metadata)
