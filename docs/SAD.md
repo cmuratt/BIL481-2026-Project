@@ -283,7 +283,7 @@ Quality characteristics follow ISO/IEC 25010. Risk IDs are those of [Project Pla
 | **Performance efficiency** | NFR-01, NFR-02, FR-09, FR-16 | Redis TTL cache (ADR-06), direct path without an LLM (ADR-08), 800 ms upstream timeout | R-2, R-3 | Cached p95 **44.41 ms** (target < 250 ms) and hit ratio **99.4 %** (target ≥ 90 %) in a burst of 500 requests from 20 virtual students; not a soak test |
 | **Reliability** | NFR-03, FR-10, FR-11 | Per-connector circuit breaker and timeout, stale-if-error with 3 × TTL retention, cache failure treated as a miss | R-1, R-2 | Isolation and stale fallback verified (TC-06, AT-03). Latency increase of healthy tools under failure: **not measured** |
 | **Security and privacy** | NFR-05, FR-07, FR-08, FR-14 | Perimeter token termination, rate limiting, private network, PII scrubbing with a fail-closed check, identity never a tool argument | R-5 | TC-04, TC-07, TC-08 and AT-04 passed. Public **TLS not implemented** in the local demo |
-| **Functional correctness of answers** | FR-13, FR-01 | Answers only from tool results, low temperature, strict schemas, one badge per executed tool | R-4 | AT-04 passed with the real provider. No result is recorded for the 10-question benchmark of FR-13 |
+| **Functional correctness of answers** | FR-13, FR-01 | Answers only from tool results, low temperature, strict schemas, one badge per executed tool | R-4 | AT-04 passed with the real provider. [FR-13 benchmark](assignment3/evidence/FR-13/README.md): **9 / 10** compound questions passed (target ≥ 8), agent level only; the question about "tomorrow" failed |
 | **Compatibility and integration** | FR-01, FR-02 | MCP tool contracts (ADR-01), frozen API contract, shared types | R-8, R-9 | Four-service stack verified; `tools/call` from standard MCP clients is an open gap |
 | **Maintainability and testability** | NFR-08, FR-12 | Interfaces with test doubles (`LlmProvider`, `CacheStore`, connectors), layered modules (ADR-05) | R-7, R-9 | 373 offline tests passed, 8 real-Redis tests skipped. The 70 % line coverage target was **not measured** |
 | **Portability and deployability** | NFR-07, NFR-09 | Responsive web client, Docker Compose | R-9 | Four services start healthy; layout checked from 375 px |
@@ -294,13 +294,13 @@ Quality characteristics follow ISO/IEC 25010. Risk IDs are those of [Project Pla
 
 ## 7. AI Model Comparison
 
-**Method and limits:** this is a **qualitative** comparison. The team ran **no benchmark** across models; only Gemini was used. Statements about other options are general characteristics, not measurements or current price quotes, and should be re-checked before a real decision. Gemini was fixed as an assumption in Requirements v1.0 (A-3); this section checks that the choice is reasonable for the project.
+**Method and limits:** this is a **qualitative** comparison. The team ran **no benchmark across models**; only Gemini was used and measured. Statements about other options are general characteristics, not measurements or current price quotes, and should be re-checked before a real decision. Gemini was fixed as an assumption in Requirements v1.0 (A-3); this section checks that the choice is reasonable for the project.
 
 | Criterion | Google Gemini (used) | OpenAI GPT family | Anthropic Claude family | Locally hosted open model |
 | :--- | :--- | :--- | :--- | :--- |
 | **Cost for a student project** | A free tier was available and used | Usage-billed API; no free tier relied upon | Usage-billed API; no free tier relied upon | No per-call fee, but needs capable hardware |
 | **Tool (function) calling** | Supported and used | Supported | Supported | Depends on the model and runtime; quality varies |
-| **Latency** | Observed: about 0.7 s for a tool call (`PR #35`); first answer text after 13.5 s in the AT-04 run, where the answer is generated before it is streamed | Not measured | Not measured | Not measured; depends on hardware |
+| **Latency** | Observed: about 0.7 s for a tool call (`PR #35`); 1.2 – 2.0 s per question at the agent endpoint in the FR-13 benchmark; first answer text after 13.5 s in the AT-04 browser run | Not measured | Not measured | Not measured; depends on hardware |
 | **Data privacy** | Data leaves the university; free-tier terms may allow wider use of submitted content than paid terms | Data leaves the university; depends on the plan | Data leaves the university; depends on the plan | Data can stay on university hardware |
 | **Integration effort** | Low: plain REST through `fetch` | Low: needs one more `LlmProvider` | Low: needs one more `LlmProvider` | Medium to high: model serving, memory and prompt tuning |
 | **Operational risk seen or expected** | Seen: model names withdrawn for new keys, overload errors, quota limits (R-3) | Cost and quota | Cost and quota | Hardware availability and maintenance |
