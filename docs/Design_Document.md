@@ -7,7 +7,7 @@
 | **Course** | BIL 481 Software Engineering, Fall 2026, TOBB University of Economics and Technology |
 | **Assignment** | Project Assignment 2 (Design & Skeleton); updated during Project Assignment 3 (Implementation & Deployment) |
 | **Group Name** | Group-ASYM |
-| **Document Version / Date** | **Version 1.6** (5 December closure: component and class diagrams, design patterns, SAD cross-reference), 1 December 2026. Version 1.5: 28 November 2026 (tag `pa3-final`). Version 1.0 (PA2 final deliverable, 15 November 2026) is preserved in the Git history of `main`; see the [Change Record](#change-record). |
+| **Document Version / Date** | **Version 1.7** (card-to-chat link of the Delta change), 1 December 2026. Version 1.6, 1 December 2026: 5 December closure (component and class diagrams, design patterns, SAD cross-reference). Version 1.5: 28 November 2026 (tag `pa3-final`). Version 1.0 (PA2 final deliverable, 15 November 2026) is preserved in the Git history of `main`; see the [Change Record](#change-record). |
 | **Repository Filepath** | `docs/Design_Document.md` |
 | **Related Baseline Documents** | `docs/SAD.md` (Software Architecture Document), `docs/Technical_Analysis_Report.md`, `docs/Project_Definition_Document.md`, `docs/Project_Plan_Document.md`, `docs/Requirements_Document.md`, `docs/QA_Plan.md` |
 
@@ -47,6 +47,7 @@ In compliance with the BIL 481 Project Assignment 2 specification, each team mem
 | 1.4 | 22 Nov 2026 | Header, 1.2, 1.3, 2.2.1, 2.2.3, 2.2.4, 3.5, 5, 6 | Brought to `dev` at `1dd775a` after the acceptance runs (Test Results Report v1.1): **AT-01..AT-04 passed** (QA owner, live Chrome and the four-service Compose stack, mock data; AT-04 Run 1 failed AC-04.6 because of the test data, Run 2 passed). The compose `egress` network for `mcp-server` is merged (PR #44), so the deployment finding of version 1.3 is closed. NFR-01 and NFR-02 are now measured (burst of 500 requests). Statements that said "not yet run in the browser" or "open PR" were removed or corrected. Remaining gaps stay listed: `json` content type for standard MCP clients, no provider streaming, NFR-04 and NFR-06 not evaluated, FR-20 not in PA3. | Murat Can Işık |
 | 1.5 | 28 Nov 2026 | Header, 3.7 | Demo format corrected: the four use cases are shown in a recorded video submitted by 5 December 2026 (no live or oral session; see `README.md`). The 15 January 2027 closure is now described as the estimate of the Assignment 1 Project Plan; the work was completed earlier, and the timeline will be corrected in the next Project Plan update | Yunus Emre Biçer |
 | 1.6 | 1 Dec 2026 | Title, header, 1.2, 2.5 (new), 2.6 (new), 3.7, 4 (note), 6, Contribution Table, Table of Contents | Named as the Software Design Description with a cross-reference to the new Software Architecture Document. Added component and class diagrams per module (2.5) and one Design Patterns section (2.6). Corrected 1.2: the agent executes tools in process through the `ToolDispatcher`, not through MCP `tools/call`. Project closure date in 3.7 aligned with Project Plan v1.1. Section 4 now points to the Technical Analysis Report. Previous version: tag `pa3-final`. | Murat Can Işık (integration); diagrams by their authors |
+| 1.7 | 1 Dec 2026 | Header, 2.4, 2.5.1 | The dashboard cards now put a related question into the chat input (FR-18, Delta D-06, PR #80): row in the implemented-UI table of 2.4 updated, note on the PA2 example question in 2.4.1, and the web component diagram of 2.5.1 brought in line with Yunus Emre Biçer's updated handoff. | Murat Can Işık (diagram change: Yunus Emre Biçer) |
 
 ---
 
@@ -1094,7 +1095,7 @@ The visual presentation tier is designed around two committed low-fidelity SVG w
 | Card B: countdowns *with walking-time buffer* | Countdowns (e.g. "12 dk sonra" — "in 12 min") and a route selector (Ana Ring / Metro / Yurtlar); **no walking buffer** | The shuttle contract carries no walking-time data |
 | Card C: *circular gauge* | Large percentage plus per-floor **bars**, floor selector | Simpler and accessible (`role="meter"`) |
 | Card D: connector telemetry | **Not implemented** | No gateway endpoint in API Contract v1.1; not covered by AT-01..AT-04 |
-| Clicking a card pre-fills the assistant input | **Not implemented**; the dashboard query box offers example questions instead | Not needed by AT-01..AT-04; recorded as a gap |
+| Clicking a card pre-fills the assistant input | **Implemented after PA3** (Delta D-06, PR #80): each card has an "Asistana sor" link that opens `/asistan` with a related question in the chat input, not sent automatically | A link instead of a clickable card, so the card's own controls stay usable (NFR-07); review finding RV-01 |
 | Header "[Name – Auth]" | Guest with "Giriş yap" (sign in), or name + student number + "Çıkış" (sign out) | FR-15 |
 | Badges for simulated / cache / stale data | Every card shows a "Sentetik veri" (synthetic data) badge from `meta.isSimulated`, **separately** from the source badge from `meta.source`; a stale warning with the original cache time; an error state with retry; last-updated time and refresh | API Contract v1.1 §1 (source and simulation are not conflated) |
 | Mobile: collapsed chat drawer; desktop > 1440 px: side-by-side assistant | Dashboard and assistant are **separate pages** (`/` and `/asistan`); cards use a responsive grid (one column on phones) | Simpler navigation for PA3 |
@@ -1107,7 +1108,7 @@ The dashboard organizes essential campus metrics to be reachable within **one cl
 - **Card B (Campus Shuttles):** Chronological departure countdowns partitioned by route with walking-time buffer indicators.
 - **Card C (Library Occupancy):** Circular gauge for total building capacity alongside per-floor occupied/available seat counts.
 - **Card D (Connector Telemetry):** Real-time service health indicators (`UP` / `DOWN`) and cache latency badges.
-- **Interactive Action:** Clicking any card pre-fills a contextual inquiry into the assistant prompt input (e.g., clicking the shuttle card prefills *"When is the next Main Ring shuttle?"*).
+- **Interactive Action:** Clicking any card pre-fills a contextual inquiry into the assistant prompt input (e.g., clicking the shuttle card prefills *"When is the next Main Ring shuttle?"*). *(PA2 example. The implemented cards use an "Asistana sor" link, and the questions are defined in [`cardQuestions.ts`](../apps/web/src/lib/chat/cardQuestions.ts); for the shuttle card: "Son dersimden sonra hangi ringe yetişebilirim?")*
 
 #### 2.4.2 Conversational Assistant Layout
 
@@ -1171,7 +1172,7 @@ flowchart TB
             gw["lib/gateway<br/>GatewayClient"]
             hook["lib/useToolQuery"]
             auth["lib/auth<br/>AuthClient, sessionStore"]
-            chat["lib/chat<br/>ChatStreamClient, SseParser"]
+            chat["lib/chat<br/>ChatStreamClient, SseParser,<br/>pendingMessage, cardQuestions"]
             fixtures["Fixture transports<br/>(NEXT_PUBLIC_WEB_DATA_SOURCE=fixtures)"]
         end
         rewrite[["next.config.ts rewrite<br/>/api/v1/* → GATEWAY_URL"]]
@@ -1189,6 +1190,7 @@ flowchart TB
     dash --> cards
     qbox --> router
     qbox -. "writes agent question" .-> storage
+    cards -. "Asistana sor: writes card question (FR-18, D-06)" .-> storage
     chatv -. "reads and clears it" .-> storage
     cards --> hook --> gw
     aview --> chatv --> chat
