@@ -10,9 +10,33 @@
 | **Group Members** | Murat Can Işık, Arda Çelik, Yunus Emre Biçer, Ahmet Sefa Efendioğlu |
 | **Document Lead & Primary Author** | **Murat Can Işık** (Requirements Lead & Full-Stack Developer) |
 | **Quality Reviewer & Release Lead** | **Ahmet Sefa Efendioğlu** (QA Lead & Cross-Audit Verification) |
-| **Document Version / Date** | Version 1.0 (Final Deliverable), 1 November 2026 |
+| **Document Version / Date** | **Version 1.1** (5 December closure), 1 December 2026. Version 1.0: 1 November 2026 |
 | **Repository Filepath** | `docs/Requirements_Document.md` |
-| **Related Documents** | `docs/Concept_Notes.pdf`, `Project_Definition_Document.md`, `Project_Plan_Document.md` |
+| **Related Documents** | `docs/Concept Notes.pdf`, `Project_Definition_Document.md`, `Project_Plan_Document.md`, `assignment3/traceability.md` |
+
+---
+
+## Change Record
+
+The Version 1.0 text is preserved in Git (tag `pa3-final`). Earlier drafts are listed in [Section 8](#8-revision-history).
+
+| Version | Date | Updated Section | Description of Changes | Updated By |
+| :--- | :--- | :--- | :--- | :--- |
+| **1.0** | 1 Nov 2026 | All | Assignment 1 submission: FR-01 to FR-20, NFR-01 to NFR-09 and the traceability matrix. | Murat Can Işık |
+| **1.1** | 1 Dec 2026 | Header, Change Record, Contribution Table, Table of Contents, 4.1 (new), FR-19 (note), 8 | Added the requirement hierarchy: five high-level functional and five high-level non-functional requirements mapped to the existing detailed requirements. No FR or NFR ID, text, priority or acceptance criterion was changed. A revision note under FR-19 records that automatic SSE reconnection was replaced in PA3 by an explicit retry. | Murat Can Işık |
+
+---
+
+## Contribution Table
+
+| Document Section | Responsible Team Member(s) | Contribution |
+| :--- | :--- | :--- |
+| 1–3. Introduction, Users and Stakeholders, Assumptions | Murat Can Işık; scope check: Arda Çelik | Written for Version 1.0 |
+| 4. Requirement Conventions and Notation | Murat Can Işık | Written for Version 1.0 |
+| 4.1 Requirement Hierarchy | Murat Can Işık | Added in Version 1.1 |
+| 5–6. Functional and Non-Functional Requirements | Murat Can Işık; cross-audit: Ahmet Sefa Efendioğlu | Written for Version 1.0; FR-19 revision note in Version 1.1 |
+| 7. Requirements Traceability Matrix | Murat Can Işık; effort and budget check: Yunus Emre Biçer | Written for Version 1.0 |
+| 8. Revision History | Murat Can Işık | Updated in Versions 1.0 and 1.1 |
 
 ---
 
@@ -50,6 +74,9 @@ The task matrix below outlines the isolated work packages executed to research, 
 
 ## Table of Contents
 
+- [Change Record](#change-record)
+- [Contribution Table](#contribution-table)
+
 1. [Introduction](#1-introduction)
    - 1.1 [Purpose](#11-purpose)
    - 1.2 [System Overview & Architecture Context](#12-system-overview--architecture-context)
@@ -57,6 +84,7 @@ The task matrix below outlines the isolated work packages executed to research, 
 2. [Users and Stakeholders](#2-users-and-stakeholders)
 3. [Assumptions and Dependencies](#3-assumptions-and-dependencies)
 4. [Requirement Conventions and Notation](#4-requirement-conventions-and-notation)
+   - 4.1 [Requirement Hierarchy (HL_FR → DT_FR)](#41-requirement-hierarchy-hl_fr--dt_fr)
 5. [Functional Requirements (FR)](#5-functional-requirements-fr)
    - 5.1 [Core MCP Server and Tool Registry](#51-core-mcp-server-and-tool-registry)
      - [FR-01: MCP Protocol Compliance and Strict Schema Validation](#fr-01-mcp-protocol-compliance-and-strict-schema-validation)
@@ -169,6 +197,43 @@ Each requirement in this specification is documented according to the following 
   - **D (Demonstration):** Observable operational workflow in the user interface or MCP Inspector.
   - **I (Inspection):** Manual code review, database audit, or network packet inspection.
   - **M (Measurement):** Quantitative metric captured via load generators (K6/Autocannon) or telemetry logs.
+
+### 4.1 Requirement Hierarchy (HL_FR → DT_FR)
+
+*Added in Version 1.1.* The requirements are organised on two levels:
+
+- **High-level requirements (`HL_FR`, `HL_NFR`)** state what the system must offer to its users and stakeholders.
+- **Detailed requirements (`DT_FR`, `DT_NFR`)** are the existing `FR-xx` and `NFR-xx` items in Sections 5 and 6. Their IDs are unchanged, so design, test and traceability documents keep referring to them.
+
+Every detailed requirement has exactly one parent. Where it also serves another high-level requirement, that link is listed separately. A high-level requirement is verified through the acceptance criteria of its detailed requirements.
+
+#### High-level functional requirements
+
+| ID | High-level requirement | Detailed requirements (DT_FR) | Project Definition features |
+| :--- | :--- | :--- | :--- |
+| **HL_FR1** | **Unified campus data access:** the system shall expose cafeteria, shuttle, library and course timetable data through one standard MCP tool interface. | FR-01, FR-02, FR-03, FR-04, FR-05, FR-06 | F-1, F-5, F-7 |
+| **HL_FR2** | **Secure identity and privacy:** the system shall verify student identity at the perimeter, limit request rates and keep tokens and personal data away from downstream and external services. | FR-07, FR-08, FR-14 | F-5 |
+| **HL_FR3** | **Resilient and observable data layer:** the system shall keep serving campus data when an upstream source is slow or unavailable, and shall record tool telemetry. | FR-09, FR-10, FR-11, FR-12, FR-20 | F-4, F-7 |
+| **HL_FR4** | **Intelligent query answering:** the system shall answer simple questions directly and compound questions through an AI agent that combines several tools. | FR-13, FR-16 | F-3, F-6 |
+| **HL_FR5** | **Student web experience:** the system shall offer sign-in, a chat assistant and a dashboard that show loading, error and stale states clearly. | FR-15, FR-17, FR-18, FR-19 | F-2, F-3, F-4, F-5 |
+
+#### Secondary links
+
+| Detailed requirement | Parent | Also supports |
+| :--- | :--- | :--- |
+| FR-06 (personal timetable) | HL_FR1 | HL_FR2 (identity comes only from the gateway) |
+| FR-14 (PII scrubbing) | HL_FR2 | HL_FR4 (applies to every agent prompt) |
+| FR-19 (error and stale states) | HL_FR5 | HL_FR3 (makes stale fallback visible) |
+
+#### High-level non-functional requirements
+
+| ID | High-level requirement | Detailed requirements (DT_NFR) |
+| :--- | :--- | :--- |
+| **HL_NFR1** | **Performance and efficiency:** cached campus data shall be served quickly and with few upstream calls. | NFR-01, NFR-02 |
+| **HL_NFR2** | **Reliability and scalability:** failures shall stay isolated and the server tier shall scale without shared in-process state. | NFR-03, NFR-04 |
+| **HL_NFR3** | **Security and privacy:** traffic, secrets, tokens and personal data shall be protected. | NFR-05 |
+| **HL_NFR4** | **Usability and portability:** students shall reach campus information easily on common browsers and screen sizes. | NFR-06, NFR-07 |
+| **HL_NFR5** | **Maintainability and deployability:** the system shall be testable offline and start with a single command. | NFR-08, NFR-09 |
 
 ---
 
@@ -369,6 +434,7 @@ Each requirement in this specification is documented according to the following 
   - *Latency Warning:* If a query takes > 5 s, displays a "Still processing..." indicator; at 20 s, cancels the request with a retry option.
   - *SSE Auto-Reconnect:* If an SSE connection drops, retries up to 3 times with exponential backoff (1s, 2s, 4s) while displaying a reconnecting banner without clearing the user's typed input.
 - **Acceptance Criteria:** Inducing simulated disconnections and service failures in mock mode confirms that each visual state (amber banner, empty state, timeout button, retry banner) renders as specified.
+- **Revision note (decided in PA3, recorded in Version 1.1):** the *SSE Auto-Reconnect* item above is superseded. The client does not reconnect or resend automatically after an SSE drop: the partial answer and the typed input are kept, and the user retries explicitly with "Tekrar dene" (retry), so the tool chain is never run a second time without the user knowing. See API Contract v1.1 §3.3 and Design Document, "SSE Connection Drop". The other items of FR-19 are unchanged.
 
 #### FR-20: PostgreSQL Telemetry Auditing and Latency Logging
 - **Priority:** Should | **Verification:** T, I
@@ -489,6 +555,7 @@ The matrix below maps each Functional and Non-Functional Requirement to its orig
 | **v0.5** | 26 Oct 2026 | Murat Can Işık | Ahmet Sefa Efendioğlu | Expanded functional requirements to 12 items; drafted preliminary NFRs. |
 | **v0.9** | 30 Oct 2026 | Murat Can Işık | Yunus Emre Biçer | Integrated stakeholder classes, mock-mode assumptions, and acceptance criteria. |
 | **v1.0** | 1 Nov 2026 | Murat Can Işık | Ahmet Sefa Efendioğlu | Final deliverable compiled for Assignment 1 submission; cross-audit and consistency verified. |
+| **v1.1** | 1 Dec 2026 | Murat Can Işık | — | Added Section 4.1 (HL_FR → DT_FR and HL_NFR → NFR mapping), Change Record and section-based Contribution Table; revision note under FR-19. |
 
 *This document constitutes the official Requirements Document deliverable for Group-ASYM in BIL 481 Software Engineering, Fall 2026, authored by Murat Can Işık and reviewed/verified by Ahmet Sefa Efendioğlu.*
 
