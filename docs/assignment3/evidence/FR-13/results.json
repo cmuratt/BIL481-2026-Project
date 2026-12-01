@@ -1,0 +1,324 @@
+[
+  {
+    "id": 1,
+    "lang": "TR",
+    "question": "Bugünkü son dersim kaçta bitiyor ve ardından yurtlara giden ilk servis kaçta?",
+    "tools": [
+      "get_course_schedule",
+      "get_shuttle_schedule"
+    ],
+    "expected": "route DORMITORY_LINE; last class ends 12:20; next dormitory shuttle 12:45",
+    "attempts": [
+      {
+        "startedAt": "2026-12-01T13:17:21.875Z",
+        "ms": 1550,
+        "httpStatus": 200,
+        "toolEvents": [
+          {
+            "toolName": "get_course_schedule",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          },
+          {
+            "toolName": "get_shuttle_schedule",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          }
+        ],
+        "answer": "Bugünkü son dersiniz saat 12:20'de bitiyor. Ardından yurtlara giden ilk servis saat 12:15'te kalkıyor; ancak dersiniz 12:20'de bittiği için yetişebileceğiniz ilk servis saat 12:45'tir.\n\n*(Not: Sunulan veriler sentetiktir.)*",
+        "error": null
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "lang": "EN",
+    "question": "I need 10 minutes to walk to the stop after my last class today. Which metro shuttle can I catch?",
+    "tools": [
+      "get_course_schedule",
+      "get_shuttle_schedule"
+    ],
+    "expected": "route METRO_LINE; class ends 12:20; shuttle 12:40",
+    "attempts": [
+      {
+        "startedAt": "2026-12-01T13:17:31.442Z",
+        "ms": 1420,
+        "httpStatus": 200,
+        "toolEvents": [
+          {
+            "toolName": "get_course_schedule",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          },
+          {
+            "toolName": "get_shuttle_schedule",
+            "status": "LIVE",
+            "durationMs": 0
+          }
+        ],
+        "answer": "Your last class today ends at 12:20 (BIL 452). Adding your 10-minute walk, you can reach the stop at 12:30. \n\nBased on the upcoming departures for the Metro Line, you can catch the **12:40** shuttle. *(Note: Data is synthetic).*",
+        "error": null
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "lang": "TR",
+    "question": "Öğle yemeğinde ne var ve kütüphanenin sessiz katında kaç boş yer var?",
+    "tools": [
+      "get_cafeteria_menu",
+      "get_library_occupancy"
+    ],
+    "expected": "lunch Tarhana Çorbası and Tavuk Sote; quiet floor has 25 free seats",
+    "attempts": [
+      {
+        "startedAt": "2026-12-01T13:17:40.874Z",
+        "ms": 1559,
+        "httpStatus": 200,
+        "toolEvents": [
+          {
+            "toolName": "get_cafeteria_menu",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          },
+          {
+            "toolName": "get_library_occupancy",
+            "status": "LIVE",
+            "durationMs": 0
+          }
+        ],
+        "answer": "*(Not: Veriler simüle edilmiştir.)*\n\n**Öğle Yemeği:**\n* **Çorba:** Tarhana Çorbası\n* **Ana Yemek:** Tavuk Sote\n* **Yedek/Vejetaryen Seçeneği:** Zeytinyağlı Taze Fasulye\n* **Yan Yemek:** Bulgur Pilavı\n* **Kalori:** 950 kcal\n\n**Kütüphane Sessiz Kat Durumu (2. Kat - Sessiz Çalışma Salonu):**\n* **Toplam Kapasite:** 80\n* **Dolu Koltuk:** 55\n* **Boş Koltuk:** 25",
+        "error": null
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "lang": "EN",
+    "question": "What is for dinner today and how full is the library overall?",
+    "tools": [
+      "get_cafeteria_menu",
+      "get_library_occupancy"
+    ],
+    "expected": "dinner Ezogelin soup and grilled chicken drumstick; 204 of 300 occupied (68%)",
+    "attempts": [
+      {
+        "startedAt": "2026-12-01T13:17:50.439Z",
+        "ms": 1453,
+        "httpStatus": 200,
+        "toolEvents": [
+          {
+            "toolName": "get_cafeteria_menu",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          },
+          {
+            "toolName": "get_library_occupancy",
+            "status": "LIVE",
+            "durationMs": 0
+          }
+        ],
+        "answer": "Bugün akşam yemeğinde Ezogelin Çorbası, Izgara Tavuk Baget ve Ayran bulunmaktadır (650 kalori).\n\nKütüphanenin genel doluluk durumu: Toplam 300 kişilik kapasiteden 204 koltuk doludur.\n\n*(Not: Veriler sentetiktir.)*",
+        "error": null
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "lang": "TR",
+    "question": "Akşam yemeği kaç kalori, yurtlar servisinin sıradaki saatleri neler?",
+    "tools": [
+      "get_cafeteria_menu",
+      "get_shuttle_schedule"
+    ],
+    "expected": "route DORMITORY_LINE; dinner 650 kcal; departures 12:15, 12:45, 13:15",
+    "attempts": [
+      {
+        "startedAt": "2026-12-01T13:17:59.908Z",
+        "ms": 1483,
+        "httpStatus": 200,
+        "toolEvents": [
+          {
+            "toolName": "get_cafeteria_menu",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          },
+          {
+            "toolName": "get_shuttle_schedule",
+            "status": "LIVE",
+            "durationMs": 0
+          }
+        ],
+        "answer": "Akşam yemeği 650 kaloridir. (Veriler simüle edilmiştir.)\n\nYurtlar servisinin sıradaki kalkış saatleri: 12:15, 12:45 ve 13:15'tir. (Veriler simüle edilmiştir.)",
+        "error": null
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "lang": "EN",
+    "question": "Is there a vegetarian option at lunch today, and when are the next main ring departures?",
+    "tools": [
+      "get_cafeteria_menu",
+      "get_shuttle_schedule"
+    ],
+    "expected": "vegetarian: Zeytinyağlı Taze Fasulye (green beans); main ring 12:15, 12:30, 12:45",
+    "attempts": [
+      {
+        "startedAt": "2026-12-01T13:18:09.408Z",
+        "ms": 1191,
+        "httpStatus": 200,
+        "toolEvents": [
+          {
+            "toolName": "get_cafeteria_menu",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          },
+          {
+            "toolName": "get_shuttle_schedule",
+            "status": "LIVE",
+            "durationMs": 1
+          }
+        ],
+        "answer": "Yes, the vegetarian option for lunch today is **Zeytinyağlı Taze Fasulye**. \n\nThe next departures for the Main Ring are at **12:15, 12:30, and 12:45**.\n\n*(Note: This data is synthetic.)*",
+        "error": null
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "lang": "TR",
+    "question": "Perşembe günü hangi derslerim var ve bugün öğle yemeğinde ne çıkıyor?",
+    "tools": [
+      "get_course_schedule",
+      "get_cafeteria_menu"
+    ],
+    "expected": "day THURSDAY; BIL 452 10:30-11:20 and BIL 481 13:30-15:20; lunch includes Tavuk Sote",
+    "attempts": [
+      {
+        "startedAt": "2026-12-01T13:18:18.608Z",
+        "ms": 1673,
+        "httpStatus": 200,
+        "toolEvents": [
+          {
+            "toolName": "get_course_schedule",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          },
+          {
+            "toolName": "get_cafeteria_menu",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          }
+        ],
+        "answer": "Perşembe günü ders programınız (Simüle edilmiş veridir):\n* **10:30 - 11:20:** BIL 452 - Distributed Systems (Derslik: B-201, Eğitmen: Instructor D)\n* **13:30 - 15:20:** BIL 481 - Software Engineering (Derslik: TM-213, Eğitmen: Instructor A)\n\nBugün (2026-11-24) öğle yemeği menüsü (Simüle edilmiş veridir):\n* **Çorba:** Tarhana Çorbası\n* **Ana Yemek:** Tavuk Sote\n* **Yancı:** Bulgur Pilavı\n* **Vejetaryen Seçenek:** Zeytinyağlı Taze Fasulye\n* **Kalori / Alerjenler:** 950 kcal (Alerjenler: gluten, milk)",
+        "error": null
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "lang": "EN",
+    "question": "Which classes do I have today, and which library floor has the most free seats right now?",
+    "tools": [
+      "get_course_schedule",
+      "get_library_occupancy"
+    ],
+    "expected": "BIL 481 08:30-10:20 and BIL 452 10:30-12:20; FLOOR_2 (1. Kat) with 38 free seats",
+    "attempts": [
+      {
+        "startedAt": "2026-12-01T13:18:28.291Z",
+        "ms": 2033,
+        "httpStatus": 200,
+        "toolEvents": [
+          {
+            "toolName": "get_course_schedule",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          },
+          {
+            "toolName": "get_library_occupancy",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          }
+        ],
+        "answer": "*(Note: The following data is synthetic.)*\n\n**Today's Classes:**\n- **BIL 481** (Software Engineering) | 08:30 - 10:20 | Classroom: TM-213 | Instructor: Instructor A (synthetic)\n- **BIL 452** (Distributed Systems) | 10:30 - 12:20 | Classroom: B-201 | Instructor: Instructor D (synthetic)\n\n**Library Free Seats:**\n- **FLOOR_1** (Zemin Kat - Genel Çalışma & Danışma): 33 free seats (67 occupied / 100 max)\n- **FLOOR_2** (1. Kat - Bireysel Çalışma & Kitaplık): 38 free seats (82 occupied / 120 max)\n- **FLOOR_3** (2. Kat - Sessiz Çalışma Salonu): 25 free seats (55 occupied / 80 max)\n\n**FLOOR_2** has the most free seats right now (38 free seats).",
+        "error": null
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "lang": "TR",
+    "question": "Yarın ilk dersim kaçta ve kütüphane şu an ne kadar dolu?",
+    "tools": [
+      "get_course_schedule",
+      "get_library_occupancy"
+    ],
+    "expected": "day WEDNESDAY; ENG 401 at 08:30; 204 of 300 occupied",
+    "attempts": [
+      {
+        "startedAt": "2026-12-01T13:18:38.340Z",
+        "ms": 2036,
+        "httpStatus": 200,
+        "toolEvents": [
+          {
+            "toolName": "get_course_schedule",
+            "status": "ERROR",
+            "durationMs": 1
+          },
+          {
+            "toolName": "get_library_occupancy",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          }
+        ],
+        "answer": "Yarın (Salı) için ders programı sorgulanamadı (gün hatası oluştu). \n\nKütüphane doluluk durumu (simüle edilmiş veridir):\n* **Toplam Kapasite:** 300\n* **Dolu Koltuk:** 204\n* **Katlar:**\n  * Zemin Kat: 67 / 100\n  * 1. Kat: 82 / 120\n  * 2. Kat (Sessiz): 55 / 80",
+        "error": null
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "lang": "EN",
+    "question": "After my last class today, what is the next main ring, what is for lunch, and how many seats are free in the library?",
+    "tools": [
+      "get_course_schedule",
+      "get_shuttle_schedule",
+      "get_cafeteria_menu",
+      "get_library_occupancy"
+    ],
+    "expected": "main ring 12:30; lunch includes Tavuk Sote; 96 free seats",
+    "attempts": [
+      {
+        "startedAt": "2026-12-01T13:18:48.393Z",
+        "ms": 1574,
+        "httpStatus": 200,
+        "toolEvents": [
+          {
+            "toolName": "get_course_schedule",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          },
+          {
+            "toolName": "get_shuttle_schedule",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          },
+          {
+            "toolName": "get_cafeteria_menu",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          },
+          {
+            "toolName": "get_library_occupancy",
+            "status": "CACHE_HIT",
+            "durationMs": 0
+          }
+        ],
+        "answer": "*(Note: The following information is based on simulated data.)*\n\n* **Last Class Today:** Your last class ends at 12:20 (Distributed Systems, B-201).\n* **Next Main Ring Departure after 12:20:** 12:30 (subsequent departure at 12:45).\n* **Lunch Menu:** Tarhana Çorbası, Tavuk Sote, Bulgur Pilavı, and Zeytinyağlı Taze Fasulye (Vegetarian option).\n* **Library Seats Available:** There are 96 free seats in total (33 on Floor 1, 38 on Floor 2, and 25 on Floor 3 out of 300 total seats, with 204 occupied).",
+        "error": null
+      }
+    ]
+  }
+]
