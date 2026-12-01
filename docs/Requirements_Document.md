@@ -23,7 +23,7 @@ The Version 1.0 text is preserved in Git (tag `pa3-final`). Earlier drafts are l
 | Version | Date | Updated Section | Description of Changes | Updated By |
 | :--- | :--- | :--- | :--- | :--- |
 | **1.0** | 1 Nov 2026 | All | Assignment 1 submission: FR-01 to FR-20, NFR-01 to NFR-09 and the traceability matrix. | Murat Can Işık |
-| **1.1** | 1 Dec 2026 | Header, Change Record, Contribution Table, Table of Contents, 4.1 (new), 8 | Added the requirement hierarchy: five high-level functional and five high-level non-functional requirements mapped to the existing detailed requirements. No FR or NFR ID, text, priority or acceptance criterion was changed. | Murat Can Işık |
+| **1.1** | 1 Dec 2026 | Header, Change Record, Contribution Table, Table of Contents, 4.1 (new), FR-19 (note), 8 | Added the requirement hierarchy: five high-level functional and five high-level non-functional requirements mapped to the existing detailed requirements. No FR or NFR ID, text, priority or acceptance criterion was changed. A revision note under FR-19 records that automatic SSE reconnection was replaced in PA3 by an explicit retry. | Murat Can Işık |
 
 ---
 
@@ -34,7 +34,7 @@ The Version 1.0 text is preserved in Git (tag `pa3-final`). Earlier drafts are l
 | 1–3. Introduction, Users and Stakeholders, Assumptions | Murat Can Işık; scope check: Arda Çelik | Written for Version 1.0 |
 | 4. Requirement Conventions and Notation | Murat Can Işık | Written for Version 1.0 |
 | 4.1 Requirement Hierarchy | Murat Can Işık | Added in Version 1.1 |
-| 5–6. Functional and Non-Functional Requirements | Murat Can Işık; cross-audit: Ahmet Sefa Efendioğlu | Written for Version 1.0 |
+| 5–6. Functional and Non-Functional Requirements | Murat Can Işık; cross-audit: Ahmet Sefa Efendioğlu | Written for Version 1.0; FR-19 revision note in Version 1.1 |
 | 7. Requirements Traceability Matrix | Murat Can Işık; effort and budget check: Yunus Emre Biçer | Written for Version 1.0 |
 | 8. Revision History | Murat Can Işık | Updated in Versions 1.0 and 1.1 |
 
@@ -434,6 +434,7 @@ Every detailed requirement has exactly one parent. Where it also serves another 
   - *Latency Warning:* If a query takes > 5 s, displays a "Still processing..." indicator; at 20 s, cancels the request with a retry option.
   - *SSE Auto-Reconnect:* If an SSE connection drops, retries up to 3 times with exponential backoff (1s, 2s, 4s) while displaying a reconnecting banner without clearing the user's typed input.
 - **Acceptance Criteria:** Inducing simulated disconnections and service failures in mock mode confirms that each visual state (amber banner, empty state, timeout button, retry banner) renders as specified.
+- **Revision note (decided in PA3, recorded in Version 1.1):** the *SSE Auto-Reconnect* item above is superseded. The client does not reconnect or resend automatically after an SSE drop: the partial answer and the typed input are kept, and the user retries explicitly with "Tekrar dene" (retry), so the tool chain is never run a second time without the user knowing. See API Contract v1.1 §3.3 and Design Document, "SSE Connection Drop". The other items of FR-19 are unchanged.
 
 #### FR-20: PostgreSQL Telemetry Auditing and Latency Logging
 - **Priority:** Should | **Verification:** T, I
@@ -554,7 +555,7 @@ The matrix below maps each Functional and Non-Functional Requirement to its orig
 | **v0.5** | 26 Oct 2026 | Murat Can Işık | Ahmet Sefa Efendioğlu | Expanded functional requirements to 12 items; drafted preliminary NFRs. |
 | **v0.9** | 30 Oct 2026 | Murat Can Işık | Yunus Emre Biçer | Integrated stakeholder classes, mock-mode assumptions, and acceptance criteria. |
 | **v1.0** | 1 Nov 2026 | Murat Can Işık | Ahmet Sefa Efendioğlu | Final deliverable compiled for Assignment 1 submission; cross-audit and consistency verified. |
-| **v1.1** | 1 Dec 2026 | Murat Can Işık | — | Added Section 4.1 (HL_FR → DT_FR and HL_NFR → NFR mapping), Change Record and section-based Contribution Table. |
+| **v1.1** | 1 Dec 2026 | Murat Can Işık | — | Added Section 4.1 (HL_FR → DT_FR and HL_NFR → NFR mapping), Change Record and section-based Contribution Table; revision note under FR-19. |
 
 *This document constitutes the official Requirements Document deliverable for Group-ASYM in BIL 481 Software Engineering, Fall 2026, authored by Murat Can Işık and reviewed/verified by Ahmet Sefa Efendioğlu.*
 
