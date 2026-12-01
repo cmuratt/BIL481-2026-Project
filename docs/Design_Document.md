@@ -46,12 +46,31 @@ In compliance with the BIL 481 Project Assignment 2 specification, each team mem
 | 1.3 | 22 Nov 2026 | Header, 1.2, 1.3, 2.1 diagram, 2.2.1, 2.2.3, 2.2.4, 2.3.2, 2.3.4, 2.3.5, 3.5, 5, 6 | **Gateway and connector tier moved from *Planned* to *Implemented*** (sources: `handovers/sefa.md` and `handovers/arda.md`, checked against the code on `dev`): real HTTP proxies from the gateway to the MCP server and to the agent, Redis-backed rate limiter with in-memory fallback, error bodies of API Contract v1.1 §3.4; connector Redis runtime selected by `REDIS_URL`, `CONNECTOR_FIXED_NOW` test clock, contract metadata in the MCP JSON block, execution log. **MCP/agent status synchronised:** agent stream, Gemini 3 fix, SSE fix and tool log (PR #34, #35, #36, #39) are merged; one `tool_call` log line per executed tool (AC-04.5); Redis now backs the MCP cache. **Deployment finding recorded:** with `compose.yaml` as on `dev`, `mcp-server` is only on the `internal: true` network and cannot reach the Gemini API. The web statements about the chat screen (Y-07, Y-08) and the viewport checks (Y-10) were brought in line with `handovers/yunus.md` v1.1. Statements about measurements that were not run say so. | Murat Can Işık (sources: Sefa, Arda) |
 | 1.4 | 22 Nov 2026 | Header, 1.2, 1.3, 2.2.1, 2.2.3, 2.2.4, 3.5, 5, 6 | Brought to `dev` at `1dd775a` after the acceptance runs (Test Results Report v1.1): **AT-01..AT-04 passed** (QA owner, live Chrome and the four-service Compose stack, mock data; AT-04 Run 1 failed AC-04.6 because of the test data, Run 2 passed). The compose `egress` network for `mcp-server` is merged (PR #44), so the deployment finding of version 1.3 is closed. NFR-01 and NFR-02 are now measured (burst of 500 requests). Statements that said "not yet run in the browser" or "open PR" were removed or corrected. Remaining gaps stay listed: `json` content type for standard MCP clients, no provider streaming, NFR-04 and NFR-06 not evaluated, FR-20 not in PA3. | Murat Can Işık |
 | 1.5 | 28 Nov 2026 | Header, 3.7 | Demo format corrected: the four use cases are shown in a recorded video submitted by 5 December 2026 (no live or oral session; see `README.md`). The 15 January 2027 closure is now described as the estimate of the Assignment 1 Project Plan; the work was completed earlier, and the timeline will be corrected in the next Project Plan update | Yunus Emre Biçer |
+| 1.6 | 1 Dec 2026 | Title, header, 1.2, 2.5 (new), 2.6 (new), 3.7, 6, Contribution Table, Table of Contents | Named as the Software Design Description with a cross-reference to the new Software Architecture Document. Added component and class diagrams per module (2.5) and one Design Patterns section (2.6). Corrected 1.2: the agent executes tools in process through the `ToolDispatcher`, not through MCP `tools/call`. Project closure date in 3.7 aligned with Project Plan v1.1. Previous version: tag `pa3-final`. | Murat Can Işık (integration); diagrams by their authors |
+
+---
+
+## Contribution Table
+
+| Document Section | Responsible Team Member(s) | Contribution |
+| :--- | :--- | :--- |
+| 1. System Overview | Murat Can Işık | Written in PA2, updated in PA3 and Version 1.6 |
+| 2.1 Codebase Structure | Arda Çelik; updates: Murat Can Işık | Written in PA2, updated in PA3 |
+| 2.2 – 2.3 Key Implementations and Interfaces | Murat Can Işık (MCP server, agent), Yunus Emre Biçer (web), Arda Çelik (connectors), Ahmet Sefa Efendioğlu (gateway) | Written in PA2 by module owner; PA3 status updates by Murat Can Işık from the owners' handovers |
+| 2.4 Visual Interfaces | Yunus Emre Biçer | Written in PA2, updated in PA3 |
+| 2.5 – 2.6 Web client diagrams and pattern | Yunus Emre Biçer | Added in Version 1.6 |
+| 2.5 – 2.6 API gateway diagrams and patterns | Ahmet Sefa Efendioğlu | Added in Version 1.6 |
+| 2.5 – 2.6 MCP server and agent diagrams and patterns; integration of 2.5 – 2.6 | Murat Can Işık | Added in Version 1.6 |
+| 3. Use Case Support | Yunus Emre Biçer; updates: Murat Can Işık | Written in PA2, updated in PA3 and Version 1.6 |
+| 4. Design Decisions | Arda Çelik, Ahmet Sefa Efendioğlu | Written in PA2 |
+| 5. – 6. Repository Artifacts and Task Matrix | Murat Can Işık | Written in PA2, updated in PA3 and Version 1.6 |
 
 ---
 
 ## Table of Contents
 
 - [Change Record](#change-record)
+- [Contribution Table](#contribution-table)
 - [1. System Overview](#1-system-overview)
   - [1.1 Brief Project Description](#11-brief-project-description)
   - [1.2 System Architecture](#12-system-architecture)
@@ -78,6 +97,16 @@ In compliance with the BIL 481 Project Assignment 2 specification, each team mem
     - [2.4.1 Campus at a Glance Dashboard Layout](#241-campus-at-a-glance-dashboard-layout)
     - [2.4.2 Conversational Assistant Layout](#242-conversational-assistant-layout)
     - [2.4.3 Responsive Viewport Compatibility (NFR-07)](#243-responsive-viewport-compatibility-nfr-07)
+  - [2.5 Component and Class Diagrams](#25-component-and-class-diagrams)
+    - [2.5.1 Web Client (apps/web)](#251-web-client-appsweb)
+    - [2.5.2 API Gateway (apps/api-gateway)](#252-api-gateway-appsapi-gateway)
+    - [2.5.3 MCP Server and AI Agent (apps/mcp-server)](#253-mcp-server-and-ai-agent-appsmcp-server)
+    - [2.5.4 Connector Tier (packages/connectors)](#254-connector-tier-packagesconnectors)
+  - [2.6 Design Patterns](#26-design-patterns)
+    - [2.6.1 Web Client Patterns](#261-web-client-patterns)
+    - [2.6.2 API Gateway Patterns](#262-api-gateway-patterns)
+    - [2.6.3 MCP Server and AI Agent Patterns](#263-mcp-server-and-ai-agent-patterns)
+    - [2.6.4 Connector Tier Patterns](#264-connector-tier-patterns)
 - [3. Use Case Support in Design](#3-use-case-support-in-design)
   - [3.1 Selected Use Cases and Requirements Traceability](#31-selected-use-cases-and-requirements-traceability)
   - [3.2 UC-01 — View Cafeteria Menu](#32-uc-01--view-cafeteria-menu)
@@ -207,7 +236,7 @@ flowchart TD
     Rewrite -->|"Same-origin /api/v1/* (no CORS)"| Gateway
     Gateway -->|"Proxied Auth Context (X-Authenticated-*)"| Agent
     Gateway -->|"Direct Fast-Path Tool Invocations"| MCPServer
-    Agent -->|"In-process tool calls"| Dispatcher
+    Agent -->|"In-process ToolDispatcher calls"| MCPServer
 ```
 
 ### 1.3 Technology Stack
@@ -1101,6 +1130,1468 @@ The assistant provides full operational transparency into the agentic reasoning 
 
 *PA3 status (NFR-07):* the implemented client uses separate dashboard and assistant pages and a responsive card grid. It has been checked at 375 px and on desktop in Chrome with no horizontal scrolling; 768, 1440 and 1920 px were also checked in Chromium and Firefox visually (Y-10; evidence `docs/assignment3/evidence/y10-responsive/`, `handovers/yunus.md`); Safari was checked by Arda in the PR #33 discussion.
 
+### 2.5 Component and Class Diagrams
+
+*Added in Version 1.6.* Each module owner drew the diagrams of their own module from the code. All names come from the code. The system-level component view is in [SAD §4](SAD.md#4-architecture-views).
+
+#### 2.5.1 Web Client (apps/web)
+
+*Author: Yunus Emre Biçer. Code basis: `dev` @ `4aede2e` (same code as the Assignment 3 release).* Written mostly as functional TypeScript modules and React function components; in the class diagrams a module, hook or component is drawn as a class with a stereotype. `SseParser` is the only real class.
+
+##### Component diagram: web client
+
+```mermaid
+flowchart TB
+    user(["Student / guest<br/>(browser)"])
+
+    subgraph web["apps/web — Next.js App Router (Docker service: web)"]
+        direction TB
+        subgraph pages["Pages (src/app)"]
+            home["/ HomePage"]
+            login["/giris LoginPage"]
+            assistant["/asistan AssistantPage"]
+            health["/healthz GET"]
+        end
+        subgraph shell["Layout (RootLayout)"]
+            sessionP["SessionProvider<br/>(useSession)"]
+            header["SiteHeader"]
+            banner["FixtureBanner"]
+        end
+        subgraph ui["UI components (src/components)"]
+            dash["Dashboard"]
+            qbox["QueryBox"]
+            cards["MenuCard · ShuttleCard · LibraryCard<br/>(DataCard, CardParts)"]
+            loginF["LoginForm"]
+            aview["AssistantView"]
+            chatv["ChatView · ChatTurnView · AnswerText"]
+        end
+        subgraph lib["Client libraries (src/lib, src/router)"]
+            router["router/routeStudentQuery<br/>«FR-16»"]
+            gw["lib/gateway<br/>GatewayClient"]
+            hook["lib/useToolQuery"]
+            auth["lib/auth<br/>AuthClient, sessionStore"]
+            chat["lib/chat<br/>ChatStreamClient, SseParser"]
+            fixtures["Fixture transports<br/>(NEXT_PUBLIC_WEB_DATA_SOURCE=fixtures)"]
+        end
+        rewrite[["next.config.ts rewrite<br/>/api/v1/* → GATEWAY_URL"]]
+    end
+
+    storage[("sessionStorage<br/>campus.session,<br/>campus.pendingChatMessage")]
+    shared["packages/shared<br/>(domain types, TOOL_NAMES)"]
+    gateway["API Gateway (Fastify)<br/>POST /api/v1/query<br/>POST /api/v1/chat/stream<br/>POST /api/v1/auth/mock-login<br/>GET /api/v1/auth/me"]
+
+    user --> pages
+    home --> dash
+    login --> loginF
+    assistant --> aview
+    dash --> qbox
+    dash --> cards
+    qbox --> router
+    qbox -. "writes agent question" .-> storage
+    chatv -. "reads and clears it" .-> storage
+    cards --> hook --> gw
+    aview --> chatv --> chat
+    loginF --> sessionP
+    header --> sessionP
+    aview --> sessionP
+    sessionP --> auth
+    auth --> storage
+    gw --> rewrite
+    chat --> rewrite
+    auth --> rewrite
+    gw -.-> fixtures
+    chat -.-> fixtures
+    auth -.-> fixtures
+    rewrite --> gateway
+    router --> shared
+    gw --> shared
+```
+
+**Provided and required interfaces**
+
+| Component | Provides | Requires | Requirements |
+|---|---|---|---|
+| `router/routeStudentQuery` | `routeStudentQuery(query): StudentQueryRoute` — `DIRECT_WIDGET` or `LLM_AGENT` | `TOOL_NAMES` from `packages/shared` | FR-16 |
+| `lib/gateway` | `GatewayClient.query(toolName, parameters, options)` | `POST /api/v1/query` (API Contract v1.1 §3.2) through the rewrite; domain types from `packages/shared` | FR-18, FR-19 |
+| `lib/useToolQuery` | `useToolQuery(client, toolName, parameters)` → `{ state, refresh }` | `GatewayClient` | FR-18, FR-19 |
+| `lib/auth` + `SessionProvider` | `useSession()` → `state`, `login`, `logout`, `reportUnauthorized` | `POST /api/v1/auth/mock-login`, `GET /api/v1/auth/me` (§3.1); `sessionStorage` | FR-15 |
+| `lib/chat` | `ChatStreamClient.send(message, options)` → `ChatTurnState` updates | `POST /api/v1/chat/stream` (§3.3), SSE events `tool`, `token`, `done`, `error` | FR-17, FR-19 |
+| `next.config.ts` rewrite | Same-origin `/api/v1/*` for the browser | `GATEWAY_URL` at build time | API Contract v1.1 §1 "Browser origin" |
+| Fixture transports | Offline stand-ins with the `fetch` signature; failure scenarios via URL parameters | `NEXT_PUBLIC_WEB_DATA_SOURCE=fixtures`; `FixtureBanner` must be visible | NFR-08 |
+
+**Design notes**
+
+- The browser only talks to the web app's own origin. Next.js rewrites `/api/v1/*` to the gateway, so the gateway address is never exposed and the gateway needs no CORS (API Contract v1.1 §1).
+- `DIRECT_WIDGET` skips the LLM agent, **not** the gateway: cards still call `POST /api/v1/query` through the gateway perimeter.
+- Every client takes a `transport` with the `fetch` signature. The real app passes `fetch`; tests and fixture mode pass a fake. The parsing and error handling code is the same in both modes.
+- The JWT lives only in `sessionStorage` for the current tab (contract v1.1 §1 "Browser token storage") and is sent only to the chat stream and, when needed, to `get_course_schedule`.
+
+##### Class diagram: Direct path: router, gateway client and cards (UC-01 – UC-03)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class routeStudentQuery {
+        <<module>>
+        +routeStudentQuery(query: string) StudentQueryRoute
+        +normalizeStudentQuery(query: string) string
+    }
+    class DirectWidgetRoute {
+        <<interface>>
+        +route: "DIRECT_WIDGET"
+        +intent: DirectIntent
+        +toolName: DirectToolName
+        +normalizedQuery: string
+    }
+    class AgentRoute {
+        <<interface>>
+        +route: "LLM_AGENT"
+        +reason: AgentRoutingReason
+        +normalizedQuery: string
+    }
+    routeStudentQuery ..> DirectWidgetRoute : returns
+    routeStudentQuery ..> AgentRoute : returns
+
+    class GatewayClient {
+        <<interface>>
+        +query(toolName: T, parameters: ToolParams, options?: QueryOptions) Promise~QueryResult~
+    }
+    class GatewayClientOptions {
+        <<interface>>
+        +transport: Transport
+        +baseUrl?: string
+        +timeoutMs?: number
+    }
+    class QueryOptions {
+        <<interface>>
+        +token?: string
+        +signal?: AbortSignal
+    }
+    class QueryResult {
+        <<union type>>
+        +ok: boolean
+        +data: ToolData  (when ok)
+        +meta: ResponseMeta  (when ok)
+        +code: QueryErrorCode  (when not ok)
+        +message: string  (when not ok)
+        +status?: number
+        +retryAfterSeconds?: number
+    }
+    class ResponseMeta {
+        <<interface>>
+        +isSimulated: boolean
+        +isStale: boolean
+        +source: DataSource
+        +timestamp: string
+        +durationMs?: number
+    }
+    class gatewayFactory {
+        <<module lib/gateway>>
+        +createGatewayClient(options: GatewayClientOptions) GatewayClient
+        +createAppGatewayClient() GatewayClient
+        +createFixtureTransport(options) Transport
+        +getDataSourceMode() DataSourceMode
+    }
+    gatewayFactory ..> GatewayClientOptions : uses
+    gatewayFactory ..> GatewayClient : creates
+    GatewayClient ..> QueryOptions : uses
+    GatewayClient ..> QueryResult : returns
+    QueryResult *-- ResponseMeta
+
+    class useToolQuery {
+        <<hook>>
+        +useToolQuery(client: GatewayClient, toolName: T, parameters: ToolParams) state, refresh
+    }
+    useToolQuery --> GatewayClient : calls
+
+    class Dashboard {
+        <<component>>
+        -client: GatewayClient
+        -highlighted: DirectIntent
+        -handleDirectIntent(intent: DirectIntent) void
+    }
+    class QueryBox {
+        <<component>>
+        +onDirectIntent?: (intent: DirectIntent) void
+    }
+    class MenuCard {
+        <<component>>
+        +client: GatewayClient
+        +highlighted: boolean
+    }
+    class ShuttleCard {
+        <<component>>
+        +client: GatewayClient
+        +highlighted: boolean
+    }
+    class LibraryCard {
+        <<component>>
+        +client: GatewayClient
+        +highlighted: boolean
+    }
+    class DataCard {
+        <<component>>
+        +id: string
+        +title: string
+        +description: string
+        +highlighted?: boolean
+        +badges?: ReactNode
+        +children: ReactNode
+    }
+    Dashboard *-- QueryBox
+    Dashboard *-- MenuCard
+    Dashboard *-- ShuttleCard
+    Dashboard *-- LibraryCard
+    Dashboard ..> gatewayFactory : createAppGatewayClient()
+    QueryBox ..> routeStudentQuery : calls
+    MenuCard ..> useToolQuery : get_cafeteria_menu
+    ShuttleCard ..> useToolQuery : get_shuttle_schedule
+    LibraryCard ..> useToolQuery : get_library_occupancy
+    MenuCard *-- DataCard
+    ShuttleCard *-- DataCard
+    LibraryCard *-- DataCard
+```
+
+**Notes:** `routeStudentQuery` is a pure function (FR-16); empty, compound, personal, ambiguous and unmatched questions all go to `LLM_AGENT`. `GatewayClient.query` returns expected failures as values (`ok: false`) instead of throwing, and refuses identity-like parameters (`studentId`, `student_id`, `userId`) because identity comes only from the gateway-verified JWT. `useToolQuery` cancels an outdated request with an `AbortController`, so a slow answer for an old route or floor never overwrites a newer one. The cards render `isSimulated`, `isStale` and `source` from `ResponseMeta` (FR-12 labels, FR-19 states).
+
+##### Class diagram: Conversational path: chat stream client (UC-04)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class ChatStreamClient {
+        <<interface>>
+        +send(message: string, options: SendChatOptions) Promise~ChatTurnState~
+    }
+    class SendChatOptions {
+        <<interface>>
+        +token: string
+        +signal?: AbortSignal
+        +onUpdate?: (state: ChatTurnState) void
+    }
+    class ChatStreamClientOptions {
+        <<interface>>
+        +transport: ChatTransport
+        +baseUrl?: string
+        +processingNoticeMs?: number = 5000
+        +idleTimeoutMs?: number = 20000
+    }
+    class chatFactory {
+        <<module lib/chat>>
+        +createChatStreamClient(options: ChatStreamClientOptions) ChatStreamClient
+        +createAppChatClient() ChatStreamClient
+        +createFakeChatTransport(options) ChatTransport
+    }
+    chatFactory ..> ChatStreamClientOptions : uses
+    chatFactory ..> ChatStreamClient : creates
+    ChatStreamClient ..> SendChatOptions : uses
+
+    class SseParser {
+        -buffer: string
+        -eventName: string
+        -dataLines: string[]
+        -pendingCarriageReturn: boolean
+        +push(text: string) SseMessage[]
+        +end() void
+        -processLine(line: string) SseMessage
+    }
+    class SseMessage {
+        <<interface>>
+        +event: string
+        +data: string
+    }
+    class chatEvents {
+        <<module>>
+        +parseChatFrame(message: SseMessage) ParsedFrame
+    }
+    class ChatEvent {
+        <<union type>>
+        ToolEvent: toolName, status, durationMs
+        TokenEvent: text
+        DoneEvent: answer, toolsInvoked, isComplete
+        ErrorEvent: code, message
+    }
+    ChatStreamClient ..> SseParser : reads stream with
+    SseParser ..> SseMessage : produces
+    chatEvents ..> SseMessage : validates
+    chatEvents ..> ChatEvent : produces
+
+    class chatTurn {
+        <<module>>
+        +initialChatTurn() ChatTurnState
+        +applyChatEvent(state: ChatTurnState, event: ChatEvent) ChatTurnState
+        +failChatTurn(state: ChatTurnState, error: ChatError) ChatTurnState
+    }
+    class ChatTurnState {
+        <<interface>>
+        +phase: connecting | streaming | done | error
+        +text: string
+        +tools: ToolBadge[]
+        +toolsInvoked: string[]
+        +isComplete: boolean
+        +slow: boolean
+        +error: ChatError
+    }
+    class ToolBadge {
+        <<interface>>
+        +toolName: string
+        +status: ToolStatus
+        +durationMs: number
+    }
+    class ChatError {
+        <<interface>>
+        +code: ChatErrorCode
+        +message: string
+        +status?: number
+        +retryAfterSeconds?: number
+    }
+    chatTurn ..> ChatEvent : applies
+    chatTurn ..> ChatTurnState : returns
+    ChatTurnState *-- ToolBadge
+    ChatTurnState o-- ChatError
+    ChatStreamClient ..> chatTurn : updates state with
+
+    class conversation {
+        <<module>>
+        +MAX_TURNS = 20
+        +conversationReducer(turns, action: ConversationAction) ConversationTurn[]
+        +isTurnOpen(turn) boolean
+    }
+    class ConversationTurn {
+        <<interface>>
+        +id: string
+        +question: string
+        +answer: ChatTurnState
+    }
+    conversation ..> ConversationTurn : manages
+    ConversationTurn *-- ChatTurnState
+
+    class AssistantView {
+        <<component>>
+    }
+    class ChatView {
+        <<component>>
+        +token: string
+        +userName: string
+        +onUnauthorized: () void
+    }
+    class ChatTurnView {
+        <<component>>
+        +turn: ConversationTurn
+        +onRetry: () void
+    }
+    class AnswerText {
+        <<component>>
+        +text: string
+    }
+    AssistantView *-- ChatView : when authenticated
+    ChatView ..> chatFactory : createAppChatClient()
+    ChatView ..> conversation : useReducer
+    ChatView *-- ChatTurnView
+    ChatTurnView *-- AnswerText
+```
+
+**Notes:** The stream client sends `{ message }` with the student's JWT and makes no request without a token (chat always needs login, API Contract v1.1 §1). It reads the `text/event-stream` body with `fetch` and `SseParser`, turns each frame into a contract event with `parseChatFrame`, and applies it with the pure reducer `applyChatEvent`. After `done` or an error the turn is closed, so a misbehaving stream cannot append text or send a second `done`. `slow` becomes true when no answer text arrives within 5 s; the request is cancelled after 20 s without any data (FR-19). The client never reconnects or resends on its own, because re-running a half-finished tool chain is prohibited (contract §3.3); `ChatTurnView` offers an explicit retry. One `ToolBadge` is shown per `tool` event (FR-17).
+
+##### Class diagram: Session and mock-SSO login (FR-15)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class AuthClient {
+        <<interface>>
+        +login(user: SessionUser) Promise~LoginResult~
+        +verify(token: string) Promise~VerifyResult~
+    }
+    class authFactory {
+        <<module lib/auth>>
+        +createAuthClient(options) AuthClient
+        +createAppAuthClient() AuthClient
+        +createFixtureAuthTransport() AuthTransport
+    }
+    authFactory ..> AuthClient : creates
+
+    class SessionUser {
+        <<interface>>
+        +studentId: string
+        +name: string
+        +email: string
+        +role: UserRole
+    }
+    class DemoPersona {
+        <<interface>>
+        +id: string
+        +label: string
+    }
+    SessionUser <|-- DemoPersona
+
+    class StoredSession {
+        <<interface>>
+        +token: string
+        +user: SessionUser
+        +expiresAt: number
+    }
+    StoredSession *-- SessionUser
+
+    class LoginResult {
+        <<union type>>
+        ok true: session
+        ok false: code, message, status, retryAfterSeconds
+    }
+    class VerifyResult {
+        <<union type>>
+        valid | invalid | unreachable
+    }
+    AuthClient ..> LoginResult : returns
+    AuthClient ..> VerifyResult : returns
+    LoginResult o-- StoredSession
+
+    class sessionStore {
+        <<module>>
+        +SESSION_STORAGE_KEY = "campus.session"
+        +loadSession(storage, nowMs) StoredSession
+        +saveSession(session: StoredSession, storage) void
+        +clearSession(storage) void
+    }
+    sessionStore ..> StoredSession : persists
+
+    class SessionProvider {
+        <<component>>
+        +children: ReactNode
+        -state: SessionState
+        -authClient: AuthClient
+    }
+    class SessionContextValue {
+        <<interface>>
+        +state: SessionState
+        +login(personaId: string) Promise~LoginResult~
+        +logout() void
+        +reportUnauthorized() void
+    }
+    class SessionState {
+        <<union type>>
+        loading
+        guest: endReason
+        authenticated: session
+    }
+    SessionProvider ..> SessionContextValue : provides via useSession()
+    SessionProvider --> AuthClient : uses
+    SessionProvider ..> sessionStore : uses
+    SessionContextValue *-- SessionState
+
+    class LoginForm {
+        <<component>>
+    }
+    class SiteHeader {
+        <<component>>
+    }
+    LoginForm ..> SessionContextValue : login()
+    SiteHeader ..> SessionContextValue : logout()
+```
+
+**Notes:** This is the development mock-SSO, not real TOBB ETÜ SSO. `LoginForm` offers synthetic `DEMO_PERSONAS`; `SessionProvider` calls `POST /api/v1/auth/mock-login`, stores the result in `sessionStorage` and checks a stored token with `GET /api/v1/auth/me` on load (`unreachable` keeps the session; `invalid` ends it). When a chat answer ends with an error that invalidates the session (`endsSession(error)`), `ChatView` calls its `onUnauthorized` prop, which `AssistantView` wires to `reportUnauthorized()`; this ends the session with reason `invalid`. The dashboard cards call only public tools and do not use the session. The first render is always `loading`, so server-rendered and browser HTML match.
+
+#### 2.5.2 API Gateway (apps/api-gateway)
+
+*Author: Ahmet Sefa Efendioğlu. Code basis: `dev` @ `f1eb9de` (same code as the Assignment 3 release).* `InMemoryRateLimiterStore`, `RedisRateLimiterStore` and `RespTcpRedisClient` are real classes; functional modules are drawn as class-like blocks with the `<<module>>` stereotype.
+
+##### Component diagram: API gateway
+
+```mermaid
+flowchart TB
+    web["apps/web (Next.js rewrite)<br/>/api/v1/* → http://api-gateway:3000<br/>(Docker network: edge)"]
+    shared["packages/shared<br/>(TOOL_NAMES, ToolName)"]
+
+    subgraph gw["apps/api-gateway — Fastify 4.28 (Docker service: api-gateway · networks: edge + internal)"]
+        direction TB
+        entry["index.ts<br/>Runtime bootstrap &amp; graceful shutdown"]
+        server["server.ts (buildGateway)<br/>Fastify routes &amp; global error handler<br/>GET /health · POST /api/v1/auth/mock-login<br/>GET /api/v1/auth/me · POST /api/v1/query<br/>POST /api/v1/chat/stream"]
+
+        subgraph hooks["Global preHandler Hooks"]
+            term["auth/tokenTermination.ts<br/>authenticateAndTerminateToken «FR-07»"]
+            rlmw["rate-limiter/slidingWindowRateLimiter.ts<br/>createRateLimiterMiddleware «FR-08»"]
+        end
+
+        subgraph core["Auth, Rate Limiting &amp; Error Modules"]
+            jwt["auth/jwtVerifier.ts<br/>signMockToken, verifyToken (HS256)"]
+            rlstore["rate-limiter/redisRateLimiterStore.ts<br/>RedisRateLimiterStore · RespTcpRedisClient<br/>createRateLimiterStoreFromEnv"]
+            rlmem["rate-limiter/slidingWindowRateLimiter.ts<br/>InMemoryRateLimiterStore"]
+            err["http/errorResponse.ts<br/>buildGatewayError, sendGatewayError"]
+        end
+
+        subgraph proxies["Downstream Proxies"]
+            mcpp["proxy/mcpProxy.ts<br/>forwardToolQuery (REST → JSON-RPC 2.0)"]
+            chatp["proxy/chatStreamProxy.ts<br/>handleChatStream (SSE pass-through)"]
+        end
+    end
+
+    mcp["apps/mcp-server (:3001, network: internal)<br/>POST /mcp · POST /internal/agent/stream"]
+    redis[("redis:7-alpine (:6379, network: internal)<br/>Sorted sets: rate:student:* / rate:ip:*")]
+
+    web --> server
+    entry --> rlstore
+    entry --> server
+    server --> term
+    server --> rlmw
+    term --> jwt
+    term --> err
+    rlmw --> rlstore
+    rlmw --> rlmem
+    rlmw --> err
+    rlstore -. "fallback on outage" .-> rlmem
+    server --> jwt
+    server --> mcpp
+    server --> chatp
+    server --> err
+    mcpp --> err
+    chatp --> err
+    mcpp --> shared
+    mcpp --> mcp
+    chatp --> mcp
+    rlstore --> redis
+```
+
+**Provided and required interfaces**
+
+| Component | Provides | Requires | Requirements |
+|---|---|---|---|
+| `server.ts` (`buildGateway`) | HTTP routes: `GET /health`, `POST /api/v1/auth/mock-login`, `GET /api/v1/auth/me`, `POST /api/v1/query`, `POST /api/v1/chat/stream` | `tokenTermination`, `slidingWindowRateLimiter`, `jwtVerifier`, `mcpProxy`, `chatStreamProxy`, `errorResponse` | FR-07, FR-08, FR-15, FR-17, FR-18, FR-19 |
+| `auth/tokenTermination.ts` | Global `preHandler` stripping client `X-Authenticated-*` and raw `Authorization` headers, injecting `request.authContext` | `auth/jwtVerifier.ts` (`verifyToken`), `http/errorResponse.ts` | FR-07, NFR-05 |
+| `auth/jwtVerifier.ts` | `signMockToken`, `verifyToken` (HS256 timing-safe HMAC, `exp`, `iss`, `sub`, `role` checks), `getJwtSecret`, `getMockIssuer` | Node `crypto`, `JWT_SECRET` / `MOCK_SSO_ISSUER` env vars | FR-07, FR-15, NFR-05 |
+| `rate-limiter/slidingWindowRateLimiter.ts` | `RateLimiterStore` interface, `InMemoryRateLimiterStore`, `createRateLimiterMiddleware` (30 req / 60 s, skips `/health`) | `request.authContext`, `http/errorResponse.ts` | FR-08, NFR-08 |
+| `rate-limiter/redisRateLimiterStore.ts` | `RedisRateLimiterStore`, `RespTcpRedisClient` (RESP2 TCP sorted-set client), `createRateLimiterStoreFromEnv` | `REDIS_URL` (`redis:6379` on `internal` network), `InMemoryRateLimiterStore` fallback | FR-08, NFR-03 |
+| `proxy/mcpProxy.ts` | `forwardToolQuery` — validates `toolName`/params, rejects client identity keys, wraps JSON-RPC 2.0 `tools/call`, normalizes `QuerySuccessBody` / errors | `TOOL_NAMES` (`packages/shared`), `MCP_URL` (`POST /mcp`), `errorResponse.ts` | FR-07, FR-18, FR-19, NFR-01, NFR-05 |
+| `proxy/chatStreamProxy.ts` | `handleChatStream` — enforces authenticated JWT, validates `message` (1–1000 chars), streams SSE chunks (`reply.hijack()`), emits `event: error` post-header | `AGENT_STREAM_URL` (`POST /internal/agent/stream`), `errorResponse.ts` | FR-07, FR-17, FR-19, NFR-05 |
+| `http/errorResponse.ts` | `buildGatewayError`, `sendGatewayError` conforming to `API Contract v1.1 §3.4` (`{ ok: false, error: { code, message }, timestamp }`) | Fastify `FastifyReply` | FR-19 |
+
+**Architectural summary:** The API Gateway (`apps/api-gateway`) is the sole security perimeter bridging the browser-facing `edge` network and the private `internal` network (`FR-07`, `NFR-05`). Every incoming request first passes through `authenticateAndTerminateToken`, which strips client-forged `X-Authenticated-*` headers, verifies Bearer HS256 JWTs, deletes the raw `Authorization` header, and binds a sanitized `AuthenticatedRequestContext`. Next, `createRateLimiterMiddleware` enforces the 30 req / 60 s sliding window per `studentId` or guest IP using either `RedisRateLimiterStore` (in Compose/production) or `InMemoryRateLimiterStore` (offline CI and fail-open fallback; `FR-08`, `NFR-03`, `NFR-08`). Validated requests are then translated by `mcpProxy` (REST to JSON-RPC 2.0) or streamed by `chatStreamProxy` (SSE pass-through without auto-retry; `FR-17`, `FR-18`, `FR-19`), guaranteeing that zero raw JWT tokens ever reach `mcp-server` or the external Gemini provider.
+
+##### Class diagram: Server bootstrap, authentication perimeter & error contract (`FR-07`, `FR-15`, `FR-19`, `NFR-05`)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class indexModule {
+        <<module src/index.ts>>
+        +main() Promise~void~
+    }
+
+    class serverModule {
+        <<module src/server.ts>>
+        +buildGateway(options?: BuildGatewayOptions) FastifyInstance
+    }
+
+    class BuildGatewayOptions {
+        <<interface>>
+        +rateLimiterStore?: RateLimiterStore
+        +rateLimit?: number
+        +rateLimitWindow?: number
+        +mcpUrl?: string
+        +agentStreamUrl?: string
+        +mcpTimeoutMs?: number
+        +chatTimeoutMs?: number
+        +fetchImpl?: typeof fetch
+    }
+
+    class tokenTermination {
+        <<module auth/tokenTermination.ts>>
+        +authenticateAndTerminateToken(request: FastifyRequest, reply: FastifyReply) Promise~void~
+    }
+
+    class jwtVerifier {
+        <<module auth/jwtVerifier.ts>>
+        +getJwtSecret() string
+        +getMockIssuer() string
+        +signMockToken(claims, expiresInSeconds?: number, secret?: string, issuer?: string) string
+        +verifyToken(rawToken: string, secret?: string, expectedIssuer?: string) VerifyTokenResult
+    }
+
+    class JWTPayload {
+        <<interface types/auth.ts>>
+        +sub: string
+        +name: string
+        +email: string
+        +role: UserRole
+        +iat: number
+        +exp: number
+        +iss: string
+    }
+
+    class AuthenticatedRequestContext {
+        <<interface types/auth.ts>>
+        +studentId: string | null
+        +role: UserRole
+        +isAuthenticated: boolean
+        +verifiedAt: string
+        +clientIp: string
+    }
+
+    class errorResponse {
+        <<module http/errorResponse.ts>>
+        +buildGatewayError(code: GatewayErrorCode, message: string, now?: Date) GatewayErrorBody
+        +sendGatewayError(reply: FastifyReply, statusCode: number, code: GatewayErrorCode, message: string, headers?) FastifyReply
+    }
+
+    class GatewayErrorBody {
+        <<interface http/errorResponse.ts>>
+        +ok: false
+        +error: GatewayErrorDetail
+        +timestamp: string
+    }
+
+    indexModule ..> serverModule : calls buildGateway()
+    serverModule ..> BuildGatewayOptions : accepts
+    serverModule --> tokenTermination : registers preHandler
+    serverModule --> jwtVerifier : POST /api/v1/auth/mock-login
+    serverModule --> errorResponse : global error handler
+    tokenTermination --> jwtVerifier : calls verifyToken()
+    tokenTermination ..> AuthenticatedRequestContext : attaches to request
+    tokenTermination --> errorResponse : 401 on invalid JWT
+    jwtVerifier ..> JWTPayload : signs / verifies
+    errorResponse ..> GatewayErrorBody : constructs
+```
+
+##### Class diagram: Rate limiter & downstream proxies (`FR-08`, `FR-17`, `FR-18`, `FR-19`, `NFR-03`)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class RateLimiterStore {
+        <<interface>>
+        +isRateLimited(key: string, limit: number, windowSeconds: number) Promise~RateLimitDecision~
+    }
+
+    class InMemoryRateLimiterStore {
+        -windows: Map~string, number[]~
+        -now: () => number
+        +isRateLimited(key: string, limit: number, windowSeconds: number) Promise~RateLimitDecision~
+        +reset() void
+    }
+
+    class RedisRateLimitClient {
+        <<interface>>
+        +zRemRangeByScore(key: string, min: string | number, max: string | number) Promise~number~
+        +zCard(key: string) Promise~number~
+        +zRangeOldestScore(key: string) Promise~number | null~
+        +zAdd(key: string, score: number, member: string) Promise~number~
+        +pExpire(key: string, milliseconds: number) Promise~number~
+        +ping?() Promise~string~
+        +close?() Promise~void~
+    }
+
+    class RedisRateLimiterStore {
+        -client: RedisRateLimitClient
+        -now: () => number
+        -fallbackStore?: RateLimiterStore
+        -failOpen: boolean
+        -seq: number
+        +isRateLimited(key: string, limit: number, windowSeconds: number) Promise~RateLimitDecision~
+    }
+
+    class RespTcpRedisClient {
+        -config: ParsedRedisUrl
+        -timeoutMs: number
+        -socket: net.Socket | null
+        -queue: Promise~unknown~
+        +zRemRangeByScore(key, min, max) Promise~number~
+        +zCard(key) Promise~number~
+        +zRangeOldestScore(key) Promise~number | null~
+        +zAdd(key, score, member) Promise~number~
+        +pExpire(key, milliseconds) Promise~number~
+        +ping() Promise~string~
+        +close() Promise~void~
+    }
+
+    class rateLimiterFactory {
+        <<module rate-limiter/>>
+        +createRateLimiterMiddleware(limit?: number, windowSeconds?: number, store?: RateLimiterStore) PreHandler
+        +createRateLimiterStoreFromEnv(env?: NodeJS.ProcessEnv, options?) RateLimiterFactoryResult
+    }
+
+    class mcpProxy {
+        <<module proxy/mcpProxy.ts>>
+        +forwardToolQuery(options: ForwardToolQueryOptions) Promise~ProxyQueryResult~
+    }
+
+    class ForwardToolQueryOptions {
+        <<interface>>
+        +toolName: unknown
+        +parameters: unknown
+        +authContext: AuthenticatedRequestContext
+        +mcpUrl: string
+        +timeoutMs?: number
+        +fetchImpl?: typeof fetch
+    }
+
+    class QuerySuccessBody {
+        <<interface>>
+        +ok: true
+        +toolName: ToolName
+        +data: unknown
+        +meta: ResponseMeta
+    }
+
+    class chatStreamProxy {
+        <<module proxy/chatStreamProxy.ts>>
+        +handleChatStream(request: FastifyRequest, reply: FastifyReply, options: ChatStreamProxyOptions) Promise~void~
+    }
+
+    class ChatStreamProxyOptions {
+        <<interface>>
+        +agentStreamUrl: string
+        +timeoutMs?: number
+        +fetchImpl?: typeof fetch
+    }
+
+    RateLimiterStore <|.. InMemoryRateLimiterStore : implements
+    RateLimiterStore <|.. RedisRateLimiterStore : implements
+    RedisRateLimitClient <|.. RespTcpRedisClient : implements
+    RedisRateLimiterStore --> RedisRateLimitClient : executes sorted-set ops
+    RedisRateLimiterStore o-- RateLimiterStore : fallbackStore
+    rateLimiterFactory ..> RateLimiterStore : wires into preHandler
+    rateLimiterFactory ..> RedisRateLimiterStore : creates when REDIS_URL set
+    rateLimiterFactory ..> InMemoryRateLimiterStore : creates when offline / fallback
+    mcpProxy ..> ForwardToolQueryOptions : accepts
+    mcpProxy ..> QuerySuccessBody : returns on 200
+    chatStreamProxy ..> ChatStreamProxyOptions : accepts
+```
+
+#### 2.5.3 MCP Server and AI Agent (apps/mcp-server)
+
+*Author: Murat Can Işık. Code basis: `dev` @ `e300d07` (same code as the Assignment 3 release).* Classes are drawn as classes; functional modules are drawn as class-like blocks with the `<<module>>` stereotype. The connector tier appears only as an external dependency.
+
+##### Component diagram: MCP server and agent
+
+```mermaid
+flowchart TB
+    gateway["API Gateway (Fastify)"]
+    local["Local MCP client<br/>(MCP Inspector, desktop assistant)"]
+
+    subgraph mcp["apps/mcp-server (Docker service: mcp-server)"]
+        direction TB
+        subgraph entry["Entry points (index.ts, server.ts)"]
+            http["POST /mcp<br/>direct JSON-RPC"]
+            sdk["MCP SDK Server<br/>stdio · SSE (/mcp, /mcp/messages)"]
+            stream["POST /internal/agent/stream<br/>createAgentStreamHandler"]
+            health["GET /health"]
+        end
+        wire["wire/jsonRpc<br/>buildToolCallOutcome"]
+        subgraph core["Tool core"]
+            dispatcher["ToolDispatcher"]
+            registry["registry/toolDefinitions<br/>TOOL_DEFINITIONS, Zod schemas"]
+        end
+        subgraph agent["AI agent (src/agent)"]
+            orch["AgentOrchestrator"]
+            pii["piiScrubber"]
+            provider["LlmProvider<br/>(GeminiProvider)"]
+            log["OutboundLog"]
+        end
+    end
+
+    connectors["packages/connectors<br/>ConnectorRuntime"]
+    shared["packages/shared<br/>(TOOL_NAMES, AuthContext)"]
+    redis[("Redis")]
+    gemini["Google Gemini API<br/>(external)"]
+
+    gateway -- "tools/call" --> http
+    gateway -- "message + identity headers" --> stream
+    local -- "MCP" --> sdk
+    http --> wire
+    sdk --> wire
+    http --> dispatcher
+    sdk --> dispatcher
+    stream --> orch
+    orch -- "in-process dispatch" --> dispatcher
+    orch --> pii
+    orch --> provider
+    orch --> log
+    dispatcher -- "registered handlers" --> connectors
+    dispatcher --> registry
+    connectors --> redis
+    provider -- "HTTPS (egress network)" --> gemini
+    registry --> shared
+    dispatcher --> shared
+```
+
+**Provided and required interfaces**
+
+| Component | Provides | Requires | Requirements |
+|---|---|---|---|
+| `POST /mcp` (`startHttpServer`) | JSON-RPC 2.0 `tools/list`, `tools/call` (API Contract v1.1 §4) | `X-Authenticated-Student-Id`, `X-Authenticated-User-Role` from the gateway | FR-01, FR-02, FR-06 |
+| MCP SDK `Server` (`createCampusMcpServer`) | MCP over `stdio` and SSE | `@modelcontextprotocol/sdk` | FR-01, FR-02 |
+| `POST /internal/agent/stream` | SSE events `tool`, `token`, `done`, `error` (API Contract v1.1 §3.3) | Body `{"message"}`, identity headers, a configured `LlmProvider` (otherwise HTTP 503) | FR-13, FR-17 |
+| `ToolDispatcher` | `registerHandler`, `dispatch(name, args, auth)` | `TOOL_DEFINITIONS`, handlers from `registerConnectorHandlers` | FR-01, FR-06 |
+| `AgentOrchestrator` | `run()` event stream, `executePlan()` | `ToolDispatcher`, `LlmProvider`, optional `OutboundLog` | FR-13, FR-14 |
+
+**Design notes**
+
+- All three entry points execute tools through the same `ToolDispatcher`, so schema validation and the identity check cannot be skipped by choosing another path.
+- Identity travels only in `AuthContext`, built from gateway headers. It is never a tool argument. Requests over the SDK transports carry no identity and run as `GUEST`.
+- The service is internal: it sends no CORS headers, and in Compose it is the only service on the `egress` network that can reach the Gemini API.
+
+##### Class diagram: Entry points, tool registry and dispatcher (`FR-01`, `FR-02`, `FR-06`)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class index {
+        <<module>>
+        +startHttpServer(port, host, dispatcher, options) Promise~Server~
+        +startStdioServer(dispatcher, options) Promise~void~
+    }
+
+    class server {
+        <<module>>
+        +createCampusMcpServer(dispatcher, options)
+    }
+
+    class jsonRpc {
+        <<module · wire>>
+        +buildToolCallOutcome(result) ToolCallOutcome
+        +jsonRpcResult(id, result)
+        +jsonRpcError(id, error)
+    }
+
+    class ToolDispatcher {
+        -handlers: Map
+        +registerHandler(name, handler) void
+        +hasHandler(name) boolean
+        +dispatch(name, args, auth) Promise~DispatcherResult~
+    }
+
+    class DispatcherResult {
+        <<interface>>
+        +isError: boolean
+        +code: number or string
+        +message: string
+        +content: unknown
+        +isStale: boolean
+        +timestamp: string
+    }
+
+    class AuthenticationRequiredError {
+        +statusCode: number = 401
+    }
+
+    class toolDefinitions {
+        <<module · registry>>
+        +TOOL_DEFINITIONS: ToolDefinition[]
+        +TOOL_ZOD_SCHEMAS: Record
+        +validateToolArguments(toolName, args)
+    }
+
+    class ToolDefinition {
+        <<interface>>
+        +name: ToolName
+        +description: string
+        +inputSchema: object
+    }
+
+    class AuthContext {
+        <<interface · packages/shared>>
+        +studentId: string
+        +role: UserRole
+    }
+
+    class TOOL_NAMES {
+        <<constant · packages/shared>>
+        CAFETERIA_MENU
+        SHUTTLE_SCHEDULE
+        LIBRARY_OCCUPANCY
+        COURSE_SCHEDULE
+    }
+
+    index ..> server : creates MCP server
+    index ..> ToolDispatcher : POST /mcp
+    server ..> ToolDispatcher : tools/call
+    index ..> jsonRpc
+    server ..> jsonRpc
+    ToolDispatcher ..> toolDefinitions : looks up and validates
+    ToolDispatcher ..> DispatcherResult : returns
+    ToolDispatcher ..> AuthenticationRequiredError : throws
+    ToolDispatcher ..> AuthContext
+    toolDefinitions *-- ToolDefinition
+    ToolDefinition ..> TOOL_NAMES
+```
+
+`createCampusMcpServer` builds a `ConnectorRuntime` and calls `registerConnectorHandlers(dispatcher, runtime)`; `ToolDispatcher` satisfies the connector tier's `HandlerRegistry` type, so `packages/connectors` does not depend on this app. `dispatch` checks, in order: known tool, identity for `get_course_schedule`, strict Zod validation, registered handler.
+
+##### Class diagram: Agent orchestration (`FR-13`, `FR-14`, `FR-17`, `NFR-05`)
+
+```mermaid
+classDiagram
+    direction TB
+
+    class agentStreamHandler {
+        <<module>>
+        +createAgentStreamHandler(options) AgentStreamHandler
+        +formatSseFrame(event) string
+    }
+
+    class IAgentOrchestrator {
+        <<interface>>
+        +executePlan(query, auth) Promise~AgentSynthesisResult~
+    }
+
+    class AgentOrchestrator {
+        -dispatcher: ToolDispatcher
+        -provider: LlmProvider
+        -outboundLog: OutboundLog
+        -maxRounds: number
+        +run(query, auth, options) AsyncGenerator~AgentEvent~
+        +executePlan(query, auth) Promise~AgentSynthesisResult~
+        -executeCall(call, auth, pii, declaredNames, invoked, round)
+    }
+
+    class AgentEvent {
+        <<union>>
+        tool
+        token
+        done
+        error
+    }
+
+    class piiScrubber {
+        <<module>>
+        +scrubPii(text, context) string
+        +scrubDeep(value, context)
+        +detectPii(text, context) string[]
+        +assertNoPii(request, context) void
+    }
+
+    class PiiLeakError {
+        +kinds: string[]
+    }
+
+    class LlmProvider {
+        <<interface>>
+        +name: string
+        +isFake: boolean
+        +generate(request, signal) Promise~LlmResponse~
+    }
+
+    class LlmRequest {
+        <<interface>>
+        +systemInstruction: string
+        +turns: LlmTurn[]
+        +tools: LlmToolDeclaration[]
+    }
+
+    class LlmResponse {
+        <<interface>>
+        +functionCalls: LlmFunctionCall[]
+        +text: string
+    }
+
+    class ToolDispatcher
+    class OutboundLog {
+        <<interface>>
+    }
+
+    agentStreamHandler ..> AgentOrchestrator : creates when a provider exists
+    IAgentOrchestrator <|.. AgentOrchestrator
+    AgentOrchestrator --> ToolDispatcher
+    AgentOrchestrator --> LlmProvider
+    AgentOrchestrator --> OutboundLog
+    AgentOrchestrator ..> piiScrubber : scrub and fail-closed check
+    piiScrubber ..> PiiLeakError : throws
+    AgentOrchestrator ..> AgentEvent : yields
+    LlmProvider ..> LlmRequest
+    LlmProvider ..> LlmResponse
+```
+
+One run has at most `maxRounds` provider rounds (default 4; the last one offers no tools). Each tool is executed at most once per run, identity-like arguments are removed before dispatch, and every provider request is checked with `assertNoPii` before it is sent. A failed check or provider error ends the stream with a single safe `error` event.
+
+#### 2.5.4 Connector Tier (packages/connectors)
+
+> **Pending input (Arda):** component and class diagrams from `docs/_sections/dec5-arda-uml.md`.
+
+### 2.6 Design Patterns
+
+*Added in Version 1.6.* The patterns below exist in the code. Each is shown with a class and a sequence diagram. "API Gateway / Proxy" and "Registry + Dispatcher" are architectural patterns, not Gang of Four patterns.
+
+> **Pending input (Arda):** the connector tier rows of this table.
+
+| Pattern | Module | Classes / Modules | File Path(s) | Related FR / NFR |
+|---|---|---|---|---|
+| **Strategy** (interchangeable transport), with a simple factory choosing the strategy | `apps/web` | `Transport`, `ChatTransport`, `AuthTransport` (strategy types); `createGatewayClient`, `createChatStreamClient`, `createAuthClient` (contexts); `createFixtureTransport`, `createFakeChatTransport`, `createFixtureAuthTransport`, browser `fetch` (concrete strategies); `createAppGatewayClient`, `createAppChatClient`, `createAppAuthClient` (factories); `getDataSourceMode` | `apps/web/src/lib/gateway/{client,fixtureTransport,index}.ts`, `apps/web/src/lib/chat/{chatStreamClient,fakeChatTransport,appClient}.ts`, `apps/web/src/lib/auth/{authClient,fixtureAuthTransport,index}.ts` | FR-15, FR-17, FR-18, FR-19, NFR-08 |
+| **Strategy** | `apps/api-gateway` | `RateLimiterStore`, `InMemoryRateLimiterStore`, `RedisRateLimiterStore`, `RedisRateLimitClient`, `RespTcpRedisClient`, `createRateLimiterStoreFromEnv` | `apps/api-gateway/src/rate-limiter/slidingWindowRateLimiter.ts`, `apps/api-gateway/src/rate-limiter/redisRateLimiterStore.ts` | FR-08, NFR-03, NFR-08 |
+| **API Gateway / Proxy** | `apps/api-gateway` | `buildGateway`, `authenticateAndTerminateToken`, `forwardToolQuery` (`mcpProxy`), `handleChatStream` (`chatStreamProxy`), `sendGatewayError` | `apps/api-gateway/src/server.ts`, `apps/api-gateway/src/auth/tokenTermination.ts`, `apps/api-gateway/src/proxy/mcpProxy.ts`, `apps/api-gateway/src/proxy/chatStreamProxy.ts` | FR-07, FR-17, FR-18, FR-19, NFR-01, NFR-05 |
+| **Strategy** (interchangeable LLM provider) | `apps/mcp-server` | `LlmProvider` (strategy), `GeminiProvider`, `FakeProvider` (concrete strategies), `AgentOrchestrator` (context), `createGeminiProviderFromEnv` (selection) | `apps/mcp-server/src/agent/{LlmProvider,GeminiProvider,FakeProvider,AgentOrchestrator}.ts` | FR-13, FR-14, NFR-08 |
+| **Composite** (several log sinks behind one) | `apps/mcp-server` | `OutboundLog` (component), `ConsoleOutboundLog`, `FileOutboundLog`, `MemoryOutboundLog` (leaves), `CompositeOutboundLog` (composite) | `apps/mcp-server/src/agent/outboundLog.ts` | FR-14, NFR-05 |
+| **Registry + Dispatcher** | `apps/mcp-server` | `TOOL_DEFINITIONS`, `TOOL_ZOD_SCHEMAS` (declarations), `ToolDispatcher` (handler registry and single dispatch point) | `apps/mcp-server/src/registry/toolDefinitions.ts`, `apps/mcp-server/src/dispatcher/ToolDispatcher.ts` | FR-01, FR-06 |
+
+#### 2.6.1 Web Client Patterns
+
+*Author: Yunus Emre Biçer.*
+
+##### Strategy Pattern — Interchangeable Transport for the Web Clients
+
+**Rationale:** The three web clients (gateway queries, chat stream, mock-SSO login) never call `fetch` themselves. Each receives a `transport` function with the `fetch` signature `(input, init) => Promise<Response>` and does all request building, timeouts, response parsing and error mapping (FR-19) on the `Response` it gets back. At runtime a factory reads `NEXT_PUBLIC_WEB_DATA_SOURCE` through `getDataSourceMode()`: in `gateway` mode (the default) it injects the browser `fetch`; in `fixtures` mode it injects a local stand-in that returns HTTP responses shaped like API Contract v1.1 (§3.2–§3.4), and `FixtureBanner` marks the page as not end-to-end. The same seam lets the unit tests inject the fixtures or small inline transports (HTTP 500, a hanging request, a request recorder) with no network (NFR-08). This let the web client be built and tested before the gateway proxy and the agent stream existed (team guide "do not wait" rule), and the parsing code that runs in the demo is the code the tests cover.
+
+**Note on notation:** As in Section 2.5.1, these are TypeScript function types and factory functions, not classes. The strategy is a single function type, so the class diagram draws it as an interface with one `call` operation. The diagram shows the gateway client; the chat client (`ChatTransport`, `createFakeChatTransport`, `createAppChatClient`) and the auth client (`AuthTransport`, `createFixtureAuthTransport`, `createAppAuthClient`) have the same structure.
+
+**Class diagram:**
+
+```mermaid
+classDiagram
+    direction TB
+
+    class createAppGatewayClient {
+        <<factory · gateway/index.ts>>
+        +createAppGatewayClient() GatewayClient
+    }
+
+    class getDataSourceMode {
+        <<module · gateway/index.ts>>
+        +getDataSourceMode() DataSourceMode
+        +getFixtureScenario(search) FixtureScenario
+    }
+
+    class GatewayClient {
+        <<context · gateway/client.ts>>
+        -transport: Transport
+        -baseUrl: string = ""
+        -timeoutMs: number = 10000
+        +query(toolName, parameters, options) Promise~QueryResult~
+    }
+
+    class Transport {
+        <<interface · Strategy>>
+        +call(input: string, init: RequestInit) Promise~Response~
+    }
+
+    class browserFetch {
+        <<ConcreteStrategy · gateway mode>>
+        +call(input, init) Promise~Response~
+    }
+
+    class createFixtureTransport {
+        <<ConcreteStrategy · fixtures mode>>
+        -scenario: FixtureScenario
+        -now: Clock
+        -latencyMs: number = 250
+        +call(input, init) Promise~Response~
+    }
+
+    class testTransport {
+        <<ConcreteStrategy · unit tests>>
+        +call(input, init) Promise~Response~
+    }
+
+    class useToolQuery {
+        <<hook · cards>>
+        +useToolQuery(toolName, parameters) ToolQueryState
+    }
+
+    createAppGatewayClient ..> getDataSourceMode : reads mode
+    createAppGatewayClient ..> GatewayClient : creates with chosen transport
+    createAppGatewayClient ..> browserFetch : gateway
+    createAppGatewayClient ..> createFixtureTransport : fixtures
+    GatewayClient --> Transport : delegates HTTP
+    Transport <|.. browserFetch
+    Transport <|.. createFixtureTransport
+    Transport <|.. testTransport
+    useToolQuery ..> createAppGatewayClient : gets client
+```
+
+**Sequence diagram (a dashboard card query in each mode):**
+
+```mermaid
+sequenceDiagram
+    participant Card as MenuCard / useToolQuery
+    participant Factory as createAppGatewayClient
+    participant Mode as getDataSourceMode
+    participant Client as GatewayClient
+    participant T as Transport (chosen strategy)
+    participant GW as Next.js rewrite → api-gateway
+
+    Card->>Factory: createAppGatewayClient()
+    Factory->>Mode: getDataSourceMode()
+    alt NEXT_PUBLIC_WEB_DATA_SOURCE = "fixtures"
+        Mode-->>Factory: "fixtures"
+        Factory->>Client: createGatewayClient({ transport: createFixtureTransport({ scenario }) })
+    else default
+        Mode-->>Factory: "gateway"
+        Factory->>Client: createGatewayClient({ transport: fetch })
+    end
+    Factory-->>Card: GatewayClient
+    Card->>Client: query("get_cafeteria_menu", {}, { signal })
+    Client->>Client: reject identity keys, build body and headers, start 10 s timer
+    Client->>T: transport("/api/v1/query", { method: "POST", body, signal })
+    alt fixtures strategy
+        T-->>Client: Response (contract-shaped JSON, meta.isSimulated = true)
+    else fetch strategy
+        T->>GW: POST /api/v1/query
+        GW-->>T: HTTP response
+        T-->>Client: Response
+    end
+    Client->>Client: parseSuccess / parseError (same code in both modes)
+    Client-->>Card: QueryResult (ok + data + meta, or error)
+```
+
+**Effect on quality and testing:** Because only the transport changes, the gateway-client, chat-client and auth tests (`apps/web/tests/gatewayClient.test.ts`, `chatStreamClient.test.ts`, `auth.test.ts`) exercise the production parsing and error paths without a server. Fixture runs are never reported as end-to-end results: the fixtures set `meta.isSimulated`, `FixtureBanner` is shown, and the Acceptance Tests document (§2.5) never counts a run in web `fixtures` mode as an acceptance PASS.
+
+#### 2.6.2 API Gateway Patterns
+
+*Author: Ahmet Sefa Efendioğlu.*
+
+##### Strategy Pattern — Interchangeable Rate-Limiter Storage (`RateLimiterStore`)
+
+**Rationale:** `createRateLimiterMiddleware` depends only on the `RateLimiterStore` interface (`isRateLimited(key, limit, windowSeconds)`), decoupling sliding-window quota enforcement (`FR-08`) from the storage backend. In Docker Compose and production, `createRateLimiterStoreFromEnv` injects `RedisRateLimiterStore` (backed by `RespTcpRedisClient`) with an `InMemoryRateLimiterStore` fallback so a transient Redis outage degrades safely instead of taking down the gateway (`NFR-03`). In unit/contract tests without `REDIS_URL`, `InMemoryRateLimiterStore` runs completely offline with deterministic injected clocks (`NFR-08`).
+
+**Class diagram:**
+
+```mermaid
+classDiagram
+    direction TB
+
+    class RateLimiterMiddleware {
+        <<context · slidingWindowRateLimiter.ts>>
+        -limit: number = 30
+        -windowSeconds: number = 60
+        -store: RateLimiterStore
+        +rateLimiter(request, reply) Promise~void~
+    }
+
+    class RateLimiterStore {
+        <<interface · Strategy>>
+        +isRateLimited(key: string, limit: number, windowSeconds: number) Promise~RateLimitDecision~
+    }
+
+    class InMemoryRateLimiterStore {
+        <<ConcreteStrategy>>
+        -windows: Map~string, number[]~
+        +isRateLimited(key, limit, windowSeconds) Promise~RateLimitDecision~
+        +reset() void
+    }
+
+    class RedisRateLimiterStore {
+        <<ConcreteStrategy>>
+        -client: RedisRateLimitClient
+        -fallbackStore?: RateLimiterStore
+        +isRateLimited(key, limit, windowSeconds) Promise~RateLimitDecision~
+    }
+
+    class RedisRateLimitClient {
+        <<interface>>
+        +zRemRangeByScore(key, min, max) Promise~number~
+        +zCard(key) Promise~number~
+        +zRangeOldestScore(key) Promise~number | null~
+        +zAdd(key, score, member) Promise~number~
+        +pExpire(key, milliseconds) Promise~number~
+    }
+
+    class RespTcpRedisClient {
+        +zRemRangeByScore(key, min, max) Promise~number~
+        +zCard(key) Promise~number~
+        +zRangeOldestScore(key) Promise~number | null~
+        +zAdd(key, score, member) Promise~number~
+        +pExpire(key, milliseconds) Promise~number~
+    }
+
+    RateLimiterMiddleware --> RateLimiterStore : delegates check
+    RateLimiterStore <|.. InMemoryRateLimiterStore
+    RateLimiterStore <|.. RedisRateLimiterStore
+    RedisRateLimiterStore --> RedisRateLimitClient : uses
+    RedisRateLimiterStore o-- RateLimiterStore : fallbackStore
+    RedisRateLimitClient <|.. RespTcpRedisClient
+```
+
+**Sequence diagram (runtime sliding-window check with Redis & fallback):**
+
+```mermaid
+sequenceDiagram
+    participant Req as Fastify Request
+    participant MW as rateLimiter (preHandler)
+    participant Store as RedisRateLimiterStore
+    participant Redis as RespTcpRedisClient → redis:6379
+    participant Fallback as InMemoryRateLimiterStore
+
+    Req->>MW: Incoming /api/v1/* request (with authContext)
+    MW->>MW: Build key (rate:student:<id> or rate:ip:<ip>)
+    MW->>Store: isRateLimited(key, 30, 60)
+    Store->>Redis: ZREMRANGEBYSCORE key -inf cutoff
+    alt Redis reachable
+        Store->>Redis: ZCARD key
+        alt count >= 30
+            Store->>Redis: ZRANGE key 0 0 WITHSCORES
+            Store-->>MW: { limited: true, retryAfter }
+            MW-->>Req: HTTP 429 RATE_LIMITED + Retry-After
+        else count < 30
+            Store->>Redis: ZADD key now member + PEXPIRE key 60000
+            Store-->>MW: { limited: false, retryAfter: 0 }
+            MW-->>Req: Continue to route handler
+        end
+    else Redis timeout / socket error
+        Store->>Fallback: isRateLimited(key, 30, 60)
+        Fallback-->>Store: { limited, retryAfter }
+        Store-->>MW: Fallback decision (fail-open resilience)
+    end
+```
+
+##### API Gateway / Proxy Pattern — Perimeter Termination & Protocol Translation (`mcpProxy` & `chatStreamProxy`)
+
+**Rationale:** `apps/api-gateway` acts as a single perimeter proxy between `apps/web` (`edge` network) and `apps/mcp-server` (`internal` network), shielding internal JSON-RPC 2.0 and agent streaming endpoints from direct browser exposure (`FR-07`, `NFR-05`). `forwardToolQuery` (`mcpProxy.ts`) translates browser REST calls (`POST /api/v1/query`) into JSON-RPC 2.0 `tools/call` envelopes, rejects spoofed identity keys (`studentId`, `student_id`, `userId`), and normalizes MCP responses into `API Contract v1.1 §3.2 / §3.4` payloads (`FR-18`, `FR-19`). `handleChatStream` (`chatStreamProxy.ts`) enforces mandatory JWT authentication, hijacks the Fastify response to stream raw SSE frames (`tool`, `token`, `done`, `error`) without buffering or auto-retry, and propagates client disconnects via `AbortController` (`FR-17`, `FR-19`).
+
+**Class diagram:**
+
+```mermaid
+classDiagram
+    direction TB
+
+    class buildGateway {
+        <<API Gateway · server.ts>>
+        +POST /api/v1/query
+        +POST /api/v1/chat/stream
+    }
+
+    class authenticateAndTerminateToken {
+        <<Security Filter · tokenTermination.ts>>
+        +authenticateAndTerminateToken(req, reply) Promise~void~
+    }
+
+    class mcpProxy {
+        <<Proxy · proxy/mcpProxy.ts>>
+        +forwardToolQuery(options: ForwardToolQueryOptions) Promise~ProxyQueryResult~
+    }
+
+    class chatStreamProxy {
+        <<Streaming Proxy · proxy/chatStreamProxy.ts>>
+        +handleChatStream(req, reply, options: ChatStreamProxyOptions) Promise~void~
+    }
+
+    class errorResponse {
+        <<module · http/errorResponse.ts>>
+        +buildGatewayError(code, message, now?) GatewayErrorBody
+        +sendGatewayError(reply, statusCode, code, message, headers?) FastifyReply
+    }
+
+    buildGateway --> authenticateAndTerminateToken : 1. verify & strip JWT
+    buildGateway --> mcpProxy : 2a. direct tool query
+    buildGateway --> chatStreamProxy : 2b. SSE agent stream
+    authenticateAndTerminateToken --> errorResponse : 401 on invalid JWT
+    mcpProxy --> errorResponse : maps MCP / timeout errors
+    chatStreamProxy --> errorResponse : pre-header JSON errors
+```
+
+**Sequence diagram (authenticated query & SSE proxy with token termination):**
+
+```mermaid
+sequenceDiagram
+    participant Web as apps/web (edge)
+    participant GW as Fastify Gateway (server.ts)
+    participant Auth as tokenTermination.ts
+    participant Proxy as mcpProxy / chatStreamProxy
+    participant MCP as apps/mcp-server (internal)
+
+    Web->>GW: POST /api/v1/query or /api/v1/chat/stream<br/>Authorization: Bearer <JWT>
+    GW->>Auth: authenticateAndTerminateToken(req, reply)
+    Auth->>Auth: Delete client X-Authenticated-* headers
+    Auth->>Auth: verifyToken(JWT) [HS256, exp, iss]
+    Auth->>Auth: delete req.headers.authorization (Token Termination)
+    Auth-->>GW: req.authContext = { studentId, role, isAuthenticated: true }
+    alt POST /api/v1/query (mcpProxy)
+        GW->>Proxy: forwardToolQuery({ toolName, parameters, authContext })
+        Proxy->>Proxy: Reject forbidden identity keys (studentId/userId)
+        Proxy->>MCP: POST /mcp (JSON-RPC 2.0 tools/call)<br/>X-Authenticated-Student-Id, X-Authenticated-User-Role (0 JWT)
+        MCP-->>Proxy: JSON-RPC result { content: [{ type: "json", data, ... }] }
+        Proxy-->>GW: Normalized { ok: true, toolName, data, meta }
+        GW-->>Web: HTTP 200 JSON
+    else POST /api/v1/chat/stream (chatStreamProxy)
+        GW->>Proxy: handleChatStream(req, reply, options)
+        Proxy->>MCP: POST /internal/agent/stream { message }<br/>X-Authenticated-Student-Id, X-Authenticated-User-Role (0 JWT)
+        MCP-->>Proxy: text/event-stream (tool / token / done chunks)
+        Proxy-->>Web: reply.hijack() → streamed SSE frames (no retry)
+    end
+```
+
+#### 2.6.3 MCP Server and AI Agent Patterns
+
+*Author: Murat Can Işık.*
+
+##### Strategy — interchangeable LLM provider
+
+**Rationale:** `AgentOrchestrator` only knows the `LlmProvider` interface. The real strategy, `GeminiProvider`, is chosen from the environment; without `GEMINI_API_KEY` no provider is created and the endpoint answers 503. `FakeProvider` is injected explicitly by tests, which lets the agent loop run offline (NFR-08). It reports `isFake = true` and is never used as acceptance evidence.
+
+```mermaid
+classDiagram
+    direction TB
+    class AgentOrchestrator {
+        <<context>>
+        -provider: LlmProvider
+        +run(query, auth, options) AsyncGenerator~AgentEvent~
+    }
+    class LlmProvider {
+        <<interface · Strategy>>
+        +name: string
+        +isFake: boolean
+        +generate(request, signal) Promise~LlmResponse~
+    }
+    class GeminiProvider {
+        <<ConcreteStrategy>>
+        +name = gemini
+        +isFake = false
+        +generate(request, signal) Promise~LlmResponse~
+    }
+    class FakeProvider {
+        <<ConcreteStrategy · tests>>
+        +name = fake
+        +isFake = true
+        +generate(request) Promise~LlmResponse~
+    }
+    AgentOrchestrator o--> LlmProvider
+    LlmProvider <|.. GeminiProvider
+    LlmProvider <|.. FakeProvider
+```
+
+```mermaid
+sequenceDiagram
+    participant H as agentStreamHandler
+    participant O as AgentOrchestrator
+    participant P as LlmProvider (GeminiProvider)
+    participant D as ToolDispatcher
+    participant G as Gemini API
+
+    H->>O: run(message, auth)
+    O->>P: generate(request with tools)
+    P->>G: generateContent (HTTPS)
+    G-->>P: function calls
+    P-->>O: LlmResponse.functionCalls
+    loop each requested tool
+        O->>D: dispatch(name, args, auth)
+        D-->>O: DispatcherResult
+        O-->>H: event tool
+    end
+    O->>P: generate(request with tool results)
+    P->>G: generateContent
+    G-->>P: text
+    P-->>O: LlmResponse.text
+    O-->>H: token events, then done
+```
+
+##### Composite — agent outbound log
+
+**Rationale:** Every provider request and every executed tool call must be recordable as evidence (AC-04.5, AC-04.7). The orchestrator writes to one `OutboundLog`. When `AGENT_OUTBOUND_LOG_FILE` is set, `createOutboundLogFromEnv` returns a `CompositeOutboundLog` that fans each entry out to the console and the file; otherwise it returns the console sink alone. The orchestrator cannot tell the difference.
+
+```mermaid
+classDiagram
+    direction TB
+    class OutboundLog {
+        <<interface · Component>>
+        +record(entry) void
+        +recordToolCall(entry) void
+    }
+    class ConsoleOutboundLog {
+        <<Leaf>>
+    }
+    class FileOutboundLog {
+        <<Leaf>>
+        -filePath: string
+    }
+    class MemoryOutboundLog {
+        <<Leaf · tests>>
+        +entries: OutboundLogEntry[]
+        +toolCalls: ToolCallLogEntry[]
+    }
+    class CompositeOutboundLog {
+        <<Composite>>
+        -sinks: OutboundLog[]
+        +record(entry) void
+        +recordToolCall(entry) void
+    }
+    OutboundLog <|.. ConsoleOutboundLog
+    OutboundLog <|.. FileOutboundLog
+    OutboundLog <|.. MemoryOutboundLog
+    OutboundLog <|.. CompositeOutboundLog
+    CompositeOutboundLog o--> "1..*" OutboundLog : sinks
+```
+
+```mermaid
+sequenceDiagram
+    participant O as AgentOrchestrator
+    participant C as CompositeOutboundLog
+    participant S as ConsoleOutboundLog
+    participant F as FileOutboundLog
+
+    O->>C: record(provider request)
+    C->>S: record(entry)
+    C->>F: record(entry)
+    O->>C: recordToolCall(executed tool)
+    C->>S: recordToolCall(entry)
+    C->>F: recordToolCall(entry)
+```
+
+##### Registry + Dispatcher — MCP tools
+
+**Rationale:** The four tools are declared once in `TOOL_DEFINITIONS` and `TOOL_ZOD_SCHEMAS`; their implementations are attached at start-up with `registerHandler`. Every caller uses `dispatch`, so validation and identity rules live in one place, and a handler can be replaced (connector runtime, test mocks) without touching the transports.
+
+```mermaid
+classDiagram
+    direction TB
+    class ToolDispatcher {
+        <<Registry and Dispatcher>>
+        -handlers: Map
+        +registerHandler(name, handler) void
+        +dispatch(name, args, auth) Promise~DispatcherResult~
+    }
+    class ToolHandler {
+        <<function type>>
+        +call(args, auth) Promise
+    }
+    class toolDefinitions {
+        <<declarations>>
+        +TOOL_DEFINITIONS
+        +TOOL_ZOD_SCHEMAS
+        +validateToolArguments(toolName, args)
+    }
+    class registerConnectorHandlers {
+        <<packages/connectors>>
+    }
+    class Callers {
+        <<POST /mcp · SDK Server · AgentOrchestrator>>
+    }
+    Callers ..> ToolDispatcher : dispatch
+    ToolDispatcher o--> "0..4" ToolHandler : by tool name
+    ToolDispatcher ..> toolDefinitions
+    registerConnectorHandlers ..> ToolDispatcher : registerHandler
+```
+
+```mermaid
+sequenceDiagram
+    participant C as Caller
+    participant D as ToolDispatcher
+    participant R as toolDefinitions
+    participant H as ToolHandler (connector)
+
+    C->>D: dispatch(name, args, auth)
+    D->>R: find tool by name
+    alt unknown tool
+        D-->>C: error -32601
+    else timetable without identity
+        D-->>C: throws AuthenticationRequiredError
+    else known tool
+        D->>R: validateToolArguments(name, args)
+        alt invalid arguments
+            D-->>C: error -32602
+        else valid
+            D->>H: handler(data, auth)
+            H-->>D: result
+            D-->>C: DispatcherResult
+        end
+    end
+```
+
+#### 2.6.4 Connector Tier Patterns
+
+> **Pending input (Arda):** design patterns of `packages/connectors` from `docs/_sections/dec5-arda-uml.md`.
+
 ---
 
 ## 3. Use Case Support in Design
@@ -1491,6 +2982,7 @@ The task matrix below records the individual efforts contributed exclusively tow
 | **TSK-DES-12** | Web client handover for the Design Document (Y-13) | Yunus Emre Biçer | Murat Can Işık (review, PR #21) | Not recorded | Not recorded | Completed |
 | **TSK-DES-13** | Update of the web client sections 1.2, 1.3, 2.1, 2.2.2, 2.3.3, 2.4, 3.2–3.6, 5; SSE reconnect decision (M-11) | Murat Can Işık | Source: Yunus Emre Biçer; reviewer: Yunus Emre Biçer | Not recorded | Not recorded | In review |
 | **TSK-DES-14** | Update of gateway, MCP/agent and connector sections (M-11) | Murat Can Işık | Sources: Murat (MCP/agent), Sefa and Arda handovers (gateway, connectors; Version 1.3) | Not recorded | Not recorded | Completed (Version 1.4) |
+| **TSK-DES-15** | Version 1.6: integration of the module diagrams and design patterns (2.5, 2.6), SAD cross-reference, corrections in 1.2 and 3.7 | Murat Can Işık | Sources: Yunus Emre Biçer, Ahmet Sefa Efendioğlu, Murat Can Işık (`docs/_sections/dec5-*-uml.md`) | Not recorded | Not recorded | Completed (connector diagrams pending) |
 
 *Summary of Member Document Allocations:*
 - **Murat Can Işık:** Estimated 1.50 h | Actual: 1.00 h
