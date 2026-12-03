@@ -1,6 +1,4 @@
-import Link from 'next/link';
 import type { QueryErrorCode, ResponseMeta } from '@/lib/gateway';
-import { savePendingChatMessage } from '@/lib/chat/pendingMessage';
 import { formatCampusTime } from '@/lib/format';
 import styles from './CardParts.module.css';
 
@@ -82,13 +80,10 @@ export function CardFooter({
   meta,
   loading,
   onRefresh,
-  askQuestion,
 }: {
   meta: ResponseMeta | null;
   loading: boolean;
   onRefresh: () => void;
-  /** Related question this card puts into the chat input (FR-18). */
-  askQuestion?: string;
 }) {
   return (
     <footer className={styles.footer}>
@@ -96,33 +91,10 @@ export function CardFooter({
         {meta ? `Güncellendi: ${formatCampusTime(meta.timestamp)}` : ' '}
         {meta?.durationMs !== undefined && <span className={styles.duration}> · {meta.durationMs} ms</span>}
       </span>
-      <span className={styles.actions}>
-        {askQuestion && <AskAssistantLink question={askQuestion} />}
-        <button type="button" className={styles.linkButton} onClick={onRefresh} disabled={loading}>
-          {loading ? 'Yükleniyor…' : 'Yenile'}
-        </button>
-      </span>
+      <button type="button" className={styles.linkButton} onClick={onRefresh} disabled={loading}>
+        {loading ? 'Yükleniyor…' : 'Yenile'}
+      </button>
     </footer>
-  );
-}
-
-/**
- * Opens the assistant with a related question already in its input (FR-18).
- * The question is saved before navigation and is not sent automatically. A
- * link (not a clickable card) keeps the card's own controls usable and gives
- * keyboard and screen-reader users a normal target.
- */
-export function AskAssistantLink({ question }: { question: string }) {
-  return (
-    <Link
-      href="/asistan"
-      className={styles.askLink}
-      title={question}
-      aria-label={`Asistana sor: ${question}`}
-      onClick={() => savePendingChatMessage(question)}
-    >
-      Asistana sor
-    </Link>
   );
 }
 

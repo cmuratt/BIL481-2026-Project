@@ -9,7 +9,7 @@
 | **Group Name** | Group-ASYM |
 | **Group Members** | Murat Can Işık, Arda Çelik, Yunus Emre Biçer, Ahmet Sefa Efendioğlu |
 | **Document Lead & Primary Author** | **Murat Can Işık** (241101013, `@cmuratt`) |
-| **Document Version / Date** | **Version 1.1**, 1 December 2026 |
+| **Document Version / Date** | **Version 1.2**, 3 December 2026 |
 | **Repository Filepath** | `docs/SAD.md` |
 | **Related Documents** | [`Requirements_Document.md`](Requirements_Document.md), [`Design_Document.md`](Design_Document.md) (Software Design Description), [`Technical_Analysis_Report.md`](Technical_Analysis_Report.md), [`QA_Plan.md`](QA_Plan.md), [`Project_Plan_Document.md`](Project_Plan_Document.md), [`assignment3/Deployment_Plan.md`](assignment3/Deployment_Plan.md), [`assignment3/contracts/API_CONTRACT.md`](assignment3/contracts/API_CONTRACT.md), [`assignment3/Test_Results_Report.md`](assignment3/Test_Results_Report.md), [`assignment3/traceability.md`](assignment3/traceability.md) |
 
@@ -21,6 +21,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **1.0** | 1 Dec 2026 | All | First version: architectural style and rationale, system views, design decisions, quality and risk mapping, AI model comparison and future directions. Describes the system as built for Project Assignment 3 (tag `pa3-final`). | Murat Can Işık |
 | **1.1** | 1 Dec 2026 | Header, 6 | Offline test count updated from 373 to 385 after the Delta change (PR #80). | Murat Can Işık |
+| **1.2** | 3 Dec 2026 | Header, 6 | Offline test count back to 373, because PR #80 was reverted and the code is the PA3 version again. | Murat Can Işık |
 
 ---
 
@@ -296,7 +297,7 @@ Quality characteristics follow ISO/IEC 25010. Risk IDs are those of [Project Pla
 | **Security and privacy** | NFR-05, FR-07, FR-08, FR-14 | Perimeter token termination, rate limiting, private network, PII scrubbing with a fail-closed check, identity never a tool argument | R-5 | TC-04, TC-07, TC-08 and AT-04 passed. Public **TLS not implemented** in the local demo. **Known vulnerable dependencies** in production, including the gateway framework ([RV-15](_sections/dec5-arda-review-prioritization.md#2-findings)); accepted only because nothing is publicly deployed |
 | **Functional correctness of answers** | FR-13, FR-01 | Answers only from tool results, low temperature, strict schemas, one badge per executed tool | R-4 | AT-04 passed with the real provider. [FR-13 benchmark](assignment3/evidence/FR-13/README.md): **9 / 10** compound questions passed (target ≥ 8), agent level only; the question about "tomorrow" failed |
 | **Compatibility and integration** | FR-01, FR-02 | MCP tool contracts (ADR-01), frozen API contract, shared types | R-8, R-9 | Four-service stack verified; `tools/call` from standard MCP clients is an open gap |
-| **Maintainability and testability** | NFR-08, FR-12 | Interfaces with test doubles (`LlmProvider`, `CacheStore`, connectors), layered modules (ADR-05) | R-7, R-9 | 385 offline tests passed, 8 real-Redis tests skipped (1 December, including the Delta tests). The 70 % line coverage target was **not measured** |
+| **Maintainability and testability** | NFR-08, FR-12 | Interfaces with test doubles (`LlmProvider`, `CacheStore`, connectors), layered modules (ADR-05) | R-7, R-9 | 373 offline tests passed, 8 real-Redis tests skipped (same code as PA3, re-run on 3 December). The 70 % line coverage target was **not measured** |
 | **Portability and deployability** | NFR-07, NFR-09 | Responsive web client, Docker Compose | R-9 | Four services start healthy; layout checked from 375 px |
 | **Usability** | NFR-06, FR-18, FR-19 | Dashboard cards, visible stale, error and synthetic-data states | R-6 | One-click access checked; SUS study with 5 students **not conducted** |
 | **Scalability** | NFR-04 | Shared state in Redis, no per-student state in services | R-6 | **Not evaluated** (no two-instance load test). The legacy SSE transport keeps sessions in memory, which would need sticky routing |

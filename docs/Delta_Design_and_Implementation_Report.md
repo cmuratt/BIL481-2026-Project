@@ -7,208 +7,221 @@
 | **Course** | BIL 481 Software Engineering, Fall 2026, TOBB University of Economics and Technology |
 | **Deliverable** | 5 December 2026 closure and demo video: "Delta Design and Implementation Report" (demo video task guide, task `D-07`) |
 | **Group Name** | Group-ASYM |
-| **Document Lead & Author** | **Yunus Emre Biçer** (241101009) — `@YunusEmre113` |
-| **Document Version / Date** | **Version 1.1, 1 December 2026** (Version 1.0, 1 December 2026: first version, PR #81) — see [Change Record](#change-record) |
+| **Document Lead** | **Yunus Emre Biçer** (241101009) — `@YunusEmre113` |
+| **Authors** | Yunus Emre Biçer (Versions 1.0 – 1.1, Section 7); Murat Can Işık (241101013, `@cmuratt`; Version 2.0) |
+| **Document Version / Date** | **Version 2.0, 3 December 2026** (Versions 1.0 and 1.1: 1 December 2026, PR #81 and #85) — see [Change Record](#change-record) |
 | **Repository Filepath** | `docs/Delta_Design_and_Implementation_Report.md` |
-| **Related Documents** | Review findings and prioritization [`_sections/dec5-arda-review-prioritization.md`](_sections/dec5-arda-review-prioritization.md) (`D-05`), [`Requirements_Document.md`](Requirements_Document.md) (FR-18), [`QA_Plan.md`](QA_Plan.md) (v1.9), [`assignment3/Acceptance_Tests_and_Criteria.md`](assignment3/Acceptance_Tests_and_Criteria.md) (§7), [`_sections/dec5-yunus-uml.md`](_sections/dec5-yunus-uml.md) (web UML), [`Project_Plan_Document.md`](Project_Plan_Document.md) (§13.4) |
-| **Basis** | `dev` @ `c1813a7` (1 December 2026), which includes the Delta change (PR #80, commits `ba2cba9`, `7029009`) and the follow-up updates of the other documents (PR #82, #83, #84) |
+| **Related Documents** | [`Design_Document.md`](Design_Document.md) (v1.8), [`SAD.md`](SAD.md) (v1.2), [`QA_Plan.md`](QA_Plan.md) (v1.10), [`assignment3/Test_Results_Report.md`](assignment3/Test_Results_Report.md) (v1.6), [`assignment3/traceability.md`](assignment3/traceability.md) (v0.8), [`assignment3/Acceptance_Tests_and_Criteria.md`](assignment3/Acceptance_Tests_and_Criteria.md) (v1.0), review findings [`_sections/dec5-arda-review-prioritization.md`](_sections/dec5-arda-review-prioritization.md) (`D-05`) |
+| **Compared versions** | **PA2:** `main` @ `0ab3cc3` (PR #14, 15 November 2026). **PA3:** `main` @ `5fcf5a9` (tag `pa3-final`, 28 November 2026) |
 
-> **Source of the review findings.** The team did **not** receive written review feedback from the instructor or the teaching assistant. This report therefore works from **internal review findings**: the 5 December closure audit (30 November), the gaps recorded in the Acceptance Tests and the Test Results Report, open points from pull request reviews, and the Technical Analysis Report work. The list and its prioritization are in Arda Çelik's `D-05` file; this report summarizes them and does not repeat them.
+> **Scope.** The instructor stated on Piazza that the delta means the difference between **Project Assignment 2 and Project Assignment 3**. This report therefore compares the two versions above. No product code was changed after PA3 (Section 8).
+
+> **Source of the review findings.** The team did **not** receive written review feedback from the instructor or the teaching assistant. The findings in this report are **internal**: measurements, integration runs, acceptance tests and pull request reviews made during PA3.
 
 ## Change Record
 
 | Version | Date | Updated Section | Description of Changes | Updated By |
 |---|---|---|---|---|
-| 1.0 | 01/12/2026 | Initial document | First version: selected review finding and its implementation (Delta change `D-06`), answers to the five Delta questions, and the 5 December documentation closure summarized as review findings and the changes made for them. | Yunus Emre Biçer |
-| 1.1 | 01/12/2026 | Header, Section 2, Section 4.3, Section 5 | The four follow-ups of Section 5 are closed (PR #82, #83, #84); RV-08 is done (PR #84); QA Plan reference updated to Version 1.9. | Yunus Emre Biçer |
+| 1.0 | 01/12/2026 | Initial document | First version. It described the changes between PA3 and 5 December: one code change (card-to-chat link, PR #80) and the documentation closure. | Yunus Emre Biçer |
+| 1.1 | 01/12/2026 | Header, Section 2, Section 4.3, Section 5 | Follow-ups closed (PR #82, #83, #84); RV-08 done (PR #84). | Yunus Emre Biçer |
+| 2.0 | 03/12/2026 | All | Scope corrected to PA2 → PA3 after the instructor's answer on Piazza. Sections 1–6 rewritten from the Git history and the PA3 documents. The documentation closure table is kept as Section 7. PR #80 was reverted and is no longer part of the delta (Section 8). | Murat Can Işık |
 
 ## Contribution Table
 
 | Document Section | Responsible Team Member(s) | Contribution |
 |---|---|---|
-| Header, Change Record, Contribution Table, Sections 1, 3–5, 7 | Yunus Emre Biçer | Writing; implementation of the Delta change (PR #80) |
-| 2. Review Findings and Selection | Arda Çelik (findings, effort and cost estimates, selection, `D-05`); Yunus Emre Biçer (summary) | Summary of the `D-05` file |
-| 6. Documentation Closure as Review Findings | Yunus Emre Biçer (audit of 30 November and this summary); changes by all members as listed in the table | Mapping of audit rows to pull requests |
+| Header, Change Record, Contribution Table, Sections 1–6, 8 | Murat Can Işık | Version 2.0: comparison of the PA2 and PA3 versions |
+| 7. Documentation Closure after PA3 | Yunus Emre Biçer | Audit of 30 November and its summary (Version 1.0) |
+| 8. Open findings | Arda Çelik (findings and estimates, `D-05`); Yunus Emre Biçer (summary, Version 1.0) | Source of the list |
+| The described PA3 changes | All members, as named in Section 3 | Implementation, tests and evidence |
 
 ## Table of Contents
 
-1. [Purpose and Scope](#1-purpose-and-scope)
-2. [Review Findings and Selection](#2-review-findings-and-selection)
-3. [The Delta Change: Card Question into the Chat Input (RV-01)](#3-the-delta-change-card-question-into-the-chat-input-rv-01)
-4. [Answers to the Five Delta Questions](#4-answers-to-the-five-delta-questions)
-5. [Traceability of the Delta Change](#5-traceability-of-the-delta-change)
-6. [Documentation Closure as Review Findings](#6-documentation-closure-as-review-findings)
-7. [Findings Not Addressed and Next Steps](#7-findings-not-addressed-and-next-steps)
+1. [What Changed between PA2 and PA3](#1-what-changed-between-pa2-and-pa3)
+2. [Architecture Update](#2-architecture-update)
+3. [Findings and Fixes during PA3](#3-findings-and-fixes-during-pa3)
+4. [Architecture and Design Decisions](#4-architecture-and-design-decisions)
+5. [Effect on Requirements, Quality Metrics, Test Cases and Design Patterns](#5-effect-on-requirements-quality-metrics-test-cases-and-design-patterns)
+6. [Traceability of the Delta](#6-traceability-of-the-delta)
+7. [Documentation Closure after PA3](#7-documentation-closure-after-pa3)
+8. [Changes Not in the Delta and Open Findings](#8-changes-not-in-the-delta-and-open-findings)
+
+The five questions of the demo announcement are answered in these sections: architecture update (2), architecture and design decisions (4), effect on quality factors, metrics, requirements and test cases (5.1 – 5.3), design patterns (5.4) and traceability (6).
 
 ---
 
-## 1. Purpose and Scope
+## 1. What Changed between PA2 and PA3
 
-This report describes what changed between the Project Assignment 3 release (tag `pa3-final`, 28 November 2026) and the 5 December 2026 submission in response to review findings:
+PA2 delivered the design and code **skeletons**. PA3 turned them into a system in which the four selected use cases (UC-01 – UC-04) work end to end.
 
-- **The Delta change** (Sections 3–5): the one code change selected from the review findings, review finding **RV-01**, implemented as task `D-06`. It answers the five questions of the demo announcement: how the architecture was updated, which architecture and design decisions were taken, how quality factors, metrics, requirements and test cases were affected, whether design patterns were added or changed, and how traceability was kept.
-- **The documentation closure** (Section 6): the documentation gaps found in the 30 November audit against the instructor's Piazza announcements, and the documents that were added or updated for them.
-
-The code freeze for the demo is **3 December 2026, 23:59**; after it, only documents change, so the recorded demo runs the submitted code.
-
-## 2. Review Findings and Selection
-
-Arda Çelik collected 15 findings (`RV-01` – `RV-15`) from five sources and estimated the effort of each (person-hours, by analogy with earlier pull requests, Project Plan §10.1) and its opportunity cost (effort × 178.73 TL, the 2026 minimum-wage employer cost per hour; the cash budget is 0 TL). All effort figures are **estimates**. A finding could be selected only if it could be coded **and tested** by its module owner before the code freeze without changing the API contract or the demo's critical path.
-
-| Group | Findings | Effort (estimate, person-hours) | Cost (TL) |
-| :--- | :--- | ---: | ---: |
-| Selected code change (Delta, `D-06`) | RV-01: clicking a dashboard card does not put a related question into the chat input (FR-18) | 2.0 | 357.46 |
-| Selected documentation change | RV-08: Fastify vs. Express numbers differ between the comparison README and the Design Document (owner Ahmet Sefa Efendioğlu). **Done** on 1 December: the README now uses the cited benchmark figures (PR #84) | 0.75 | 134.05 |
-| Done in this sprint (measurement, no product code) | RV-09 Redis vs. Map lookup latency; RV-10 cascading-failure index at the connector tier | 3.0 | 536.19 |
-| Fixed earlier in Project Assignment 3 | RV-06: intent router at 82.5 % on unseen queries, fixed in PR #15 | — | — |
-| Not selected | RV-02, RV-03, RV-04, RV-05, RV-07, RV-11, RV-12, RV-13, RV-15 (Section 7) | 42.0 | 7,506.64 |
-
-**Why RV-01** (from `D-05` §5): it is the only open *Must* item that one person could implement and test before the freeze without touching the API contract or the gateway, because the dashboard and the chat page already shared a hand-over key. RV-02 (connector health card) has the same value but more than three times the effort and needs a contract change in three tiers.
-
-## 3. The Delta Change: Card Question into the Chat Input (RV-01)
-
-**Requirement.** FR-18 acceptance criterion: *"Clicking any card populates the conversational input field with a related inquiry."* Before the change, Acceptance Tests §7 listed this as "not implemented yet".
-
-**What the student sees.** Each of the three dashboard cards (cafeteria menu, shuttle, library) has an **"Asistana sor"** link in its footer, next to "Yenile". The link opens `/asistan` with a related question already in the chat input. The question is **not sent automatically**: the student reads it, may edit it and presses "Gönder". A guest is first asked to log in; the question is kept and appears in the chat input after login.
-
-| Card | Question put into the chat input |
-| :--- | :--- |
-| Cafeteria menu | "Bugünkü derslerime göre öğle yemeğine ne zaman gidebilirim, menüde ne var?" |
-| Shuttle | "Son dersimden sonra hangi ringe yetişebilirim?" |
-| Library | "Bugünkü derslerimden sonra kütüphanede yer bulabilir miyim?" |
-
-**Implementation** (PR #80, `apps/web` only):
-
-| File | Change |
-| :--- | :--- |
-| `apps/web/src/lib/chat/cardQuestions.ts` (new) | One related question per card (`CARD_CHAT_QUESTIONS`) |
-| `apps/web/src/lib/chat/pendingMessage.ts` (new) | `savePendingChatMessage` / `takePendingChatMessage` for the existing `campus.pendingChatMessage` sessionStorage key: trimmed, capped at the chat limit (`MAX_MESSAGE_LENGTH`), read once, no error when storage is blocked |
-| `apps/web/src/components/cards/CardParts.tsx`, `CardParts.module.css` | `AskAssistantLink` and an optional `askQuestion` property of `CardFooter` |
-| `MenuCard.tsx`, `ShuttleCard.tsx`, `LibraryCard.tsx` | Pass their question to the footer |
-| `QueryBox.tsx`, `chat/ChatView.tsx` | Use the shared helpers instead of their own storage code; behaviour unchanged |
-| `apps/web/tests/cardQuestions.test.ts` (new) | 12 unit tests (Section 4.3) |
-| `docs/assignment3/Acceptance_Tests_and_Criteria.md` §7, `docs/_sections/dec5-yunus-uml.md` (v1.2) | Status row and component diagram updated (Section 5) |
-
-**Effort.** Estimated at 2.0 person-hours in `D-05`. Actual effort was not time-logged in this project (Project Plan §12.3, deviation D7), so no actual figure is reported.
-
-## 4. Answers to the Five Delta Questions
-
-### 4.1 How was the architecture updated?
-
-**The architecture did not change.** The style (layered, service-based hybrid, SAD §3.1), the four services, the trust boundaries, the API contract v1.1 and the deployment are the same. No new endpoint, network request or dependency was added; the change stays in the presentation tier (`apps/web`).
-
-Inside the presentation tier, the hand-over from the dashboard to the chat screen now has **two writers** (the query box and the cards) and one reader (the chat screen), all using one module, `lib/chat/pendingMessage`. The web component diagram (`_sections/dec5-yunus-uml.md` §1, v1.2) shows the new "cards → sessionStorage" dependency and the new module.
-
-### 4.2 Which architecture and design decisions were taken?
-
-| ID | Decision | Alternatives considered | Reason |
+| Module (owner) | PA2 (`0ab3cc3`) | PA3 (`pa3-final`) | Main pull requests |
 | :--- | :--- | :--- | :--- |
-| DD-1 | A link in each card's footer opens the assistant | Make the whole card clickable | The cards contain their own controls (date input, route buttons, floor select, retry, refresh). A clickable card around them is a nested interactive element that keyboard and screen-reader users cannot use reliably (NFR-07). The link has an `aria-label` with the full question |
-| DD-2 | Reuse the existing sessionStorage key `campus.pendingChatMessage` (task Y-07) | Put the question in the URL (`/asistan?q=…`) | The question does not appear in the address bar, browser history or server logs, and no second hand-over path is created. Same tab-scoped storage as the session token (SAD ADR-04); the question itself holds no token or identifier |
-| DD-3 | The question is a draft, not sent automatically | Send it as soon as the chat opens | FR-18 asks for the input field to be populated. The student stays in control, can edit the question, and no LLM call (and no Gemini quota) is used by accident |
-| DD-4 | Each card question needs the student's timetable | A simple question about the card's own data | A simple question ("Bugün yemekte ne var?") would be routed by FR-16 straight back to the same card, so the chat would add nothing. A question that combines the card with the timetable goes to the agent (UC-04). A unit test checks that the router sends all three to the agent |
-| DD-5 | One shared helper module, with storage passed in | Keep separate storage code in each component | One place for trimming, the length cap and blocked storage (private mode, FR-19 style "no crash"); the helpers can be tested without a browser (NFR-08) |
+| **Web client** (Yunus Emre Biçer) | Only the intent router; the screens were wireframes | Next.js client: dashboard with three cards, mock-SSO login, streaming chat screen | #15, #16, #18, #19, #20, #32, #33, #48 |
+| **API gateway** (Ahmet Sefa Efendioğlu) | JWT check and in-memory rate limiter; `POST /api/v1/query` only echoed the security context | Real proxies to the MCP server and the agent stream, Redis rate limiter with in-memory fallback, common error format | #22 |
+| **MCP server and agent** (Murat Can Işık) | Four tools with sample handlers; `AgentOrchestrator` threw `NOT_IMPLEMENTED` | Tools use the connector runtime; agent with Gemini, PII scrubber, outbound log and SSE stream | #26, #28, #29, #34, #35, #36, #39, #40 |
+| **Connectors** (Arda Çelik) | Mock connectors, circuit breaker and cache classes; the runtime used the in-memory cache | Redis cache selected by `REDIS_URL`, fixed test clock, execution log, contract metadata | #30, #31 |
+| **Deployment** (Ahmet Sefa Efendioğlu; all for their images) | No `compose.yaml` | Four services on three Docker networks | #18, #22, #28, #44 |
 
-### 4.3 How were quality factors, metrics, requirements and test cases affected?
-
-**Requirements.** No requirement text, ID or priority changed.
-
-| Requirement | Effect |
-| :--- | :--- |
-| FR-18 | The card-click acceptance criterion is now met for the three implemented cards. Card D (connector health) is still not implemented (RV-02) |
-| FR-16 | Router unchanged. The card questions are checked against it (all go to `LLM_AGENT`) |
-| FR-19 | Blocked or missing storage does not raise an error; the student can type the question |
-| NFR-05 | No new data leaves the browser; the question is not put in a URL and is sent only when the student presses "Gönder" |
-| NFR-06 | The change is a usability improvement, but **SUS is still not measured** (RV-05); no usability gain is claimed |
-| NFR-07 | Checked at 375 px: no horizontal scroll; the link is reachable by keyboard and has an accessible name |
-| NFR-01, NFR-02 | No effect: the link makes no gateway or tool request |
-
-**Quality factors and metrics** (QA Plan v1.9 §2):
-
-| Quality factor | Metric | Effect |
+| Measure | PA2 | PA3 |
 | :--- | :--- | :--- |
-| Usability — operability | Navigational click distance | From a card to the chat with a prepared question: **1 click** for a logged-in student (observed in the browser, fixture mode) |
-| Usability | SUS score ≥ 70 | Not measured (unchanged) |
-| Usability — responsive layout | Horizontal overflow at 375 px | **0 px** with the new link (observed) |
-| Maintainability / testability | Automated tests | +12 unit tests; full suite 385 passed, 8 skipped (real-Redis tests) |
+| Automated tests passed | 146 (PR #13) | 373, plus 8 real-Redis tests skipped offline |
+| QA Plan test cases passed (`TC-01` – `TC-08`) | 5 of 8 | 8 of 8 |
+| Acceptance tests | Not defined | `AT-01` – `AT-04`: 4 of 4 PASS |
 
-**Test cases.**
+## 2. Architecture Update
 
-- **New unit tests** (`apps/web/tests/cardQuestions.test.ts`, 12): one question per card; each is routed to the agent; each fits the chat limit; save and take once; a later question replaces an earlier one; trimming and empty questions; the length cap; missing or blocked storage.
-- **Regression:** the full suite passes (385 passed, 8 skipped); `tsc --noEmit -p apps/web` is clean; `next build` passes.
-- **Manual check in the browser** (fixture mode, 1 December): guest clicks the shuttle card link → login prompt → logs in with the demo persona → the question is in the chat input and 0 messages are sent; a logged-in student clicks the library card link → the question is in the chat input; the query box still hands over a compound question as before; no console errors.
-- **Acceptance tests:** AT-01 – AT-04 and their results are **unchanged**; the card-click criterion was never part of the acceptance criteria (AT §7). No new acceptance test ID was added.
-- **Not done:** the change was not run against the full Docker Compose stack with the real gateway. It does not call the gateway, so the fixture run exercises the same code; the demo rehearsal on 4 December runs it on the stack.
+**The architectural style did not change.** The layered, service-based structure of PA2 (web → gateway → MCP server → connectors) was kept; PA3 connected the parts and added the missing ones. The current views are in [SAD §4](SAD.md#4-architecture-views).
 
-### 4.4 Were new design patterns added, or existing ones changed?
-
-**No new design pattern was added and no existing pattern changed.** The web client's Strategy pattern (interchangeable transport, `_sections/dec5-yunus-uml.md` §3.1) is not touched, since the change makes no request. The change moves the existing sessionStorage hand-over into one module that both writers and the reader use; this is a small refactoring, not a pattern, and the report does not name it as one.
-
-### 4.5 How was traceability kept across the affected documents?
-
-See Section 5: every artifact names the finding (`RV-01`), the task (`D-06`) and the requirement (FR-18), and the pull request and commits are linked.
-
-## 5. Traceability of the Delta Change
-
-| Link | From | To |
+| Change | PA2 design | PA3 architecture |
 | :--- | :--- | :--- |
-| Finding → requirement | `RV-01` (`D-05` §2) | FR-18 acceptance criterion (Requirements Document) |
-| Finding → selection | `RV-01` | `D-05` §4–§5: selected, owner Yunus Emre Biçer |
-| Task → plan | `D-06` | Project Plan §13.4, Sprint 4 row "Delta improvement" |
-| Requirement → code | FR-18 | PR #80, commit `ba2cba9`: `lib/chat/cardQuestions.ts`, `lib/chat/pendingMessage.ts`, `components/cards/*` |
-| Requirement → test | FR-18, FR-16 | `apps/web/tests/cardQuestions.test.ts` |
-| Code → design | PR #80, commit `7029009` | `_sections/dec5-yunus-uml.md` v1.2, component diagram |
-| Requirement → acceptance status | FR-18 | Acceptance Tests §7, row "clicking a card fills the chat input" (status update, 1 December) |
-| Change → this report | PR #80 | Sections 3–4 |
+| Service connections | Web → gateway and gateway → MCP were planned | Both work over HTTP; formats fixed in [API Contract v1.1](assignment3/contracts/API_CONTRACT.md) (PR #23) |
+| Conversational path | Agent contract only | Web → gateway → `POST /internal/agent/stream` → agent → `ToolDispatcher` and Gemini, streamed back as SSE |
+| Shared state | In process memory | Redis holds the connector cache and the rate-limit counters |
+| Network boundaries | Not defined in code | `edge`, `internal` and `egress` networks. Only the MCP server reaches the internet; the web container cannot reach the MCP server or Redis |
+| Persistence | PostgreSQL planned for FR-20 | Not implemented; reported as open |
 
-**Follow-ups in the documents of other members.** After PR #80, four documents still described the card click as not implemented or only selected. Their owners updated them on 1 December:
+## 3. Findings and Fixes during PA3
 
-| Document | Place | Owner | Update |
+These defects and findings were found after PA2 and fixed before the PA3 submission. Details and severities are in the [bug table of the Test Results Report](assignment3/Test_Results_Report.md#33-identified-and-resolved-bugs-d-04). `BUG-01` is not listed because it was fixed before the PA2 submission.
+
+| ID | Found by | Finding | Change (owner) | Verification |
+| :--- | :--- | :--- | :--- | :--- |
+| `BUG-02` / RV-06 | Router measurement on unseen queries, 19 Nov | The intent router reached only 82.5 % on 40 unseen queries (FR-16 target: ≥ 90 %) | Suffix-tolerant keywords; personal timetable questions always go to the agent (PR #15, Yunus) | 40 of 40 on the held-out set; 20 of 20 on the validation set |
+| `BUG-06` | Live run with Gemini, 21 Nov | The agent could not finish an answer: thought signature not returned, no retry on overload, default model not available | Signature kept, bounded retries, new default model (PR #35, Murat) | Live agent run; later `AT-04` Run 2 |
+| `BUG-07` | MCP Inspector, 21 Nov | Every message on the SSE transport was answered with `404` | Sessions keyed by the SDK session ID (PR #36, Murat) | `sseTransport.test.ts`; Inspector lists 4 tools |
+| `BUG-08` | Review of the acceptance test document, 21 Nov | Agent tool calls were not logged, so `AC-04.5` could not be shown | One redacted log line per executed tool (PR #39, Murat) | Live run: 3 tool events, 3 log lines, 0 student IDs |
+| `BUG-04` | Compose run with Gemini, 22 Nov | The MCP server was only on the internal network and could not reach Gemini | Separate `egress` network for the MCP server only (PR #44, Sefa) | Compose egress smoke test; `AT-04` Run 2 |
+| `BUG-03` | Accessibility check, 22 Nov | The shuttle route selector announced keyboard controls that did not work | Labelled group of toggle buttons (PR #33, Yunus) | Browser check, `evidence/y10-responsive/` |
+| `BUG-05` | `AT-04` Run 1, 22 Nov | The chat showed raw Markdown characters | Safe rendering of light Markdown (PR #48, Yunus) | 7 new tests; `AT-04` Run 2 |
+| `BUG-09` | Check of `/health`, 22 Nov | `/health` reported an in-memory cache although Redis was in use | Reports the configured backend (PR #40, Murat) | Compose run: `"cache":"redis"` |
+
+`AT-04` Run 1 also failed `AC-04.6` because the test day and clock did not fit the question. This was an error in the test data, not in the code. It was corrected in PR #49, and the failed run stays recorded in the Test Results Report.
+
+## 4. Architecture and Design Decisions
+
+Decisions that were made or changed after PA2. ADR numbers refer to [SAD §5](SAD.md#5-design-decisions).
+
+| Topic | PA2 plan | PA3 decision | Reason |
 | :--- | :--- | :--- | :--- |
-| `docs/assignment3/traceability.md` | `HL_FR5` / FR-18 rows | Ahmet Sefa Efendioğlu | Version 0.7, PR #84 |
-| `docs/QA_Plan.md` | §1.2.1 limitation 3, §2 usability metric row, §2.4 observed value | Ahmet Sefa Efendioğlu | Version 1.9, PR #84 |
-| `docs/Project_Definition_Document.md` | F-2 rows (planned versus delivered, feature set) | Arda Çelik | Version 1.2, PR #83 |
-| `docs/Design_Document.md` | Implementation status row and dashboard design text | Murat Can Işık | Version 1.7, PR #82 |
+| LLM access (ADR-02) | Google Gen AI SDK, Gemini 1.5 / 2.0 | `LlmProvider` interface; `GeminiProvider` with plain `fetch`, default model `gemini-3.5-flash-lite` | No extra dependency; a fake provider makes offline tests possible |
+| Browser → gateway (ADR-03) | CORS listed as a gateway feature | Same-origin rewrite in Next.js instead of CORS | The browser talks to one origin only |
+| Session token (ADR-04) | Not decided | Student token in `sessionStorage` | Limited to one browser tab |
+| SSE connection drop (FR-19) | Automatic retry with backoff (1 s, 2 s, 4 s) | No automatic reconnect; the user presses "Tekrar dene" (try again) | API Contract v1.1 §3.3: a silent retry could run the same tools twice |
+| Shared cache (ADR-06) | Redis chosen, not connected | Redis used whenever `REDIS_URL` is set; in-memory cache for tests and offline work | Same interface, no change in the callers |
+| Gateway plugins | `@fastify/jwt`, `@fastify/rate-limit`, `@fastify/http-proxy` | Own JWT check, rate limiter and proxy code | The PA2 modules were kept and extended |
+| Outbound access | Not decided | Separate `egress` network for the MCP server | Gemini is reachable without opening Redis or the web container |
+| Dashboard (FR-18) | Four cards; a card click fills the chat input | Three cards; the connector health card and the card click were left out | No API endpoint for the health card; not needed by `AT-01` – `AT-04`; both recorded as gaps |
 
-## 6. Documentation Closure as Review Findings
+## 5. Effect on Requirements, Quality Metrics, Test Cases and Design Patterns
 
-The 30 November audit compared the repository with the instructor's Piazza announcements and marked each item ✅, ⚠️ or ❌. The table lists the ❌ and ⚠️ rows that were addressed and the change made for each. Status is as of **1 December 2026**: all listed pull requests are merged into `dev`.
+### 5.1 Requirements
 
-| Audit row (30 Nov) | Was | Change | Pull request | Status |
-| :--- | :---: | :--- | :--- | :--- |
-| High-level → detailed requirement mapping (HL_FR → DT_FR) | ❌ | Requirements v1.1 §4.1: `HL_FR1` – `HL_FR5`, `HL_NFR1` – `HL_NFR5`; traceability v0.6 uses them | #71, #75 | Merged |
-| Requirement and design constraints | ❌ | RC-01 – RC-16, DC-01 – DC-12, technical, operational and legal constraints (Arda Çelik) → Requirements v1.2 §8 | #76, #77 | Merged |
-| Architectural style and its rationale | ❌ | SAD §3: layered, service-based (hybrid), with rejected alternatives and trade-offs | #79 | Merged |
-| Separate SAD and SDD | ⚠️ | New `SAD.md`; the Design Document becomes the Software Design Description (v1.6) | #79, #78 | Merged |
-| Quality attribute ↔ architectural decision ↔ risk | ❌ | SAD §6; QA Plan v1.8 metric ↔ NFR ↔ risk mapping | #79, #66 | Merged |
-| Component diagram, class diagram | ❌ | One UML file per module (web #65/#67, gateway #66, MCP server #73, connectors #76), integrated in SDD §2.5 | #65, #66, #67, #73, #76, #78 | Merged |
-| Design patterns with class and sequence diagrams (demo item) | — | At least one pattern per module (`D-01`), integrated in SDD §2.6 | as above | Merged |
-| AI model comparison | ❌ | SAD §7, qualitative (no cross-model benchmark was run); FR-13 agent benchmark with the real Gemini provider, 9/10 | #79, #74 | Merged |
-| Future technology trends | ❌ | Seven directions mapped to extension points (web handoff) → SAD §8 | #65, #79 | Merged |
-| Technical Analysis Report | ⚠️ | `Technical_Analysis_Report.md`: Redis vs. Map (with a new measurement), Fastify vs. Express | #76 | Merged |
-| Quality metrics with formula, target and standard | ⚠️ | QA Plan v1.8: applicable standards, test-case column (`D-03`), observed values with "not measured" where true | #66 | Merged |
-| Validation approach | ⚠️ | QA Plan v1.8 §1.2.1, domain-specific validation and its limits | #66 | Merged |
-| Version and date on the first page | ⚠️ | Requirements v1.1, Project Plan v1.2, Project Definition v1.1 | #71, #68, #76 | Merged |
-| Change Record in the Project Plan | ⚠️ | Change Record and section-level Contribution Table added | #65 | Merged |
-| Gantt chart (owners, dependencies, deviations) | ⚠️ | Project Plan §12: work packages, milestones, Gantt chart, deviations D1 – D9 | #65 | Merged |
-| Sprint plan with planned versus actual | ❌ | Project Plan §13: Sprints 1 – 4; Sprint 4 updated with the demo tasks | #65, #68 | Merged |
-| UML deployment diagram (demo item) | — | Deployment Plan: four containers, three networks, ports, Gemini (`D-02`) | #66 | Merged |
-| Identified and resolved bugs table (demo item) | — | Test Results Report: bug table with rows from all members (`D-04`) | #69, #72, #75 | Merged |
+No requirement ID, text, priority or acceptance criterion changed between PA2 and PA3; only links in the table of contents were corrected. What changed is the **implementation status**:
+
+| Requirements | PA2 | PA3 |
+| :--- | :--- | :--- |
+| FR-13, FR-14, FR-17 (agent, PII scrubbing, chat stream) | Contract or design only | Implemented |
+| FR-15, FR-19 (login, client error states) | Design only in the web client | Implemented; SSE reconnect is manual (Section 4) |
+| FR-18 (dashboard) | Wireframe | Implemented except the connector health card and the card click |
+| FR-08 – FR-11 (rate limit, cache, stale fallback, circuit breaker) | Implemented in process memory | Rate limit and cache also on Redis |
+| NFR-09 (Docker Compose) | Planned | Implemented |
+| FR-20, NFR-04, NFR-06 | Planned | FR-20 not implemented; NFR-04 and the NFR-06 usability study not evaluated |
+
+### 5.2 Quality factors and metrics
+
+| Quality factor | Metric and target | PA2 | PA3 |
+| :--- | :--- | :--- | :--- |
+| Performance (NFR-01) | Cached p95 < 250 ms | Not measured | **44.41 ms** (burst of 500 requests, not a 5-minute run) |
+| Performance (NFR-02) | Cache hit ratio ≥ 90 % | Not measured | **99.4 %** (same burst) |
+| Reliability (NFR-03, FR-10) | Stale data is served when a source fails | Connector tests only | Also shown on the four-service stack (`AT-03`, step 7) |
+| Security (NFR-05, FR-14) | No student data or token in outbound prompts | No agent yet | **0 leaks** in `AT-04` |
+| Functional correctness (FR-16) | Router ≥ 90 % on unseen queries | Only the original 40-query benchmark | **100 %** on the held-out set after the fix; optimistic, because the rules were adjusted to these queries |
+| Usability (NFR-06, NFR-07) | SUS ≥ 70; no overflow at 375 px | Not measured | 375 px passed; **SUS not measured** |
+
+Source: [Test Results Report](assignment3/Test_Results_Report.md) §1 and §2.4, and `evidence/fr16-router/`.
+
+### 5.3 Test cases
+
+- **QA Plan test cases:** `TC-04` (identity), `TC-06` (stale fallback and circuit breaker) and `TC-08` (agent and PII) changed from "Planned / Not Run" to "Pass". `TC-06` was corrected: a hanging source may take up to 850 ms until the fallback, because the upstream timeout is 800 ms.
+- **New acceptance tests:** `AT-01` – `AT-04` with measurable criteria, one per use case (PR #17, frozen in PR #51).
+- **Automated tests:** 146 → 373. New suites cover the web client, the gateway proxies, the agent, the PII scrubber, the SSE transport and the Redis runtime.
+
+### 5.4 Design patterns
+
+Class and sequence diagrams are in [Design Document §2.6](Design_Document.md#26-design-patterns).
+
+| Pattern | PA2 | PA3 |
+| :--- | :--- | :--- |
+| Strategy — LLM provider (`LlmProvider`) | — | **New** |
+| Strategy — web transports (gateway or fixtures) | — | **New** |
+| Composite — agent outbound log | — | **New** |
+| API Gateway / Proxy | Token check only | **Extended** with the two downstream proxies |
+| Strategy — rate-limiter storage (`RateLimiterStore`) | In-memory store only | **Extended** with `RedisRateLimiterStore` |
+| Strategy — cache backend (`CacheStore`) | Both classes existed; only the in-memory one was used | **Extended**: backend chosen from the environment |
+| Registry + Dispatcher, Circuit Breaker, Cache-Aside, Decorator (test support) | Present | Kept |
+
+## 6. Traceability of the Delta
+
+Every change can be followed from the requirement to the result:
+
+| Step | Where |
+| :--- | :--- |
+| Requirement → design component → code | [`traceability.md`](assignment3/traceability.md), Matrix A |
+| Requirement → test case, test suite, acceptance test | [`traceability.md`](assignment3/traceability.md), Matrix B |
+| Finding → fix → verification | Section 3 and the [bug table](assignment3/Test_Results_Report.md#33-identified-and-resolved-bugs-d-04), with pull request numbers |
+| Design change → document version | [Design Document change record](Design_Document.md#change-record), Versions 1.1 – 1.5 |
+| Test result → evidence | [`assignment3/evidence/`](assignment3/evidence/) |
+
+**Example (FR-16):** FR-16 → `apps/web/src/router/routeStudentQuery.ts` → finding `BUG-02` / RV-06 → PR #15 → `routeStudentQuery.heldout.test.ts` and `evidence/fr16-router/` → `TC-05` and `AT-01` – `AT-04`.
+
+The complete code difference can be shown with `git diff 0ab3cc3 pa3-final -- apps packages compose.yaml`.
+
+## 7. Documentation Closure after PA3
+
+*This section is not part of the PA2 → PA3 delta. It lists the documentation work for the instructor's 5 December items.*
+
+The 30 November audit compared the repository with the instructor's Piazza announcements and marked each item ✅, ⚠️ or ❌. The table lists the ❌ and ⚠️ rows that were addressed. All listed pull requests are merged into `dev` (status of 1 December 2026).
+
+| Audit row (30 Nov) | Was | Change | Pull request |
+| :--- | :---: | :--- | :--- |
+| High-level → detailed requirement mapping (HL_FR → DT_FR) | ❌ | Requirements v1.1 §4.1: `HL_FR1` – `HL_FR5`, `HL_NFR1` – `HL_NFR5`; traceability v0.6 uses them | #71, #75 |
+| Requirement and design constraints | ❌ | RC-01 – RC-16, DC-01 – DC-12, technical, operational and legal constraints (Arda Çelik) → Requirements v1.2 §8 | #76, #77 |
+| Architectural style and its rationale | ❌ | SAD §3: layered, service-based (hybrid), with rejected alternatives and trade-offs | #79 |
+| Separate SAD and SDD | ⚠️ | New `SAD.md`; the Design Document becomes the Software Design Description (v1.6) | #79, #78 |
+| Quality attribute ↔ architectural decision ↔ risk | ❌ | SAD §6; QA Plan v1.8 metric ↔ NFR ↔ risk mapping | #79, #66 |
+| Component diagram, class diagram | ❌ | One UML file per module (web #65/#67, gateway #66, MCP server #73, connectors #76), integrated in SDD §2.5 | #65, #66, #67, #73, #76, #78 |
+| Design patterns with class and sequence diagrams (demo item) | — | At least one pattern per module (`D-01`), integrated in SDD §2.6 | as above |
+| AI model comparison | ❌ | SAD §7, qualitative (no cross-model benchmark was run); FR-13 agent benchmark with the real Gemini provider, 9/10 | #79, #74 |
+| Future technology trends | ❌ | Seven directions mapped to extension points (web handoff) → SAD §8 | #65, #79 |
+| Technical Analysis Report | ⚠️ | `Technical_Analysis_Report.md`: Redis vs. Map (with a new measurement), Fastify vs. Express | #76 |
+| Quality metrics with formula, target and standard | ⚠️ | QA Plan v1.8: applicable standards, test-case column (`D-03`), observed values with "not measured" where true | #66 |
+| Validation approach | ⚠️ | QA Plan v1.8 §1.2.1, domain-specific validation and its limits | #66 |
+| Version and date on the first page | ⚠️ | Requirements v1.1, Project Plan v1.2, Project Definition v1.1 | #71, #68, #76 |
+| Change Record in the Project Plan | ⚠️ | Change Record and section-level Contribution Table added | #65 |
+| Gantt chart (owners, dependencies, deviations) | ⚠️ | Project Plan §12: work packages, milestones, Gantt chart, deviations D1 – D9 | #65 |
+| Sprint plan with planned versus actual | ❌ | Project Plan §13: Sprints 1 – 4; Sprint 4 updated with the demo tasks | #65, #68 |
+| UML deployment diagram (demo item) | — | Deployment Plan: four containers, three networks, ports, Gemini (`D-02`) | #66 |
+| Identified and resolved bugs table (demo item) | — | Test Results Report: bug table with rows from all members (`D-04`) | #69, #72, #75 |
 
 Three ⚠️ rows of the audit were **not checked for this report**: a single feature-set section in the main documents, one combined references list, and wider use of appendices.
 
-## 7. Findings Not Addressed and Next Steps
+## 8. Changes Not in the Delta and Open Findings
 
-These findings were not selected for the 5 December submission (`D-05` §4) and stay open. They are reported, not hidden:
+**Reverted change.** On 1 December a link from each dashboard card to the chat input was added on `dev` (PR #80, finding RV-01). Changes after PA3 are not accepted, so it was **reverted on 3 December**. It was never on `main` and is not part of the submitted system or the demo. The application code (`apps/`, `packages/*/src`, `compose.yaml`) is identical to `pa3-final`.
 
-| ID | Finding | Why not now | Next step |
-| :--- | :--- | :--- | :--- |
-| RV-02 | FR-18 connector health card D missing | 6.5 person-hours; contract change in three tiers | After the demo |
-| RV-03 | Standard MCP clients reject `tools/call` (content type `json`) | Touches the gateway adapter used by every demo query | After the demo |
-| RV-04 | FR-20 PostgreSQL audit log not implemented | *Should* priority; 11 person-hours | Future work |
-| RV-05 | NFR-06 SUS session not conducted | Needs five outside students before 4 December | Reported as "not measured" |
-| RV-07 | Web uses the browser clock under `CONNECTOR_FIXED_NOW` | Cosmetic; workaround exists | Future work |
-| RV-11 | Concurrent cache misses for one key are not combined | Hit ratio already 99.4 %; core resilience path | Future work |
-| RV-12 | NFR-01 / NFR-02 measured with a burst, not 5- and 30-minute runs | Host time before the recording | Result stays labelled as a burst |
-| RV-13 | Unkeyed hash of the student ID in cache keys | Changes cache keys used in acceptance evidence | After the demo |
-| RV-15 | Known vulnerabilities in production dependencies (Fastify 4, zod 3) | Breaking upgrade just before the freeze; local demo with no public endpoint | **First item after the demo** |
+**Measurements after PA3.** Two measurements were made after PA3 without changing product code: the connector benchmark (30 November, script `packages/connectors/scripts/connector-benchmark.mjs`) and the FR-13 agent benchmark (1 December). They are dated in their evidence files and are not used as PA3 results in this report.
+
+**Open findings.** Effort and cost estimates are in `D-05` §4.
+
+| ID | Finding | Next step |
+| :--- | :--- | :--- |
+| RV-01 | FR-18: clicking a dashboard card does not fill the chat input | Future work |
+| RV-02 | FR-18: connector health card missing | After the demo; needs a contract change in three tiers |
+| RV-03 | Standard MCP clients reject `tools/call` (content type `json`) | After the demo |
+| RV-04 | FR-20: PostgreSQL audit log not implemented | Future work |
+| RV-05 | NFR-06: SUS session not conducted | Reported as "not measured" |
+| RV-07 | The web client uses the browser clock when the test clock is fixed | Future work; a workaround exists |
+| RV-11 | Concurrent cache misses for one key are not combined | Future work |
+| RV-12 | NFR-01 / NFR-02 measured with a burst, not 5- and 30-minute runs | Result stays labelled as a burst |
+| RV-13 | Unkeyed hash of the student ID in cache keys | After the demo |
+| RV-15 | Known vulnerabilities in production dependencies (Fastify 4, zod 3) | **First item after the demo** |

@@ -5,7 +5,6 @@ import type { GatewayClient } from '@/lib/gateway';
 import { allergenLabel, campusToday, formatMenuDate, turkishPart } from '@/lib/format';
 import { useToolQuery } from '@/lib/useToolQuery';
 import { DataCard } from '../DataCard';
-import { CARD_CHAT_QUESTIONS } from '@/lib/chat/cardQuestions';
 import { CardFooter, CardSkeleton, MetaBadges, QueryError, StaleNotice } from './CardParts';
 import styles from './cards.module.css';
 
@@ -93,7 +92,7 @@ export function MenuCard({ client, highlighted }: { client: GatewayClient; highl
         )}
       </div>
 
-      <CardFooter meta={meta} loading={loading} onRefresh={refresh} askQuestion={CARD_CHAT_QUESTIONS.CAFETERIA} />
+      <CardFooter meta={meta} loading={loading} onRefresh={refresh} />
     </DataCard>
   );
 }

@@ -90,26 +90,6 @@
   cursor: pointer;
 }
 
-.actions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-}
-
-.askLink {
-  padding: 4px 8px;
-  font-weight: 600;
-  color: var(--color-accent);
-  text-decoration: none;
-  border-radius: var(--radius-sm);
-}
-
-.askLink:hover {
-  text-decoration: underline;
-}
-
 .linkButton:disabled {
   color: var(--color-text-muted);
   cursor: default;

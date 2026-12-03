@@ -26,6 +26,7 @@ The Version 1.0 text is preserved in Git (tag `pa3-final`). Earlier drafts are l
 | **1.1** | 1 Dec 2026 | Header, Change Record, Contribution Table, Table of Contents, 4.1 (new), FR-19 (note), 8 | Added the requirement hierarchy: five high-level functional and five high-level non-functional requirements mapped to the existing detailed requirements. No FR or NFR ID, text, priority or acceptance criterion was changed. A revision note under FR-19 records that automatic SSE reconnection was replaced in PA3 by an explicit retry. | Murat Can Işık |
 | **1.2** | 1 Dec 2026 | Header, Change Record, Contribution Table, Table of Contents, 8 (new), 9 (renumbered from 8) | Added Section 8, Constraints: requirement, design, technical, operational and legal constraints with rationale and affected FR/NFR. No FR or NFR ID, text, priority or acceptance criterion was changed. | Arda Çelik (content), Murat Can Işık (integration) |
 | **1.3** | 1 Dec 2026 | Header, 8.1 (RC-01), 9 | Test Results Report version in the RC-01 status column updated from v1.2 to v1.5 (same section and measured value). No requirement or constraint changed. | Murat Can Işık |
+| **1.3 (editorial)** | 3 Dec 2026 | 8.1 (RC-01) | Test Results Report reference updated to v1.6 (same section and measured value). No requirement or constraint changed. | Murat Can Işık |
 
 ---
 
@@ -564,7 +565,7 @@ The "How it is met", "Consequence" and "Handling" columns record the state on `d
 
 | ID | Constraint | Rationale / source | Affected FR / NFR | How it is met (status on `dev` @ `5d1d47a`) |
 | :--- | :--- | :--- | :--- | :--- |
-| **RC-01** | Cached tool calls must answer with **P95 < 250 ms** (20 concurrent users) | Dashboard must feel instant; LLM latency is tracked separately | NFR-01 (1, 3), FR-09, FR-18 | Redis cache in front of every connector. End-to-end burst on the 4-service stack: cached p95 **44.41 ms** (TRR v1.5 §2.4). The 5-minute soak is not run |
+| **RC-01** | Cached tool calls must answer with **P95 < 250 ms** (20 concurrent users) | Dashboard must feel instant; LLM latency is tracked separately | NFR-01 (1, 3), FR-09, FR-18 | Redis cache in front of every connector. End-to-end burst on the 4-service stack: cached p95 **44.41 ms** (TRR v1.6 §2.4). The 5-minute soak is not run |
 | **RC-02** | An upstream campus call must be **cut off after 800 ms** | A slow source must not block the answer | NFR-01 (2), FR-10 | `UPSTREAM_TIMEOUT_MS` (default 800) in `ResilientConnectorExecutor`; measured ≈ 800 ms (TC-06) |
 | **RC-03** | Shared cache **hit ratio ≥ 90 %** under dashboard load | Fewer upstream calls, lower latency, lower load on campus systems | NFR-02, FR-09 | Measured **99.4 %** end to end (TRR §2.4) and 98.7 % at the connector tier (`evidence/connectors/connector-tier-real-redis.txt`) |
 | **RC-04** | A failing source must **not slow other tools by more than 10 %** (p95) | One campus service outage must not take the whole dashboard down | NFR-03, FR-11 | One `CircuitBreaker` per connector. Connector-tier D_cascade **1.4 %** (`evidence/connectors/connector-benchmark.txt`, B-3); end-to-end D_cascade not measured |

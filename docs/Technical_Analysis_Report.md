@@ -10,7 +10,7 @@
 | **Reviewer of §4 (Fastify vs. Express)** | Ahmet Sefa Efendioğlu (241101066), author of that prototype |
 | **Version / Date** | **1.1, 1 December 2026** (5 December closure, Sprint 4). Version 1.0: 30 November 2026, PR #76 |
 | **Code basis** | `dev` @ `5d1d47a` (30 Nov 2026) |
-| **Related documents** | Design Document v1.7 §4 (design decisions), SAD v1.1 (Design Decisions section refers to this report), Requirements v1.3 (Constraints section, FR/NFR), QA Plan v1.9 §2, Test Results Report v1.5 §2.4, `docs/_sections/dec5-arda-constraints.md` |
+| **Related documents** | Design Document v1.8 §4 (design decisions), SAD v1.2 (Design Decisions section refers to this report), Requirements v1.3 (Constraints section, FR/NFR), QA Plan v1.10 §2, Test Results Report v1.6 §2.4, `docs/_sections/dec5-arda-constraints.md` |
 
 ## Change Record
 
@@ -18,6 +18,7 @@
 | --- | --- | --- | --- | --- |
 | 1.0 | 30.11.2026 | All | First version: the two prototype comparisons (`comparisons/Redis-vs-memory`, `comparisons/Fastify-vs-Express`) collected in one report with code paths and commits, method, measured results and decisions; new connector-tier benchmark (Redis vs. Map latency, real-Redis sharing, NFR-03 isolation) | Arda Çelik |
 | 1.1 | 01.12.2026 | Header, §4.5, §7 | References updated to the current document versions (Requirements v1.3, Design Document v1.7, SAD v1.1, QA Plan v1.9, Test Results Report v1.5); RV-08 marked as closed (Fastify README aligned in PR #84) | Arda Çelik |
+| 1.1 (editorial) | 03.12.2026 | Header, §3.5, §4.5, §7 | References updated to the current document versions (Design Document v1.8, SAD v1.2, QA Plan v1.10, Test Results Report v1.6); content unchanged | Murat Can Işık |
 
 ## Contribution Table
 
@@ -137,7 +138,7 @@ A Redis Cluster was not considered (removed from scope in Project Definition §1
 | R6 | Tool handler as `CACHE_HIT`, p95 / p99 | Map **0.005 / 0.013 ms**; Redis **0.096 / 0.131 ms** | B-1b, 5,000 samples |
 | R7 | Extra cost of Redis at p95 on the handler path | **+0.090 ms** = 0.04 % of the 250 ms NFR-01 budget | B-1 |
 | R8 | Hit ratio, dashboard pattern simulated at the connector tier | **98.7 %** (3,554 / 3,600), handler p95 0.16 ms | Linux dev env, real Redis, 20 Nov — `evidence/connectors/connector-tier-real-redis.txt` A-09 |
-| R9 | Hit ratio and cached latency end to end (gateway → MCP → Redis), 500-request burst | **99.4 %** (497 hits, 3 live); cached **p95 44.41 ms** | Compose stack, 22 Nov — `evidence/deployment/nfr-e2e-latency-cache-benchmark.txt` (TRR v1.5 §2.4) |
+| R9 | Hit ratio and cached latency end to end (gateway → MCP → Redis), 500-request burst | **99.4 %** (497 hits, 3 live); cached **p95 44.41 ms** | Compose stack, 22 Nov — `evidence/deployment/nfr-e2e-latency-cache-benchmark.txt` (TRR v1.6 §2.4) |
 | R10 | Healthy tools' p95 with a hanging cafeteria upstream (D_cascade) | baseline 1.085 ms, fault 1.101 ms → **1.4 %** (target ≤ 10 %); round-to-round spread larger than the difference | B-3, 3 rounds × 10 s, 20 + 5 callers |
 
 **Qualitative results** (unchanged from the Assignment 2 comparison)
@@ -232,7 +233,7 @@ cannot be run or benchmarked. The comparison is therefore about structure and te
 | # | Result | Value | Source |
 | --- | --- | --- | --- |
 | G1 | Published framework throughput | Fastify **77,193 req/s**, Express **14,200 req/s** (autocannon `-c 100 -d 40 -p 10`, "hello world") | **Published**: Fastify benchmark table, as cited in Design Document §4.2. Not reproduced by the team; measured with Fastify 5, not with our 4.x version |
-| G2 | End-to-end cached latency through the Fastify gateway (gateway → MCP → Redis), 20 users × 25 requests | **p95 44.41 ms**, 574.8 req/s, 0 errors | **Measured**, Compose stack, 22 Nov (TRR v1.5 §2.4). Includes MCP and Redis; it shows that the framework leaves the NFR-01 budget mostly unused, not how Express would perform |
+| G2 | End-to-end cached latency through the Fastify gateway (gateway → MCP → Redis), 20 users × 25 requests | **p95 44.41 ms**, 574.8 req/s, 0 errors | **Measured**, Compose stack, 22 Nov (TRR v1.6 §2.4). Includes MCP and Redis; it shows that the framework leaves the NFR-01 budget mostly unused, not how Express would perform |
 | G3 | Gateway tests run with `app.inject()` (no ports) | **25 tests in 5 files passed**, whole run 1.95 s; each TC-07 case 2–23 ms | **Measured**, Linux dev env, `npx vitest run apps/api-gateway`, 30 Nov |
 | G4 | Schema validation, hook lifecycle, async error handling, typed requests | Fastify: built in; Express 4: extra middleware, `try / next(err)` wrappers, untyped request mutation | **Qualitative** (`comparisons/Fastify-vs-Express/README.md` §2) |
 
@@ -282,8 +283,8 @@ model is less widely known than Express middleware, so the gateway code follows 
 ## 7. References
 
 1. `comparisons/Redis-vs-memory/README.md` (Arda Çelik, 15 Nov 2026) and `comparisons/Fastify-vs-Express/README.md` (Ahmet Sefa Efendioğlu, 15 Nov 2026).
-2. Design Document v1.7, §4 Design Decisions; SAD v1.1, Design Decisions.
-3. Test Results Report v1.5, §2.4; `docs/assignment3/evidence/deployment/nfr-e2e-latency-cache-benchmark.txt`.
+2. Design Document v1.8, §4 Design Decisions; SAD v1.2, Design Decisions.
+3. Test Results Report v1.6, §2.4; `docs/assignment3/evidence/deployment/nfr-e2e-latency-cache-benchmark.txt`.
 4. `docs/assignment3/evidence/connectors/connector-tier-real-redis.txt` (20 Nov 2026) and `connector-benchmark.txt` (30 Nov 2026).
 5. Requirements Document v1.3, FR-07 – FR-11, NFR-01 – NFR-05, NFR-08, Constraints section.
 6. Fastify benchmarks, as cited in Design Document §4.2: <https://cdn.jsdelivr.net/npm/fastify@5.12.5/README.md>.
