@@ -8,8 +8,8 @@
 | **Assignment** | Project Assignment 1 |
 | **Group** | Group-ASYM |
 | **Group members** | Arda Çelik (241101065), Murat Can Işık (241101013), Yunus Emre Biçer (241101009), Ahmet Sefa Efendioğlu (241101066) |
-| **Contributors to this document** | **Arda Çelik** (author, all content sections; Version 1.1 – 1.3 updates), **Ahmet Sefa Efendioğlu** (cross-review, table of contents, PDF conversion; 5 December compliance audit) |
-| **Version / Date** | **1.3, 1 December 2026** (5 December closure). Version 1.0 (final for Project Assignment 1, 1 November 2026) is kept in the Git history and as PDF in `docs/PA-1-01-11-2026/`; see the [Change Record](#change-record) |
+| **Contributors to this document** | **Arda Çelik** (author, all content sections; Version 1.1 – 1.3 updates), **Murat Can Işık** (Version 1.4 update), **Ahmet Sefa Efendioğlu** (cross-review, table of contents, PDF conversion; 5 December compliance audit) |
+| **Version / Date** | **1.4, 3 December 2026** (5 December closure). Version 1.0 (final for Project Assignment 1, 1 November 2026) is kept in the Git history and as PDF in `docs/PA-1-01-11-2026/`; see the [Change Record](#change-record) |
 | **Related documents** | Concept Notes (`docs/Concept Notes.pdf`), Requirements Document, Project Plan Document, Design Document, [Technical Analysis Report](Technical_Analysis_Report.md), constraints input [`docs/_sections/dec5-arda-constraints.md`](_sections/dec5-arda-constraints.md), data note [`docs/assignment3/piazza/arda-data-quality.md`](assignment3/piazza/arda-data-quality.md) |
 
 ## Change Record
@@ -20,8 +20,9 @@
 | 1.1 | 30.11.2026 | Header, Change Record, Contribution Table, TOC, 4.3, 4.4 (new), 4.5 (new), 11, 12, 13, 14 (new), Appendix A (new) | 5 December closure: access status of external sources updated; synthetic data source stated; feature set (included / excluded with rationale) added with details in Appendix A; constraint summary added; Section 11 extended with the changes made in Assignments 2 and 3; references and data sources listed; section-based Contribution Table; Concept Notes file name and Assignment 1 folder path (D-2) corrected | Arda Çelik |
 | 1.2 | 01.12.2026 | Header, 11.3, 11.4 (SC-1), 13, Appendix A.2 (F-2), Contribution Table | Card-to-chat action implemented in the Delta (PR #80, review finding RV-01): no longer listed as missing. SC-1 and F-2 stay partly met / partly included because the connector health card (and, for SC-1, FR-20) is still missing | Arda Çelik |
 | 1.3 | 01.12.2026 | Header, 11.3, 11.4, 13, 14 | References to other documents updated to their current versions (Requirements v1.3, Project Plan v1.3, Design Document v1.7, SAD v1.1, QA Plan v1.9, Test Results Report v1.5, Technical Analysis Report v1.1); content unchanged | Arda Çelik |
+| 1.4 | 03.12.2026 | Header, 11.3, 11.4 (SC-1), 13, 14, Appendix A.2 (F-2), Contribution Table | Card-to-chat action listed as missing again: PR #80 was reverted, because changes after Assignment 3 are not accepted. Document references updated | Murat Can Işık |
 
-**How to read Versions 1.1 – 1.3.** Sections 1–10 keep the 1 November 2026 baseline text so that the original definition
+**How to read Versions 1.1 – 1.4.** Sections 1–10 keep the 1 November 2026 baseline text so that the original definition
 stays visible. Everything that changed after that date is listed in [Section 11](#11-changes-since-the-concept-notes-and-since-version-10);
 Sections 4.4, 4.5, 14 and Appendix A are new.
 
@@ -36,7 +37,7 @@ Sections 4.4, 4.5, 14 and Appendix A are new.
 | 5–7 Target audience, key features, deliverables | Arda Çelik | Written for Version 1.0 |
 | 8–9 Budget and resources, risks | Arda Çelik (author); Yunus Emre Biçer (consistency with the Project Plan, v1.0) | Written for Version 1.0 |
 | 10 Success criteria | Arda Çelik | Written for Version 1.0; status in Section 11.4 (Version 1.1) |
-| 11 Changes since the Concept Notes and since Version 1.0 | Arda Çelik | 11.1 from Version 1.0; 11.2–11.4 new in Version 1.1; 11.3 and 11.4 (SC-1) updated in Version 1.2 |
+| 11 Changes since the Concept Notes and since Version 1.0 | Arda Çelik | 11.1 from Version 1.0; 11.2–11.4 new in Version 1.1; 11.3 and 11.4 (SC-1) updated in Version 1.2 and, by Murat Can Işık, in Version 1.4 |
 | 12–14 Task matrix, revision history, references | Arda Çelik; Ahmet Sefa Efendioğlu (guideline check, TOC, PDF in v1.0; compliance audit in v1.1) | Updated in Versions 1.1 – 1.3 |
 
 ## Table of Contents
@@ -298,27 +299,27 @@ The concept was refined after the TA's general feedback on project concepts (kee
 | --- | --- | --- |
 | Live connectors for confirmed sources; cafeteria scraper possible (Section 4.3) | No source confirmed; all connectors mock; `live` = explicit unavailable placeholder | Section 4.3 update; LG-02 |
 | PostgreSQL (Prisma) for telemetry and audit logs (Section 4.1, FR-20) | Not implemented; not in the Compose stack. Each connector call writes one JSON log line instead | Assignment 3 covered the four selected use cases (Project Plan deviations D4, D5) |
-| Four dashboard cards incl. service status; clicking a card fills the chat (F-2) | Three cards (menu, shuttle, library); the connector health card is not implemented. The card-to-chat action was added in the Delta on 1 Dec 2026 (PR #80): each card has an "Asistana sor" link that opens the assistant with a related question | Health card: team decision 19 Nov, recorded as a gap in Acceptance Tests §7. Card-to-chat: review finding RV-01, selected for the Delta (`docs/_sections/dec5-arda-review-prioritization.md`) |
+| Four dashboard cards incl. service status; clicking a card fills the chat (F-2) | Three cards (menu, shuttle, library); the connector health card and the card-to-chat action are not implemented. The dashboard query box offers example questions instead | Health card: team decision 19 Nov, recorded as a gap in Acceptance Tests §7. Card-to-chat: open review finding RV-01 (`docs/_sections/dec5-arda-review-prioritization.md`) |
 | TLS on the public endpoint (Section 4.2) | Local Compose deployment with 4 services and 3 isolated networks; no public endpoint; outbound Gemini call over TLS 1.3 | No public hosting (OP-05) |
 | Live demonstration (D-6) | Recorded demo video, 5 Dec 2026 | Course requirement (Project Plan deviation D6) |
 | Working software 25 Dec, tests 15 Jan, final documentation 15 Jan 2027 (D-4 – D-6) | Working software and acceptance tests (AT-01 – AT-04, 4/4 PASS) on 22 Nov; final documentation and video 5 Dec 2026 | Assignment 3 deadline and 5 December closure (Project Plan deviations D2, D3, D9) |
 | Load test with k6 or autocannon (Section 8) | 500-request burst with 20 concurrent users on the Compose stack; connector-tier benchmark | Time; results and limits in the Test Results Report §2.4 and the Technical Analysis Report |
-| Usability test with at least 5 students (SC-3) | Not conducted | Not possible in the time frame; reported as "not measured" (QA Plan v1.9) |
+| Usability test with at least 5 students (SC-3) | Not conducted | Not possible in the time frame; reported as "not measured" (QA Plan v1.10) |
 | Constraints only implicit (Sections 4.2–4.3) | Explicit constraint list with IDs (Section 4.5) | Instructor's Piazza announcements for the 5 December closure |
 
 ### 11.4 Status of the success criteria (30 November 2026)
 
-*SC-1 row updated on 1 December 2026 (Version 1.2) after the Delta change (PR #80); the other rows describe the state on 30 November 2026.*
+*SC-1 row updated on 3 December 2026 (Version 1.4) after PR #80 was reverted; the other rows describe the state on 30 November 2026.*
 
 | ID | Status | Evidence |
 | --- | --- | --- |
-| SC-1 | **Partly met** (updated 1 Dec 2026). The four selected use cases pass their acceptance tests; F-2 is incomplete (three of four cards; the connector health card is missing) and FR-20 is not implemented | Test Results Report v1.5 §1.2, Acceptance Tests §7, PR #80 |
-| SC-2 | **Met for a burst** (cached p95 44.41 ms, 20 concurrent users, 500 requests); the 5-minute run was not done | Test Results Report v1.5 §2.4 |
-| SC-3 | **Not measured** (no SUS session) | QA Plan v1.9 §1.2.1 |
+| SC-1 | **Partly met** (updated 3 Dec 2026). The four selected use cases pass their acceptance tests; F-2 is incomplete (three of four cards; the connector health card and the card-to-chat action are missing) and FR-20 is not implemented | Test Results Report v1.6 §1.2, Acceptance Tests §7 |
+| SC-2 | **Met for a burst** (cached p95 44.41 ms, 20 concurrent users, 500 requests); the 5-minute run was not done | Test Results Report v1.6 §2.4 |
+| SC-3 | **Not measured** (no SUS session) | QA Plan v1.10 §1.2.1 |
 | SC-4 | **Met at agent level: 9 / 10** with real Gemini (1 Dec, run by Murat Can Işık; the gateway and web client were not part of that run). End to end, the compound scenario AT-04 passed | `docs/assignment3/evidence/FR-13/README.md`, AT-04 |
 | SC-5 | **Met in the recorded runs**: 0 student IDs, tokens, keys or PII in the outbound prompts of AT-04 and the Gemini Compose trace | `evidence/AT-04/` |
 | SC-6 | **Partly verified**: the stack starts with `docker compose up` on the QA owner's machine; a fresh-install check by a member who did not write the setup is not recorded | Deployment Plan v1.5 §2.2 |
-| SC-7 | **Assignments on time; effort not verifiable** (hours were not logged) | Project Plan v1.3 §12.3, deviation D7 |
+| SC-7 | **Assignments on time; effort not verifiable** (hours were not logged) | Project Plan v1.4 §12.3, deviation D7 |
 
 ## 12. Document-Specific Task Matrix
 
@@ -352,6 +353,7 @@ The 2.5 hours of Arda Çelik and the 0.5 hours of Ahmet Sefa Efendioğlu are par
 | 1.1 | 30 Nov 2026 | Arda Çelik | 5 December closure update; details in the [Change Record](#change-record) |
 | 1.2 | 1 Dec 2026 | Arda Çelik | Card-to-chat action (PR #80) reflected in 11.3, 11.4 and Appendix A.2 |
 | 1.3 | 1 Dec 2026 | Arda Çelik | Document references updated to current versions |
+| 1.4 | 3 Dec 2026 | Murat Can Işık | Card-to-chat action not implemented (PR #80 reverted); document references updated |
 
 ---
 
@@ -368,10 +370,10 @@ The three document-specific task matrices report 3.0 person-hours per document (
 
 1. Group-ASYM, *Concept Notes*, October 2026 (`docs/Concept Notes.pdf`).
 2. Requirements Document (FR-01 – FR-20, NFR-01 – NFR-09) and its Constraints section (Version 1.3).
-3. Project Plan Document, Version 1.3 (timeline, Gantt chart, sprint plan, deviations D1 – D9, effort method).
-4. Design Document / SDD (Version 1.7) and the Software Architecture Document (`docs/SAD.md`, Version 1.1).
+3. Project Plan Document, Version 1.4 (timeline, Gantt chart, sprint plan, deviations D1 – D9, effort method).
+4. Design Document / SDD (Version 1.8) and the Software Architecture Document (`docs/SAD.md`, Version 1.2).
 5. API Contract v1.1 (`docs/assignment3/contracts/API_CONTRACT.md`).
-6. Acceptance Tests and Criteria v1.0, Test Results Report v1.5, Deployment Plan v1.5, QA Plan v1.9, traceability matrix v0.7, Delta Design and Implementation Report v1.1.
+6. Acceptance Tests and Criteria v1.0, Test Results Report v1.6, Deployment Plan v1.5, QA Plan v1.10, traceability matrix v0.8, Delta Design and Implementation Report v2.0.
 7. [Technical Analysis Report](Technical_Analysis_Report.md) v1.1 (Redis vs. `Map`, Fastify vs. Express).
 8. Data features, constraints and connector quality note (`docs/assignment3/piazza/arda-data-quality.md`) and constraints input (`docs/_sections/dec5-arda-constraints.md`).
 
@@ -410,7 +412,7 @@ Source: `docs/assignment3/piazza/arda-data-quality.md` §2 (v1.0, 21 Nov 2026).
 | ID | Feature (Section 6) | Status on 30 Nov 2026 | Included | Excluded or open, with rationale |
 | --- | --- | --- | --- | --- |
 | F-1 | Campus MCP Tool Server | Included, with gaps | four tools with JSON Schemas over stdio, HTTP with SSE and the JSON-RPC `POST /mcp` endpoint; `tools/list` works with MCP Inspector | `tools/call` through standard MCP clients fails because results use a `json` content block (TK-04), planned after the demo (RV-03); Streamable HTTP transport not implemented (FR-02 partial) |
-| F-2 | Campus at a Glance Dashboard | Partly included | menu, shuttle and library cards from the cache without LLM calls; refresh; stale banner; card-to-chat action ("Asistana sor" link fills the chat input with a related question; Delta, PR #80, 1 Dec 2026) | connector health card (needs a new endpoint in three tiers) |
+| F-2 | Campus at a Glance Dashboard | Partly included | menu, shuttle and library cards from the cache without LLM calls; refresh; stale banner | connector health card (needs a new endpoint in three tiers); card-to-chat action (RV-01) |
 | F-3 | Conversational Campus Assistant | Included | streamed answers (SSE), tool badges, real Gemini in AT-04 | — |
 | F-4 | Resilient Data Access | Included | per-tool TTL cache in Redis, stale-if-error with `isStale` and timestamp, circuit breaker per connector, 800 ms cutoff | — |
 | F-5 | Secure Identity Handling | Included | JWT verification and token termination at the gateway, verified identity header, PII scrubbing, per-identity rate limit | real university SSO (not available; mock issuer) |

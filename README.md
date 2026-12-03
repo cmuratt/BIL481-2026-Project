@@ -30,7 +30,7 @@
 - **[Software Architecture Document (SAD)](docs/SAD.md):** Architectural style and rationale, system views, design decisions, quality and risk mapping, AI model comparison (lead: Murat Can Işık).
 - **[Software Design Description](docs/Design_Document.md):** The Design Document, now with component and class diagrams and design patterns per module.
 - **[Technical Analysis Report](docs/Technical_Analysis_Report.md):** Redis vs. in-memory `Map` and Fastify vs. Express (lead: Arda Çelik).
-- **[Delta Design and Implementation Report](docs/Delta_Design_and_Implementation_Report.md):** The change made from the review findings (lead: Yunus Emre Biçer).
+- **[Delta Design and Implementation Report](docs/Delta_Design_and_Implementation_Report.md):** What changed between Assignment 2 and Assignment 3: architecture, decisions, fixes, metrics and tests (lead: Yunus Emre Biçer).
 - **Submitted PDF versions:** [`docs/PA1/`](docs/PA1/) (Assignment 1), [`docs/PA2/`](docs/PA2/) (Assignment 2), [`docs/PA3/`](docs/PA3/) (Assignment 3).
 
 ### Assignment 3 (Deployment, Acceptance Tests & Test Results) — due 29 Nov 2026, 23:59
@@ -73,7 +73,7 @@ The four scenarios `UC-01`–`UC-04` were accepted with `AT-01`–`AT-04` (**4 /
 
 ## Build & Test Instructions
 
-All TypeScript workspaces and the offline unit/integration test suites run without external network access (35 test files, 385 passed, 8 real-Redis tests skipped offline):
+All TypeScript workspaces and the offline unit/integration test suites run without external network access (34 test files, 373 passed, 8 real-Redis tests skipped offline):
 
 ```bash
 npm install

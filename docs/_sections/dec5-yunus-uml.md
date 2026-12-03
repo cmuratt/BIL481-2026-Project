@@ -7,7 +7,7 @@
 | **Associated Paths** | `apps/web/src/` (Next.js App Router client), `apps/web/next.config.ts` |
 | **Code basis** | `dev` @ `4aede2e` (identical web code to the Assignment 3 release on `main`, PR #61) |
 | **Related requirements** | FR-15 (login/session), FR-16 (intent router), FR-17 (SSE chat, tool badges), FR-18 (dashboard), FR-19 (client errors and timeouts), NFR-07 (responsive) |
-| **Version / Date** | 1.2, 1 December 2026 (1.0: component and class diagrams; 1.1: Section 3, design pattern `D-01`; 1.2: card-to-chat hand-over of the Delta change `D-06` in the component diagram) |
+| **Version / Date** | 1.3, 3 December 2026 (1.0: component and class diagrams; 1.1: Section 3, design pattern `D-01`; 1.2: card-to-chat hand-over in the component diagram; 1.3: that hand-over removed again, because PR #80 was reverted) |
 
 > **Integration note:** This file is Yunus's UML handoff to the SDD owner (Murat). Section 1 belongs to the SDD component view of the presentation tier; Section 2 to its class view; Section 3 to its "Design Patterns" section. All names come from the code; nothing here is planned-only. The web client is written mostly as **functional TypeScript modules and React function components**, not classes. In the class diagrams a module, hook or component is drawn as a class with a stereotype (`<<module>>`, `<<hook>>`, `<<component>>`); `SseParser` is the only real class.
 
@@ -45,7 +45,7 @@ flowchart TB
             gw["lib/gateway<br/>GatewayClient"]
             hook["lib/useToolQuery"]
             auth["lib/auth<br/>AuthClient, sessionStore"]
-            chat["lib/chat<br/>ChatStreamClient, SseParser,<br/>pendingMessage, cardQuestions"]
+            chat["lib/chat<br/>ChatStreamClient, SseParser"]
             fixtures["Fixture transports<br/>(NEXT_PUBLIC_WEB_DATA_SOURCE=fixtures)"]
         end
         rewrite[["next.config.ts rewrite<br/>/api/v1/* → GATEWAY_URL"]]
@@ -63,7 +63,6 @@ flowchart TB
     dash --> cards
     qbox --> router
     qbox -. "writes agent question" .-> storage
-    cards -. "Asistana sor: writes card question (FR-18, D-06)" .-> storage
     chatv -. "reads and clears it" .-> storage
     cards --> hook --> gw
     aview --> chatv --> chat

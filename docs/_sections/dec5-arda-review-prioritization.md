@@ -3,13 +3,15 @@
 | Field | Detail |
 | :--- | :--- |
 | **Author** | **Arda Çelik** (241101065) — `@ardacelik11` |
-| **Purpose** | Demo item 10 "review feedback prioritization (effort estimate and cost)"; input for the Delta Design & Implementation Report (`D-07`, Yunus Emre Biçer) and the selection of the Delta improvement (`D-06`) |
+| **Purpose** | Demo item 10 "review feedback prioritization (effort estimate and cost)"; input for the Delta Design & Implementation Report (`D-07`, Yunus Emre Biçer) |
 | **Basis** | `dev` @ `5d1d47a` (30 Nov 2026); Acceptance Tests §7, Test Results Report v1.2 §2.4 and §3.2, QA Plan v1.8, handovers, Design Document §2.2 and §4, Project Plan v1.1 §10, connector benchmark of 30 Nov 2026 |
-| **Version / Date** | 1.0, 1 December 2026 |
+| **Version / Date** | 1.1, 3 December 2026 (1.0: 1 December 2026, Arda Çelik; 1.1: selection of RV-01 withdrawn, Murat Can Işık) |
 
-> **Integration note:** Yunus Emre Biçer's Delta Report (`docs/Delta_Design_and_Implementation_Report.md`) refers to
-> this file for the list of findings and the selection. The selected code change (§5) is handed to Yunus as the owner
-> of `apps/web`; code freeze is **3 December 2026, 23:59**.
+> **Update of 3 December 2026 (Version 1.1).** The instructor stated that the delta is the difference between PA2 and
+> PA3 and that changes after PA3 are not accepted. The selection of **RV-01** as a code change was therefore
+> **withdrawn** and its implementation (PR #80) was reverted; RV-01 is open again. The findings and estimates are
+> unchanged. The Delta Report (`docs/Delta_Design_and_Implementation_Report.md`, v2.0) now describes PA2 → PA3 and refers
+> to this file for the open findings.
 
 ---
 
@@ -73,7 +75,7 @@ compare findings: **cost = effort × hourly rate**.
 The minimum wage is a **lower bound**; a junior software developer would cost more. Because cost is proportional to
 effort, a different rate changes all costs by the same factor and **does not change the ranking** below.
 
-**Selection rules.** A finding is selected for the Delta only if (1) it can be coded **and tested** before the code
+**Selection rules (Version 1.0, 1 December).** A finding was selected for the Delta only if (1) it can be coded **and tested** before the code
 freeze (3 Dec, 23:59) by its module owner, (2) it does not change the API contract or the demo's critical path
 (gateway adapter, agent), and (3) it has the best value for its effort. Value: **3** = a *Must* requirement or
 visible in the demo, **2** = a *Should* requirement or a missing measurement, **1** = internal quality.
@@ -82,7 +84,7 @@ visible in the demo, **2** = a *Should* requirement or a missing measurement, **
 
 | ID | Effort breakdown (estimate, person-hours) | Effort | Cost (TL) | Value | Risk for the freeze | Decision |
 | :--- | :--- | ---: | ---: | :---: | :--- | :--- |
-| **RV-01** | implement 1.0 (card action writes `PENDING_CHAT_MESSAGE_KEY`, opens `/asistan`) + test 0.5 + AT §7 / docs 0.25 + review 0.25 | **2.0** | **357.46** | 3 | Low — web only, uses an existing mechanism | **Selected → Delta (`D-06`), owner Yunus** |
+| **RV-01** | implement 1.0 (card action writes `PENDING_CHAT_MESSAGE_KEY`, opens `/asistan`) + test 0.5 + AT §7 / docs 0.25 + review 0.25 | **2.0** | **357.46** | 3 | Low — web only, uses an existing mechanism | Selected on 1 Dec, **withdrawn on 3 Dec** (no code change after PA3); future work |
 | RV-02 | contract 0.5 + MCP route 1.0 + gateway route 1.0 + web card 1.5 + tests 1.5 + docs 0.5 + review 0.5 | 6.5 | 1,161.74 | 3 | High — new endpoint in 3 tiers and a contract change | Not selected: too large for the time left; after the demo |
 | RV-03 | MCP result block 1.0 + gateway adapter 1.0 + fixtures and tests 1.5 + contract 0.5 + review 0.5 | 4.5 | 804.28 | 2 | High — touches the gateway adapter used by every demo query | Not selected: regression risk just before recording; planned after the demo (Murat handover §7) |
 | RV-04 | Postgres service + schema 3.0 + write path 3.0 + tests 3.0 + Compose / docs 2.0 | 11.0 | 1,966.03 | 2 | High — new service, changes NFR-09 start-up | Not selected: *Should* priority and too large |
@@ -102,21 +104,17 @@ visible in the demo, **2** = a *Should* requirement or a missing measurement, **
 
 | Group | Findings | Effort (estimate) | Cost (TL) |
 | :--- | :--- | ---: | ---: |
-| Selected code change (Delta, `D-06`) | RV-01 | 2.0 | 357.46 |
+| Selected code change | none (RV-01 withdrawn on 3 Dec) | 0 | 0 |
 | Selected documentation change | RV-08 | 0.75 | 134.05 |
 | Done in this sprint (measurement, no product code) | RV-09, RV-10 | 3.0 | 536.19 |
-| **Total for the 5 December demo** | | **5.75** | **1,027.70** |
-| Not selected (RV-02, RV-03, RV-04, RV-05, RV-07, RV-11, RV-12, RV-13, RV-15) | | 42.0 | 7,506.64 |
+| **Total for the 5 December demo** | | **3.75** | **670.24** |
+| Not selected (RV-01, RV-02, RV-03, RV-04, RV-05, RV-07, RV-11, RV-12, RV-13, RV-15) | | 44.0 | 7,864.10 |
 
-**Why RV-01.** It is the only open *Must* item that one person can implement and test before the freeze without
-touching the API contract or the gateway: the dashboard and the chat page already share a hand-over key
-(`PENDING_CHAT_MESSAGE_KEY`), so a card only has to write a related question and open `/asistan`. It closes an
-acceptance criterion of FR-18 that is listed as a gap in AT §7 and is easy to show in the video. RV-02 has the same
-value but more than three times the effort and needs a contract change in three tiers.
+**Why no code change.** RV-01 had the best value for its effort and was implemented on 1 December (PR #80). It was
+reverted on 3 December because changes after PA3 are not accepted. RV-06, found and fixed during PA3, is the
+"found → fixed → verified" example in the Delta Report and the video.
 
-**Hand-over.** Owner of `D-06`: Yunus Emre Biçer (`apps/web`), PR with test by **3 Dec 23:59**. If RV-01 cannot be
-finished in time, the Delta Report says "selected but not implemented" (Demo guide §2.1). RV-08 is passed to
-Ahmet Sefa Efendioğlu as the owner of the Fastify comparison.
+**Hand-over.** RV-08 was passed to Ahmet Sefa Efendioğlu as the owner of the Fastify comparison (done, PR #84).
 
 ## 6. Contribution
 
@@ -124,3 +122,4 @@ Ahmet Sefa Efendioğlu as the owner of the Fastify comparison.
 | :--- | :--- | :--- |
 | Findings list (§1–§2) | Arda Çelik | Sources S1–S5 |
 | Effort and cost estimates, selection (§3–§5) | Arda Çelik | Project Plan §10.1 method, PR sizes from Git history, 2026 minimum wage employer cost |
+| Withdrawal of RV-01 (Version 1.1) | Murat Can Işık | Course announcement and the instructor's answer on Piazza |
