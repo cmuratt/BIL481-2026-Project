@@ -20,7 +20,7 @@
 | 1.1 | 30/11/2026 | Header, Change Record, Contribution Table, Table of Contents, Section 4 (note), Sections 12–14 | Added the actual timeline, a Gantt chart with owners, dependencies, milestones and planned-versus-actual deviations (Section 12) and a Sprint Plan for Sprints 1–4 (Section 13). Project closure revised from 15 January 2027 to 5 December 2026. Former Section 12 (task matrix) moved to Section 14 with a section-level Contribution Table. Sections 1–11 keep their Version 1.0 baseline content. | Yunus Emre Biçer |
 | 1.2 | 30/11/2026 | Header, Change Record, Contribution Table, Section 12 (D6), Section 13 (summary, 13.4), Section 14 | Sprint 4 updated with the tasks of the team's demo video task guide (design patterns D-01, deployment UML D-02, quality table D-03, bug table D-04, review prioritization D-05, Delta improvement and report D-06/D-07), the 3 December code freeze and the course's demo requirements (15 minutes, every member speaks, link e-mailed to the instructor and the TA). Status of the tasks delivered on 30 November recorded (PR #65, #66, #67). | Yunus Emre Biçer |
 | 1.3 | 01/12/2026 | Header, Change Record, Contribution Table, Section 13.4, Section 14 | Sprint 4 task status updated from the merged pull requests of 30 November – 1 December (PR #65 – #84) with the current document versions; recording tool of the demo video recorded. | Yunus Emre Biçer |
-| 1.4 | 03/12/2026 | Header, Change Record, Contribution Table, Section 13.4 | Plan change after the instructor's answer on Piazza: the delta is PA2 → PA3 and changes after PA3 are not accepted. D-06 cancelled (PR #80 reverted), D-07 rewritten, code freeze paragraph updated. | Murat Can Işık |
+| 1.4 | 03/12/2026 | Header, Change Record, Contribution Table, Section 13.4 | Plan change after the instructor's answer on Piazza: the delta is PA2 → PA3 and changes after PA3 are not accepted. D-06 cancelled (PR #80 reverted), D-07 rewritten, code freeze paragraph updated. Planned versus actual of Sprint 4 added (status of 3 December); video recorded in individual parts and delivered outside the repository. | Murat Can Işık |
 
 ## Contribution Table
 
@@ -459,7 +459,7 @@ Tasks come from two team guides: the 5 December closure guide (Piazza documentat
 
 | Task | Related requirements / item | Owner | Expected deliverable | Due | Status |
 |---|---|---|---|---|---|
-| Actual timeline, Gantt chart, Sprint Plan; Project Plan v1.1 – v1.3 | Project management | Yunus | This document (Sections 12–13) | 3 Dec | In progress: v1.1 (PR #65), v1.2 (PR #68) and v1.3 done; planned versus actual on 5 Dec |
+| Actual timeline, Gantt chart, Sprint Plan; Project Plan v1.1 – v1.4 | Project management | Yunus; Murat (v1.4) | This document (Sections 12–13) | 3 Dec | Done: v1.1 (PR #65), v1.2 (PR #68), v1.3 (PR #85) and v1.4 (3 Dec) |
 | Web client component and class diagrams for the SDD | FR-15 – FR-19 | Yunus | `docs/_sections/dec5-yunus-uml.md` | 2 Dec | Done (30 Nov, PR #65; integrated in SDD v1.6, PR #78) |
 | Future technology trends draft for the SAD | Architecture | Yunus | `docs/_sections/dec5-yunus-future.md` | 2 Dec | Done (30 Nov, PR #65; integrated in SAD v1.0 §8, PR #79) |
 | High-level to detailed requirement mapping; Requirements v1.1 – v1.2 | FR-01 – FR-20, NFR-01 – NFR-09 | Murat | `docs/Requirements_Document.md` | 3 Dec | Done (1 Dec): Requirements v1.1, HL_FR / HL_NFR mapping (PR #71); v1.2, Constraints §8 (PR #77) |
@@ -472,13 +472,21 @@ Tasks come from two team guides: the 5 December closure guide (Piazza documentat
 | Review findings and their prioritization with effort and cost estimates; selection of the Delta improvement (D-05). No written instructor or TA feedback was received, so internal review findings are used, and this is stated | Review findings (audit, acceptance test gaps, PR reviews) | Arda | `docs/_sections/dec5-arda-review-prioritization.md` | 2 Dec | Done (1 Dec, PR #76): 15 findings; RV-08 done as the documentation change (PR #84); the selection of RV-01 was withdrawn on 3 Dec |
 | Delta improvement: implement and test the improvement selected in D-05 (selected: RV-01, FR-18, a dashboard card fills a related question into the chat input) (D-06) | Selected in D-05 | Yunus | Code and test PR to `dev` | 3 Dec, code freeze 23:59 | **Cancelled.** Merged into `dev` on 1 Dec (PR #80) and reverted on 3 Dec: changes after PA3 are not accepted |
 | Delta Design and Implementation Report: architecture and design decisions, effect on quality factors, metrics, requirements and test cases, design patterns, traceability (D-07) | PA2 → PA3 changes; Piazza closure changes | Yunus; Murat (v2.0) | `docs/Delta_Design_and_Implementation_Report.md` | 4 Dec | Done: v1.0 (1 Dec, PR #81), v1.1 (PR #85), v2.0 with the corrected scope PA2 → PA3 (3 Dec) |
-| Record the demo video required by the course: at most 15 minutes, every member speaks; SDLC phases, traceability, a scenario on the running four-service Docker Compose stack (UC-04 with Gemini; UC-01 – UC-03 as the fallback if Gemini is unavailable, stated in the video), design patterns, quality and test evidence, bug table, review prioritization, Delta report, each member's commits and task matrix | UC-01 – UC-04 | Coordination (recording tool, recording, editing, upload, e-mail): Yunus; every member presents their part | Video link e-mailed to the instructor and the TA, and added to `README.md` | 4 Dec rehearsal; 5 Dec recording and submission | Not started; recording tool: Google Meet recording on Yunus's account (checked 1 Dec) |
-| Closure evaluation: final requirement status table (completed / partial / not implemented / not verified), open backlog, lessons learned (WP7) | All FR/NFR (Section 11.2 testing plan) | Sefa; all | `docs/assignment3/piazza/sefa-dec5-closure.md` | 5 Dec | Planned |
-| Final `dev` to `main` merge | — | Murat | `main` | 5 Dec | Planned |
+| Record the demo video required by the course: at most 15 minutes, every member speaks; SDLC phases, traceability, a scenario on the running four-service Docker Compose stack (UC-04 with Gemini; UC-01 – UC-03 as the fallback if Gemini is unavailable, stated in the video), design patterns, quality and test evidence, bug table, review prioritization, Delta report, each member's commits and task matrix | UC-01 – UC-04 | Coordination (recording tool, recording, editing, upload, e-mail): Yunus; every member presents their part | Video in the team's Google Drive folder; link e-mailed to the instructor and the TA | 4 Dec rehearsal; 5 Dec recording and submission | Open on 3 Dec. Each member records their own part and the parts are joined into one video (changed on 3 Dec; before: one joint Google Meet recording) |
+| Closure evaluation: final requirement status table (completed / partial / not implemented / not verified), open backlog, lessons learned (WP7) | All FR/NFR (Section 11.2 testing plan) | Sefa; all | `docs/assignment3/piazza/sefa-dec5-closure.md` | 5 Dec | Done: requirement status and open backlog (1 Dec, PR #89, #90; updated 3 Dec, PR #91); lessons learned below |
+| Final `dev` to `main` merge | — | Murat | `main` | 5 Dec | Pull request opened on 3 Dec (PR #92) |
 
 **Code freeze:** The product code is the Assignment 3 version (tag `pa3-final`); no product code change is made after it. Only documents change until 5 December, so the recorded demo runs the code that is submitted (course requirement: the demo must match the delivered code and be tested in advance).
 
-**Planned versus actual:** to be completed at the end of the sprint (5 December) in the next version of this document.
+**Planned versus actual (status of 3 December):**
+
+- **Completed:** all documentation tasks, most of them on 30 November and 1 December, before their due dates of 2 – 4 December.
+- **Open:** recording and delivery of the demo video (due 5 December). The video is delivered through Google Drive and e-mail, not through this repository.
+- **Cancelled:** the Delta improvement D-06. It was merged on 1 December (PR #80) and reverted on 3 December (PR #91).
+- **Plan changes:** the Delta Report was rewritten for PA2 → PA3 after the instructor's answer on Piazza; the video is recorded in individual parts instead of one joint session.
+- **Challenges:** many documents refer to each other's versions, so one change needed updates in several files (PR #82 – #91).
+- **Lessons learned:** clarify the meaning of a course item with the instructor before implementing it (D-06); keep document versions in as few places as possible.
+- **Open requirements:** listed in the [closure list](assignment3/piazza/sefa-dec5-closure.md#2-project-closure-list).
 
 ## 14. Document-Specific Task Matrix
 
