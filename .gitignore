@@ -40,3 +40,6 @@ dist/
 coverage/
 .pytest_cache/
 *.tsbuildinfo
+
+# Local copies of the assignment handouts (not part of the repository)
+/Assignment-*.pdf

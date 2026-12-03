@@ -8,10 +8,10 @@
 | **Assignment** | Project Assignment 3 — Deliverable 1: Deployment Plan |
 | **Group Name** | Group-ASYM |
 | **Document Lead & Primary Author** | **Ahmet Sefa Efendioğlu** (241101066) — `@Sefa-Efendioglu` |
-| **Document Version / Date** | **Version 1.4 (Full 4-Service Compose, AT v0.7 Run 2, Live Smoke & Guest Rate-Limit Limitation; AT v1.0 & Demo Video Sync), 28 November 2026** |
+| **Document Version / Date** | **Version 1.5 (Added UML Deployment Diagram `D-02`, Section-Level Contribution Table & QA Plan v1.8 Sync), 30 November 2026** *(PA3 baseline v1.4 preserved at `pa3-final` / `5fcf5a9`)* |
 | **Repository Filepath** | `docs/assignment3/Deployment_Plan.md` |
 | **Verified Base Commit SHA** | `dev` @ `2bd45ce` (`PR #48` & `#49` merged) / branch `61af2b038e53738adb089df254c7bc895df6eea3` *(earlier `AT-01..03` & `NFR-01/02` on `13f71d7`)* |
-| **Related Documents** | `docs/assignment3/contracts/API_CONTRACT.md` (v1.1), `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v1.0), `docs/assignment3/Test_Results_Report.md` (v1.2), `docs/QA_Plan.md` (v1.7) |
+| **Related Documents** | `docs/assignment3/contracts/API_CONTRACT.md` (v1.1), `docs/assignment3/Acceptance_Tests_and_Criteria.md` (v1.0), `docs/assignment3/Test_Results_Report.md` (v1.6), `docs/QA_Plan.md` (v1.10), `docs/SAD.md` (v1.2), `docs/Design_Document.md` (SDD v1.8) |
 
 > **Verification Summary (v1.4):** All four containerized services (`redis`, `mcp-server`, `api-gateway`, `web`) in [`compose.yaml`](../../compose.yaml) build cleanly on `node:24-alpine` / `redis:7-alpine`, reach Docker `healthy`, enforce strict `S-06` network isolation (`edge`, `internal: true`, and `mcp-server`-only `egress`), and execute all four official acceptance workflows end-to-end (`AT-01`..`AT-04` **`4 / 4 PASS`**, including `AT-04` Run 2 on Tuesday `2026-11-24T12:10:00+03:00` with `PR #48` Markdown rendering and real Google Gemini via gitignored local `.env`), plus live `--mode=smoke` (`11/11` PASS, [`gateway-live-smoke.txt`](evidence/deployment/gateway-live-smoke.txt)) and the `500`-request `NFR-01`/`NFR-02` benchmark ([`nfr-e2e-latency-cache-benchmark.txt`](evidence/deployment/nfr-e2e-latency-cache-benchmark.txt)).
 
@@ -30,11 +30,23 @@ In compliance with the Project Assignment 3 deliverables specification, contribu
 
 ---
 
+## Contribution Table
+
+| Document Section | Responsible Team Member(s) | Contribution |
+| :--- | :--- | :--- |
+| Header, Contributors, Change Record, TOC | Ahmet Sefa Efendioğlu | Lead ownership, versioning (`v0.1`–`v1.5`), cross-document alignment |
+| 1. Deployment Overview & UML Deployment Diagram (`D-02`) | Ahmet Sefa Efendioğlu | 4-service topology, Mermaid UML Deployment Diagram, runtime inventory, mock boundary |
+| 2. Deployment Process | Ahmet Sefa Efendioğlu; container inputs: Yunus Emre Biçer (`web`), Murat Can Işık (`mcp-server`), Arda Çelik (`redis`) | Local build/test runbook, 4-service Compose procedure, `CONNECTOR_FIXED_NOW` runbook, smoke & benchmark verification |
+| 3. Configuration Plan | Ahmet Sefa Efendioğlu; env specs: Murat Can Işık, Yunus Emre Biçer, Arda Çelik | Environment matrix, secret isolation, `S-06` network boundaries, TTL/rate-limit defaults, known limitations |
+
+---
+
 ## Table of Contents
 
+- [Contribution Table](#contribution-table)
 1. [Document-Specific Task Matrix](#document-specific-task-matrix)
 2. [Deployment Overview](#1-deployment-overview)
-   - 2.1 [Service Topology & Network Architecture](#11-service-topology--network-architecture)
+   - 2.1 [Service Topology & UML Deployment Diagram (`D-02`)](#11-service-topology--uml-deployment-diagram-d-02)
    - 2.2 [Tools, Runtime & Observed Environment](#12-tools-runtime--observed-environment)
    - 2.3 [Mock vs. Live Data Source Boundary](#13-mock-vs-live-data-source-boundary)
 3. [Deployment Process](#2-deployment-process)
@@ -69,30 +81,47 @@ In compliance with the Project Assignment 3 deliverables specification, contribu
 
 ## 1. Deployment Overview
 
-### 1.1 Service Topology & Network Architecture
+### 1.1 Service Topology & UML Deployment Diagram (`D-02`)
 
-The Campus Data Orchestrator demo stack runs as four Docker Compose services partitioned across three Docker bridge networks (`API Contract v1.1 §1`, `§7`):
+The Campus Data Orchestrator demo stack runs as four Docker Compose containers partitioned across three Docker bridge networks (`API Contract v1.1 §1`, `§7`). The UML Deployment Diagram below shows execution nodes, deployed artifacts, network boundaries, exposed ports, and external egress:
 
-```text
-Browser (User)
-   │  HTTP :3002 (/, /giris, /asistan, /api/v1/*)
-   ▼
-[web] Next.js 16 Standalone (:3002, network: edge ONLY, USER web)
-   │  Server-side rewrite /api/v1/* -> http://api-gateway:3000 (no gateway CORS needed)
-   ▼
-[api-gateway] Fastify 4.28 (:3000, networks: edge + internal, USER node)
-   │  1. Verify mock-SSO HS256 JWT; strip raw Authorization & client X-Authenticated-* headers
-   │  2. Sliding-window rate limit (30 req/60s via Redis sorted set or fail-open fallback)
-   │  3. Inject trusted X-Authenticated-Student-Id & X-Authenticated-User-Role
-   │
-   ├── POST http://mcp-server:3001/mcp (JSON-RPC 2.0 tools/call) ──┐
-   └── POST http://mcp-server:3001/internal/agent/stream (SSE)  ──┼──► [mcp-server] (:3001, networks: internal + egress, USER node)
-                                                                       │      │
-                                                                 (internal)  (egress -> HTTPS 443)
-                                                                       ▼      ▼
-                                                             [redis] (:6379)  External Gemini API
-                                                     (network: internal ONLY) (generativelanguage.googleapis.com)
+```mermaid
+flowchart TB
+    browser["«device»<br/>Student Browser<br/>(Desktop 1440×900 / Mobile 375×812)"]
+
+    subgraph host["«execution environment» Docker Compose Host (compose.yaml)"]
+        direction TB
+
+        subgraph edgeNet["«network» edge (driver: bridge · host-published)"]
+            web["«container · node:24-alpine»<br/><b>web</b> (USER web)<br/>Port: 3002:3002<br/>«artifact» Next.js 16 Standalone<br/>(/, /giris, /asistan, /healthz)<br/>Rewrite: /api/v1/* → api-gateway:3000"]
+        end
+
+        subgraph gwNode["«boundary container» edge + internal"]
+            gw["«container · node:24-alpine»<br/><b>api-gateway</b> (USER node)<br/>Port: 3000:3000<br/>«artifact» Fastify 4.28 Gateway<br/>JWT Termination · Rate Limiter<br/>mcpProxy · chatStreamProxy"]
+        end
+
+        subgraph internalNet["«network» internal (driver: bridge · internal: true · NO host ports)"]
+            mcp["«container · node:24-alpine»<br/><b>mcp-server</b> (USER node)<br/>Expose: 3001 (internal only)<br/>Networks: internal + egress<br/>«artifact» MCP Server + AgentOrchestrator<br/>PiiScrubber · Resilient Connectors"]
+            redis[("«container · redis:7-alpine»<br/><b>redis</b><br/>Port: 6379 (internal only)<br/>«artifact» Redis 7 Store<br/>cache:* (TTL/3×TTL) · rate:* (ZSET)")]
+        end
+
+        subgraph egressNet["«network» egress (driver: bridge · mcp-server ONLY)"]
+            egressGw["Outbound NAT / DNS<br/>(HTTPS :443 only)"]
+        end
+    end
+
+    gemini["«external service»<br/>Google Gemini API<br/>generativelanguage.googleapis.com:443<br/>(HTTPS / TLS 1.3 · 0 PII / 0 JWT)"]
+
+    browser -- "HTTP :3002" --> web
+    web -- "HTTP :3000<br/>/api/v1/* (edge)" --> gw
+    gw -- "POST :3001/mcp (JSON-RPC 2.0)<br/>POST :3001/internal/agent/stream (SSE)<br/>X-Authenticated-* (0 JWT)" --> mcp
+    gw -- "RESP2 TCP :6379<br/>(rate:student:* / rate:ip:*)" --> redis
+    mcp -- "TCP :6379<br/>(cache:* TTL / 3×TTL)" --> redis
+    mcp -- "egress bridge" --> egressGw
+    egressGw -- "HTTPS :443<br/>GEMINI_API_KEY" --> gemini
 ```
+
+*Security invariant (`S-06`):* `web` is attached exclusively to `edge` and cannot reach `mcp-server:3001` or `redis:6379`; `redis` is attached exclusively to `internal`; `egress` is attached exclusively to `mcp-server` so only `GeminiProvider` can reach `generativelanguage.googleapis.com:443`.
 
 ### 1.2 Tools, Runtime & Observed Environment
 
@@ -268,3 +297,5 @@ Aligned with `API Contract v1.1 §7`, `.env.example`, [`apps/mcp-server/README.m
 | **1.2** | 22 Nov 2026 | §3.4, §3.5 | Added known limitation for the shared guest IP rate-limit bucket behind Next.js rewrites and documented why `X-Forwarded-For` is intentionally untrusted without a perimeter reverse proxy (per Yunus Emre Biçer's review). | Ahmet Sefa Efendioğlu |
 | **1.3** | 22 Nov 2026 | Header, §1.2, §2.1–2.4 | Synced with `dev` @ `2bd45ce` (`PR #48` chat Markdown + `PR #49` `AT v0.7`); added `AT-04` Tuesday `2026-11-24T12:10:00+03:00` clock command to §2.3; updated Vitest counts (`34` files, `373` passed / `8` skipped) and `AT-04` Run 2 / live `--mode=smoke` (`1886 bytes`) observations. | Ahmet Sefa Efendioğlu |
 | **1.4** | 28 Nov 2026 | Header, §3.5 | Updated `Related Documents` to cite frozen `Acceptance_Tests_and_Criteria.md` (v1.0; AT-04 Run 2 execution on v0.7 remains valid unchanged) and sibling doc versions (`Test_Results_Report.md` v1.2, `QA_Plan.md` v1.7); updated §3.5 `post-demo` and `live presentation` wording to reflect the recorded demo video format (due 5 Dec 2026). | Ahmet Sefa Efendioğlu |
+| **1.5** | 30 Nov 2026 | Header, TOC, §1.1 | Replaced ASCII topology with a rendered Mermaid UML Deployment Diagram (`D-02`) depicting all 4 containers (`web`, `api-gateway`, `mcp-server`, `redis`), 3 Docker networks (`edge`, `internal`, `egress`), ports, and external Gemini API; synced `QA_Plan.md` reference to v1.8. | Ahmet Sefa Efendioğlu |
+| **1.5 (editorial)** | 3 Dec 2026 | Header | Related document versions updated; content unchanged. | Murat Can Işık |

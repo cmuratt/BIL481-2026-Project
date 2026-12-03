@@ -26,6 +26,13 @@
 
 ## Deliverables Index
 
+### 5 December Closure (architecture, analysis and Delta)
+- **[Software Architecture Document (SAD)](docs/SAD.md):** Architectural style and rationale, system views, design decisions, quality and risk mapping, AI model comparison (lead: Murat Can Işık).
+- **[Software Design Description](docs/Design_Document.md):** The Design Document, now with component and class diagrams and design patterns per module.
+- **[Technical Analysis Report](docs/Technical_Analysis_Report.md):** Redis vs. in-memory `Map` and Fastify vs. Express (lead: Arda Çelik).
+- **[Delta Design and Implementation Report](docs/Delta_Design_and_Implementation_Report.md):** What changed between Assignment 2 and Assignment 3: architecture, decisions, fixes, metrics and tests (lead: Yunus Emre Biçer).
+- **Submitted PDF versions:** [`docs/PA1/`](docs/PA1/) (Assignment 1), [`docs/PA2/`](docs/PA2/) (Assignment 2), [`docs/PA3/`](docs/PA3/) (Assignment 3).
+
 ### Assignment 3 (Deployment, Acceptance Tests & Test Results) — due 29 Nov 2026, 23:59
 - **[Deployment Plan](docs/assignment3/Deployment_Plan.md):** Deployment overview, step-by-step four-service Docker Compose process, and final configuration plan (lead: Ahmet Sefa Efendioğlu).
 - **[Acceptance Tests and Acceptance Criteria](docs/assignment3/Acceptance_Tests_and_Criteria.md):** Measurable acceptance criteria and the four acceptance tests `AT-01`–`AT-04` for `UC-01`–`UC-04`, with the test ↔ criteria mapping (v1.0, frozen; lead: Yunus Emre Biçer).
