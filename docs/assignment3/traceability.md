@@ -6,7 +6,7 @@
 | :--- | :--- |
 | **Course** | BIL 481 Software Engineering, Fall 2026, TOBB University of Economics and Technology |
 | **Assignment** | Project Assignment 3 (Implementation, Deployment & Acceptance) — Updated for 5 December Closure |
-| **Document Version / Date** | **Version 0.7, 1 December 2026** *(PA3 baseline v0.5 preserved at `pa3-final` / `5fcf5a9`)* |
+| **Document Version / Date** | **Version 0.8, 3 December 2026** *(PA3 baseline v0.5 preserved at `pa3-final` / `5fcf5a9`)* |
 | **Repository Filepath** | `docs/assignment3/traceability.md` |
 | **State described** | `dev` at `1438ad2` (1 December 2026: `PR #71`/`#77`/`#86` Requirements v1.3 & SAD v1.1, `PR #74` `FR-13` benchmark `9/10`, `PR #76` TAR/connector benchmark `RV-09`/`RV-10`, `PR #78`/`#82` SDD v1.7, `PR #81`/`#85` Delta Report & Project Plan v1.3, `PR #83` PDD v1.2), plus the revert of `PR #80` on 3 December 2026: the application code is identical to `pa3-final`. Acceptance results are taken from [`Test_Results_Report.md`](Test_Results_Report.md) v1.6 |
 | **Owner** | Murat Can Işık (PA3 M-12); 5 December closure v0.6–v0.7 updates by Ahmet Sefa Efendioğlu; every module owner verifies their own rows |
