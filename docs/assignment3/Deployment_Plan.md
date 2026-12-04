@@ -44,23 +44,23 @@ In compliance with the Project Assignment 3 deliverables specification, contribu
 ## Table of Contents
 
 - [Contribution Table](#contribution-table)
-- [Document-Specific Task Matrix](#document-specific-task-matrix)
-1. [Deployment Overview](#1-deployment-overview)
-   - 1.1 [Service Topology & UML Deployment Diagram (`D-02`)](#11-service-topology--uml-deployment-diagram-d-02)
-   - 1.2 [Tools, Runtime & Observed Environment](#12-tools-runtime--observed-environment)
-   - 1.3 [Mock vs. Live Data Source Boundary](#13-mock-vs-live-data-source-boundary)
-2. [Deployment Process](#2-deployment-process)
-   - 2.1 [Verified Local Build, Test & Standalone Gateway Runbook](#21-verified-local-build-test--standalone-gateway-runbook)
-   - 2.2 [Verified 4-Service Docker Compose Stack (`web` + `api-gateway` + `mcp-server` + `redis`)](#22-verified-4-service-docker-compose-stack-web--api-gateway--mcp-server--redis)
-   - 2.3 [Acceptance Runbook (`CONNECTOR_FIXED_NOW` & Fault Mode)](#23-acceptance-runbook-connector_fixed_now--fault-mode)
-   - 2.4 [Smoke Verification, Benchmark & Shutdown / Rollback](#24-smoke-verification-benchmark--shutdown--rollback)
-3. [Configuration Plan](#3-configuration-plan)
-   - 3.1 [Environment Variables & Port Allocation](#31-environment-variables--port-allocation)
-   - 3.2 [Authentication, Secret Handling & Dev-Only Mock SSO Notice](#32-authentication-secret-handling--dev-only-mock-sso-notice)
-   - 3.3 [Network Security Boundary & Healthchecks](#33-network-security-boundary--healthchecks)
-   - 3.4 [Cache TTLs, Rate Limits & Timezone Defaults](#34-cache-ttls-rate-limits--timezone-defaults)
-   - 3.5 [Known Limitations & Open Items](#35-known-limitations--open-items)
-- [Change Record](#change-record)
+1. [Document-Specific Task Matrix](#document-specific-task-matrix)
+2. [Deployment Overview](#1-deployment-overview)
+   - 2.1 [Service Topology & UML Deployment Diagram (`D-02`)](#11-service-topology--uml-deployment-diagram-d-02)
+   - 2.2 [Tools, Runtime & Observed Environment](#12-tools-runtime--observed-environment)
+   - 2.3 [Mock vs. Live Data Source Boundary](#13-mock-vs-live-data-source-boundary)
+3. [Deployment Process](#2-deployment-process)
+   - 3.1 [Verified Local Build, Test & Standalone Gateway Runbook](#21-verified-local-build-test--standalone-gateway-runbook)
+   - 3.2 [Verified 4-Service Docker Compose Stack (`web` + `api-gateway` + `mcp-server` + `redis`)](#22-verified-4-service-docker-compose-stack-web--api-gateway--mcp-server--redis)
+   - 3.3 [Acceptance Runbook (`CONNECTOR_FIXED_NOW` & Fault Mode)](#23-acceptance-runbook-connector_fixed_now--fault-mode)
+   - 3.4 [Smoke Verification, Benchmark & Shutdown / Rollback](#24-smoke-verification-benchmark--shutdown--rollback)
+4. [Configuration Plan](#3-configuration-plan)
+   - 4.1 [Environment Variables & Port Allocation](#31-environment-variables--port-allocation)
+   - 4.2 [Authentication, Secret Handling & Dev-Only Mock SSO Notice](#32-authentication-secret-handling--dev-only-mock-sso-notice)
+   - 4.3 [Network Security Boundary & Healthchecks](#33-network-security-boundary--healthchecks)
+   - 4.4 [Cache TTLs, Rate Limits & Timezone Defaults](#34-cache-ttls-rate-limits--timezone-defaults)
+   - 4.5 [Known Limitations & Open Items](#35-known-limitations--open-items)
+5. [Change Record](#change-record)
 
 ---
 
@@ -299,4 +299,3 @@ Aligned with `API Contract v1.1 §7`, `.env.example`, [`apps/mcp-server/README.m
 | **1.4** | 28 Nov 2026 | Header, §3.5 | Updated `Related Documents` to cite frozen `Acceptance_Tests_and_Criteria.md` (v1.0; AT-04 Run 2 execution on v0.7 remains valid unchanged) and sibling doc versions (`Test_Results_Report.md` v1.2, `QA_Plan.md` v1.7); updated §3.5 `post-demo` and `live presentation` wording to reflect the recorded demo video format (due 5 Dec 2026). | Ahmet Sefa Efendioğlu |
 | **1.5** | 30 Nov 2026 | Header, TOC, §1.1 | Replaced ASCII topology with a rendered Mermaid UML Deployment Diagram (`D-02`) depicting all 4 containers (`web`, `api-gateway`, `mcp-server`, `redis`), 3 Docker networks (`edge`, `internal`, `egress`), ports, and external Gemini API; synced `QA_Plan.md` reference to v1.8. | Ahmet Sefa Efendioğlu |
 | **1.5 (editorial)** | 3 Dec 2026 | Header | Related document versions updated; content unchanged. | Murat Can Işık |
-| **1.5 (editorial)** | 4 Dec 2026 | TOC | Table of Contents numbering aligned with the section numbers (Task Matrix and Change Record unnumbered); content unchanged. | Yunus Emre Biçer |

@@ -44,23 +44,23 @@
 ## Table of Contents
 
 - [Contribution Table](#contribution-table)
-- [Document-Specific Task Matrix](#document-specific-task-matrix)
-1. [Test Results Overview (`AT-01`..`AT-04`)](#1-test-results-overview-at-01at-04)
-   - 1.1 [Acceptance Test Execution Metadata](#11-acceptance-test-execution-metadata)
-   - 1.2 [Acceptance Test Matrix (`AT-01`..`AT-04`)](#12-acceptance-test-matrix-at-01at-04)
-   - 1.3 [Per-Test Execution Notes](#13-per-test-execution-notes)
-2. [Supporting Verification Results (Non-Acceptance)](#2-supporting-verification-results-non-acceptance)
-   - 2.1 [Monorepo Build & Automated Test Suite (Vitest — 373 Passed)](#21-monorepo-build--automated-test-suite-vitest--373-passed)
-   - 2.2 [Gateway Stub Self-Test & Live Compose Smoke Harness (`S-07`)](#22-gateway-stub-self-test--live-compose-smoke-harness-s-07)
-   - 2.3 [Live 4-Service Docker Compose Stack, Egress & Isolation Verification](#23-live-4-service-docker-compose-stack-egress--isolation-verification)
-   - 2.4 [End-to-End Performance & Cache Efficiency Metrics (`NFR-01` / `NFR-02`)](#24-end-to-end-performance--cache-efficiency-metrics-nfr-01--nfr-02)
-   - 2.5 [Teammate Supporting Evidence (Real Redis & Gemini Curl Trace)](#25-teammate-supporting-evidence-real-redis--gemini-curl-trace)
-3. [Test Results Analysis](#3-test-results-analysis)
-   - 3.1 [Blocker Resolution Summary (All Closed)](#31-blocker-resolution-summary-all-closed)
-   - 3.2 [Known Scope Limits & Non-Acceptance Gaps (§7 Alignment)](#32-known-scope-limits--non-acceptance-gaps-7-alignment)
-   - 3.3 [Identified and Resolved Bugs (`D-04`)](#33-identified-and-resolved-bugs-d-04)
-4. [Logs and Outputs](#4-logs-and-outputs)
-- [Change Record](#change-record)
+1. [Document-Specific Task Matrix](#document-specific-task-matrix)
+2. [Test Results Overview (`AT-01`..`AT-04`)](#1-test-results-overview-at-01at-04)
+   - 2.1 [Acceptance Test Execution Metadata](#11-acceptance-test-execution-metadata)
+   - 2.2 [Acceptance Test Matrix (`AT-01`..`AT-04`)](#12-acceptance-test-matrix-at-01at-04)
+   - 2.3 [Per-Test Execution Notes](#13-per-test-execution-notes)
+3. [Supporting Verification Results (Non-Acceptance)](#2-supporting-verification-results-non-acceptance)
+   - 3.1 [Monorepo Build & Automated Test Suite (Vitest — 373 Passed)](#21-monorepo-build--automated-test-suite-vitest--373-passed)
+   - 3.2 [Gateway Stub Self-Test & Live Compose Smoke Harness (`S-07`)](#22-gateway-stub-self-test--live-compose-smoke-harness-s-07)
+   - 3.3 [Live 4-Service Docker Compose Stack, Egress & Isolation Verification](#23-live-4-service-docker-compose-stack-egress--isolation-verification)
+   - 3.4 [End-to-End Performance & Cache Efficiency Metrics (`NFR-01` / `NFR-02`)](#24-end-to-end-performance--cache-efficiency-metrics-nfr-01--nfr-02)
+   - 3.5 [Teammate Supporting Evidence (Real Redis & Gemini Curl Trace)](#25-teammate-supporting-evidence-real-redis--gemini-curl-trace)
+4. [Test Results Analysis](#3-test-results-analysis)
+   - 4.1 [Blocker Resolution Summary (All Closed)](#31-blocker-resolution-summary-all-closed)
+   - 4.2 [Known Scope Limits & Non-Acceptance Gaps (§7 Alignment)](#32-known-scope-limits--non-acceptance-gaps-7-alignment)
+   - 4.3 [Identified and Resolved Bugs (`D-04`)](#33-identified-and-resolved-bugs-d-04)
+5. [Logs and Outputs](#4-logs-and-outputs)
+6. [Change Record](#change-record)
 
 ---
 
@@ -237,4 +237,3 @@ The table below consolidates concrete defects discovered during builds, unit/acc
 | **1.4** | 1 Dec 2026 | Header, §2.5, §3.3 | Integrated Murat's `D-04` bug rows (`BUG-06`..`BUG-09` from `docs/_sections/dec5-murat-bugs.md`, `PR #72`) into §3.3 and added Murat's `FR-13` 10-question real-Gemini benchmark (`9 / 10 PASS`, `PR #74`, `evidence/FR-13/README.md`) to §2.5. | Ahmet Sefa Efendioğlu |
 | **1.5** | 1 Dec 2026 | Header, §2.5, §3.3 | Added Arda's connector-tier benchmark (`PR #76`, `RV-09`/`RV-10` `D_cascade = 1.4%`) and Yunus's Delta `PR #80` `+12` unit tests (`385` passed / `8` skipped across `35` files) to §2.5; closed `D-04` pending teammate note in §3.3; synced sibling docs (`QA_Plan.md` v1.9, `Technical_Analysis_Report.md` v1.0, `Delta_Design_and_Implementation_Report.md` v1.0). | Ahmet Sefa Efendioğlu |
 | **1.6** | 3 Dec 2026 | Header, Contribution Table, §2.5, §3.2 | `PR #80` was reverted because changes after PA3 are not accepted: its `12` unit tests removed from §2.5, total back to `373` passed / `8` skipped across `34` files (re-run on 3 Dec), card-to-chat prefill added to the gaps in §3.2. `AT-01`..`AT-04` results unchanged. | Murat Can Işık |
-| **1.6 (editorial)** | 4 Dec 2026 | TOC | Table of Contents numbering aligned with the section numbers (Task Matrix and Change Record unnumbered); content unchanged. | Yunus Emre Biçer |
